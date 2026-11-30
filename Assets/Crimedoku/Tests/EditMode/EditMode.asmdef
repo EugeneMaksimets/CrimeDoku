@@ -1,0 +1,18 @@
+{
+    "name": "Crimedoku.Tests.EditMode",
+    "rootNamespace": "Crimedoku.Tests",
+    "references": [
+        "GUID:556544798bbee49a8b5bd6452d284d14"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
