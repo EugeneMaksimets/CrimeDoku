@@ -75,7 +75,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = new LevelValidationResult(errors);
 
             // Act
-            IList<string> listErrors = (IList<string>) result.Errors;
+            IList<string> listErrors = (IList<string>)result.Errors;
 
             // Assert
             Assert.Throws<NotSupportedException>(

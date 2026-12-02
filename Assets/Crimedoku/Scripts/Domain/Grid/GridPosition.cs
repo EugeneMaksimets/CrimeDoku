@@ -49,7 +49,7 @@ namespace Crimedoku.Domain.Grid
         {
             return !left.Equals(right);
         }
-        
+
     }
 }
 

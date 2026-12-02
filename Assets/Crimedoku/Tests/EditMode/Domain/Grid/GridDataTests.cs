@@ -138,7 +138,7 @@ namespace Crimedoku.Tests.Domain.Grid
             Assert.AreEqual(cell.Type, result.Type);
             Assert.AreEqual(cell.RoomId, result.RoomId);
         }
-        
+
         [Test]
         public void CreateGrid_SourceArrayModified_InternalDataRemainsUnchanged()
         {
@@ -165,7 +165,7 @@ namespace Crimedoku.Tests.Domain.Grid
         [Test]
         public void GetCell_InvalidPosition_ThrowsArgumentOutOfRangeException()
         {
-             // Arrange
+            // Arrange
             GridCell[,] cells = new GridCell[5, 5];
             GridData data = new GridData(cells);
             GridPosition position = new GridPosition(5, 0);

@@ -23,21 +23,21 @@ namespace Crimedoku.Domain.Grid
 
             _cells = new GridCell[Width, Height];
             Array.Copy(cells, _cells, cells.Length);
-            
+
         }
 
         public bool IsInside(GridPosition position)
         {
-            return position.X >= 0 && 
-            position.X < Width && 
-            position.Y >= 0 && 
+            return position.X >= 0 &&
+            position.X < Width &&
+            position.Y >= 0 &&
             position.Y < Height;
         }
 
         public GridCell GetCell(GridPosition position)
         {
-            return IsInside(position) 
-                ? _cells[position.X, position.Y] 
+            return IsInside(position)
+                ? _cells[position.X, position.Y]
                 : throw new ArgumentOutOfRangeException(nameof(position));
         }
     }

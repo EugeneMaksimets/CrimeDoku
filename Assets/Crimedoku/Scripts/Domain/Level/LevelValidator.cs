@@ -8,7 +8,7 @@ namespace Crimedoku.Domain.Level
 {
     public sealed class LevelValidator
     {
-        private static readonly (int dx, int dy)[] Directions = { (0,1), (0,-1), (1,0), (-1,0) };
+        private static readonly (int dx, int dy)[] Directions = { (0, 1), (0, -1), (1, 0), (-1, 0) };
         public LevelValidationResult Validate(LevelData level)
         {
             if (level == null)
@@ -17,15 +17,15 @@ namespace Crimedoku.Domain.Level
             List<string> errors = new List<string>();
 
             ValidateConnectivity(level, errors);
-        
+
             return new LevelValidationResult(errors);
         }
 
         private static void ValidateConnectivity(LevelData level, List<string> errors)
         {
-            foreach(RoomData room in level.Rooms)
+            foreach (RoomData room in level.Rooms)
             {
-                if(!IsRoomConnected(room))
+                if (!IsRoomConnected(room))
                     errors.Add($"Room {room.RoomId} is disconnected.");
             }
         }
@@ -38,10 +38,10 @@ namespace Crimedoku.Domain.Level
 
             Queue<GridPosition> queue = new Queue<GridPosition>();
             queue.Enqueue(startPosition);
-            while(queue.Count > 0)
+            while (queue.Count > 0)
             {
                 GridPosition current = queue.Dequeue();
-                foreach (var(dx, dy) in Directions)
+                foreach (var (dx, dy) in Directions)
                 {
                     GridPosition next = new GridPosition(current.X + dx, current.Y + dy);
                     if (room.Contains(next) && visited.Add(next))
