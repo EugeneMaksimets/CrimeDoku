@@ -3,6 +3,7 @@ using Crimedoku.Domain.Room;
 using System.Collections.Generic;
 using Crimedoku.Domain.Grid;
 using System;
+using System.Linq;
 
 namespace Crimedoku.Tests.Domain.Room
 {
@@ -137,6 +138,29 @@ namespace Crimedoku.Tests.Domain.Room
 
             // Assert
             Assert.IsFalse(room.Contains(position));
+        }
+
+        [Test]
+        public void GetPositions_ValidRoom_ReturnsAllPositions()
+        {
+            // Arrange
+            int id = 1;
+            List<GridPosition> positions = new List<GridPosition>
+            {
+                new GridPosition(0, 1),
+                new GridPosition(0, 2),
+                new GridPosition(0, 3)
+            };
+            RoomData room = new RoomData(id, positions);
+            
+            // Act
+            List<GridPosition> result = room.GetPositions().ToList();
+
+            // Assert
+            Assert.AreEqual(3, result.Count);
+            Assert.Contains(positions[0], result);
+            Assert.Contains(positions[1], result);
+            Assert.Contains(positions[2], result);
         }
     }
 }

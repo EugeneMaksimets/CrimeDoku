@@ -28,6 +28,12 @@ namespace Crimedoku.Domain.Room
             
         }
 
+        public IEnumerable<GridPosition> GetPositions()
+        {
+            foreach(GridPosition position in _positions)
+                yield return position;
+        }
+
         public bool Contains(GridPosition position)
         {
             return _positions.Contains(position);
