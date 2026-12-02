@@ -2,7 +2,7 @@ namespace Crimedoku.Domain.Grid
 {
     public readonly struct GridCell
     {
-        public const int NoRoom = -1;
+        public const int NoRoom = 0;
         public GridCellType Type { get; }
         public int RoomId { get; }
         public bool HasRoom => RoomId != NoRoom;

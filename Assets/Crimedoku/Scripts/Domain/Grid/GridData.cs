@@ -2,7 +2,7 @@ using System;
 
 namespace Crimedoku.Domain.Grid
 {
-    public class GridData
+    public sealed class GridData
     {
         private readonly GridCell[,] _cells;
         public int Width { get; }

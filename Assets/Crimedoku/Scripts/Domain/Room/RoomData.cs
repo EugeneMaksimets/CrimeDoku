@@ -7,11 +7,12 @@ namespace Crimedoku.Domain.Room
     public sealed class RoomData
     {
         private readonly HashSet<GridPosition> _positions;
+        public IReadOnlyCollection<GridPosition> Positions => _positions;
         public int RoomId { get; }
 
         public RoomData(int id, IEnumerable<GridPosition> positions)
         {
-            if(id < 0)
+            if(id <= 0)
                 throw new ArgumentOutOfRangeException(nameof(id));
 
             if(positions == null)
@@ -26,12 +27,6 @@ namespace Crimedoku.Domain.Room
             RoomId = id;
             _positions = roomPositions;
             
-        }
-
-        public IEnumerable<GridPosition> GetPositions()
-        {
-            foreach(GridPosition position in _positions)
-                yield return position;
         }
 
         public bool Contains(GridPosition position)

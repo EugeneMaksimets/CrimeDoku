@@ -8,7 +8,7 @@ using System.Linq;
 namespace Crimedoku.Tests.Domain.Room
 {
     [TestFixture]
-    public class RoomDataTest
+    public class RoomDataTests
     {
         [Test]
         public void CreateRoom_ValidData_ReturnsCorrectRoomId()
@@ -47,6 +47,21 @@ namespace Crimedoku.Tests.Domain.Room
             // Assert
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => new RoomData(id, positions));
+        }
+
+        [Test]
+        public void CreateRoom_ZeroId_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            HashSet<GridPosition> positions = new HashSet<GridPosition>
+            {
+                new GridPosition(0, 1)
+            };
+
+            // Act & Assert
+            // 0 is reserved for GridCell.NoRoom
+            Assert.Throws<ArgumentOutOfRangeException>(
+                () => new RoomData(GridCell.NoRoom, positions));
         }
 
         [Test]
@@ -154,7 +169,7 @@ namespace Crimedoku.Tests.Domain.Room
             RoomData room = new RoomData(id, positions);
             
             // Act
-            List<GridPosition> result = room.GetPositions().ToList();
+            List<GridPosition> result = room.Positions.ToList();
 
             // Assert
             Assert.AreEqual(3, result.Count);

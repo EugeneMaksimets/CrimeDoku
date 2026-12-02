@@ -5,7 +5,7 @@ using System;
 namespace Crimedoku.Tests.Domain.Grid
 {
     [TestFixture]
-    public class GridDataTest
+    public class GridDataTests
     {
         [Test]
         public void CreateGrid_ValidCells_ReturnsCorrectDimensions()

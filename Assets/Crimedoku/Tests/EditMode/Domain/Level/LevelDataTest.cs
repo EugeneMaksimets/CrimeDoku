@@ -19,9 +19,9 @@ namespace Crimedoku.Tests.Domain.Level
 
             HashSet<GridPosition> positions = new HashSet<GridPosition>
             {
+                new GridPosition(0, 0),
                 new GridPosition(0, 1),
-                new GridPosition(0, 2),
-                new GridPosition(0, 3)
+                new GridPosition(0, 2)
             };
 
             GridCell[,] gridCell = new GridCell[,]
@@ -52,9 +52,9 @@ namespace Crimedoku.Tests.Domain.Level
 
             HashSet<GridPosition> positions = new HashSet<GridPosition>
             {
+                new GridPosition(0, 0),
                 new GridPosition(0, 1),
-                new GridPosition(0, 2),
-                new GridPosition(0, 3)
+                new GridPosition(0, 2)
             };
 
             GridCell[,] gridCell = new GridCell[,]
@@ -85,9 +85,9 @@ namespace Crimedoku.Tests.Domain.Level
 
             HashSet<GridPosition> positions = new HashSet<GridPosition>
             {
+                new GridPosition(0, 0),
                 new GridPosition(0, 1),
-                new GridPosition(0, 2),
-                new GridPosition(0, 3)
+                new GridPosition(0, 2)
             };
 
             GridCell[,] gridCell = new GridCell[,]
@@ -119,9 +119,9 @@ namespace Crimedoku.Tests.Domain.Level
 
             HashSet<GridPosition> positions = new HashSet<GridPosition>
             {
+                new GridPosition(0, 0),
                 new GridPosition(0, 1),
-                new GridPosition(0, 2),
-                new GridPosition(0, 3)
+                new GridPosition(0, 2)
             };
 
             GridCell[,] gridCell = new GridCell[,]
@@ -155,9 +155,9 @@ namespace Crimedoku.Tests.Domain.Level
             int id = 1;
             HashSet<GridPosition> positions = new HashSet<GridPosition>
             {
+                new GridPosition(0, 0),
                 new GridPosition(0, 1),
-                new GridPosition(0, 2),
-                new GridPosition(0, 3)
+                new GridPosition(0, 2)
             };
 
             GridData data = null;
