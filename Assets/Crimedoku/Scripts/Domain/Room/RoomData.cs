@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Crimedoku.Domain.Grid;
 
 namespace Crimedoku.Domain.Room
@@ -7,7 +8,8 @@ namespace Crimedoku.Domain.Room
     public sealed class RoomData
     {
         private readonly HashSet<GridPosition> _positions;
-        public IReadOnlyCollection<GridPosition> Positions => _positions;
+        private readonly IReadOnlyList<GridPosition> _positionsReadOnly;
+        public IReadOnlyList<GridPosition> Positions => _positionsReadOnly;
         public int RoomId { get; }
 
         public RoomData(int id, IEnumerable<GridPosition> positions)
@@ -26,6 +28,7 @@ namespace Crimedoku.Domain.Room
 
             RoomId = id;
             _positions = roomPositions;
+            _positionsReadOnly = Array.AsReadOnly(_positions.ToArray());
             
         }
 
