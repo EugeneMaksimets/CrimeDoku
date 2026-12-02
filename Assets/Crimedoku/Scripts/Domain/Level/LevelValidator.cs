@@ -27,6 +27,8 @@ namespace Crimedoku.Domain.Level
 
             List<string> errors = new List<string>();
 
+            ValidateGridIsSquare(level, errors);
+
             ValidateConnectivity(level, errors);
 
             return new LevelValidationResult(errors);
@@ -40,6 +42,16 @@ namespace Crimedoku.Domain.Level
                 if (!IsRoomConnected(room))
                     errors.Add($"Room {room.RoomId} is disconnected.");
             }
+        }
+
+        // Rule: the grid must be square (N x N).
+        // N characters stand one per row and one per column,
+        // so the number of rows and columns must be the same.
+        private static void ValidateGridIsSquare(LevelData level, List<string> errors)
+        {
+            GridData grid = level.Grid;
+            if (grid.Width != grid.Height)
+                errors.Add($"Grid must be square, got {grid.Width}x{grid.Height}.");
         }
 
         // BFS (breadth-first search), like a flood fill in a paint program:

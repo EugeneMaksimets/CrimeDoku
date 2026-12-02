@@ -95,6 +95,21 @@ namespace Crimedoku.Tests.Domain.Level
             AssertValid(result);
         }
 
+        [Test]
+        public void Validate_OneByOneGrid_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(1, 1)
+                .WithRoom(1, (0, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
         // ---------- Invalid levels ----------
 
         [Test]
@@ -116,7 +131,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Room 1 is disconnected");
+            AssertSingleError(result, "Room 1 is disconnected.");
         }
 
         [Test]
@@ -131,7 +146,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Room 1 is disconnected");
+            AssertSingleError(result, "Room 1 is disconnected.");
         }
 
         [Test]
@@ -149,8 +164,55 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Room 1 is disconnected");
-            AssertHasError(result, "Room 2 is disconnected");
+            AssertHasError(result, "Room 1 is disconnected.");
+            AssertHasError(result, "Room 2 is disconnected.");
+        }
+
+        [Test]
+        public void Validate_GridWiderThanTall_ReturnsNotSquareError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 2)
+                .WithRoom(1, (0, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, "Grid must be square, got 3x2");
+        }
+
+        [Test]
+        public void Validate_GridTallerThanWide_ReturnsNotSquareError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(2, 3)
+                .WithRoom(1, (0, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, "Grid must be square, got 2x3");
+        }
+
+        [Test]
+        public void Validate_NotSquareGridAndDisconnectedRoom_ReturnsBothErrors()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(10, 9)
+                .WithRoom(1, (0, 0), (3, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, "Grid must be square, got 10x9");
+            AssertHasError(result, "Room 1 is disconnected.");
         }
 
         // ---------- Helpers ----------
