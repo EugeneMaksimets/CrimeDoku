@@ -120,7 +120,9 @@ namespace Crimedoku.Tests.Domain.Level
             // Connectivity is a game rule checked by LevelValidator, not by LevelData.
             GridData grid = CreateGrid(new[,]
             {
-                { 1, 0, 1 }
+                { 1, 0, 1 },
+                { 0, 0, 0 },
+                { 0, 0, 0 }
             });
 
             // Act
@@ -155,7 +157,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Create_SourceCellsModified_RoomsRemainUnchanged()
         {
             // Arrange
-            GridCell[,] cells = new GridCell[1, 2];
+            GridCell[,] cells = new GridCell[2, 2];
             cells[0, 0] = new GridCell(GridCellType.Normal, 1);
             LevelData level = new LevelData(new GridData(cells));
 
@@ -189,7 +191,8 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             LevelData level = new LevelData(CreateGrid(new[,]
             {
-                { 1, 2 }
+                { 1, 2 },
+                { 0, 0 }
             }));
 
             // Act
@@ -233,7 +236,11 @@ namespace Crimedoku.Tests.Domain.Level
         public void TryGetRoom_NoRoomId_ReturnsFalse()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,] { { 0, 1 } }));
+            LevelData level = new LevelData(CreateGrid(new[,]
+            {
+                { 0, 1 },
+                { 0, 0 }
+            }));
 
             // Act
             bool found = level.TryGetRoom(GridCell.NoRoom, out RoomData room);

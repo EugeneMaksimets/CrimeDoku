@@ -68,10 +68,11 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_SeveralRoomsCoveringGrid_ReturnsValidResult()
         {
             // Arrange
-            LevelData level = new LevelBuilder(3, 2)
+            LevelData level = new LevelBuilder(3, 3)
                 .WithRoom(1, (0, 0), (0, 1))
                 .WithRoom(2, (1, 0), (2, 0))
                 .WithRoom(3, (1, 1), (2, 1))
+                .WithRoom(4, (0, 2), (1, 2), (2, 2))
                 .Build();
 
             // Act
