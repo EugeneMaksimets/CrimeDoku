@@ -6,9 +6,20 @@ using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Level
 {
+    /// <summary>
+    /// Checks that a level map follows the game rules (see Game Concept in Notion).
+    /// It does not throw exceptions for a bad level - it collects all problems
+    /// and returns them, so a level designer can see everything at once.
+    /// It does NOT check that the puzzle has only one solution - that will be the solver's job.
+    /// </summary>
     public sealed class LevelValidator
     {
+        // The 4 neighbours of a cell: up, down, right, left.
+        // Diagonal cells are not neighbours in this game.
         private static readonly (int dx, int dy)[] Directions = { (0, 1), (0, -1), (1, 0), (-1, 0) };
+
+        // How to add a new rule: write a new private static method with the same
+        // parameters as ValidateConnectivity and call it here.
         public LevelValidationResult Validate(LevelData level)
         {
             if (level == null)
@@ -21,6 +32,7 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationResult(errors);
         }
 
+        // Rule: every room must be one connected area, not several separate parts.
         private static void ValidateConnectivity(LevelData level, List<string> errors)
         {
             foreach (RoomData room in level.Rooms)
@@ -30,12 +42,19 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // BFS (breadth-first search), like a flood fill in a paint program:
+        // start from one cell of the room and "flood" into neighbour cells of the same room.
+        // If the flood reached every cell, the room is connected.
+        // If some cells were not reached, the room is split into parts.
         private static bool IsRoomConnected(RoomData room)
         {
             GridPosition startPosition = room.Positions.First();
+
+            // Cells we already reached. Prevents visiting the same cell twice.
             HashSet<GridPosition> visited = new HashSet<GridPosition>();
             visited.Add(startPosition);
 
+            // Cells we reached but have not looked at their neighbours yet.
             Queue<GridPosition> queue = new Queue<GridPosition>();
             queue.Enqueue(startPosition);
             while (queue.Count > 0)
@@ -44,6 +63,9 @@ namespace Crimedoku.Domain.Level
                 foreach (var (dx, dy) in Directions)
                 {
                     GridPosition next = new GridPosition(current.X + dx, current.Y + dy);
+
+                    // visited.Add returns false if the cell was already there,
+                    // so every cell goes into the queue only once.
                     if (room.Contains(next) && visited.Add(next))
                         queue.Enqueue(next);
                 }

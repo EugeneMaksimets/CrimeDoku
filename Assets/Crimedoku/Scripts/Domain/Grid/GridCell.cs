@@ -1,9 +1,18 @@
 using System;
 namespace Crimedoku.Domain.Grid
 {
+    /// <summary>
+    /// One square of the map: what is on it (Type) and which room it belongs to (RoomId).
+    /// The cell does not know its own position - its position is its index in GridData.
+    /// </summary>
     public readonly struct GridCell
     {
+        // 0 means "this cell is not in any room".
+        // We use 0 on purpose: C# fills new arrays with default values (all zeros),
+        // so "new GridCell[5, 5]" is automatically a grid with no rooms.
+        // Because of this, real room ids start from 1.
         public const int NoRoom = 0;
+
         public GridCellType Type { get; }
         public int RoomId { get; }
         public bool HasRoom => RoomId != NoRoom;

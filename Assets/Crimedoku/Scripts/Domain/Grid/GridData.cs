@@ -2,6 +2,11 @@ using System;
 
 namespace Crimedoku.Domain.Grid
 {
+    /// <summary>
+    /// The map of a level: a rectangle of cells, used as cells[x, y].
+    /// This is the only place where we store which cell belongs to which room.
+    /// After creation the grid can not be changed.
+    /// </summary>
     public sealed class GridData
     {
         private readonly GridCell[,] _cells;
@@ -13,6 +18,7 @@ namespace Crimedoku.Domain.Grid
             if (cells == null)
                 throw new ArgumentNullException(nameof(cells));
 
+            // First array index is X (column), second is Y (row).
             Width = cells.GetLength(0);
             Height = cells.GetLength(1);
 
@@ -21,6 +27,8 @@ namespace Crimedoku.Domain.Grid
                     "Grid dimensions must be greater than zero.",
                     nameof(cells));
 
+            // We copy the array. If we kept the caller's array, the caller could
+            // change it later and our "unchangeable" grid would change too.
             _cells = new GridCell[Width, Height];
             Array.Copy(cells, _cells, cells.Length);
 
@@ -34,6 +42,8 @@ namespace Crimedoku.Domain.Grid
             position.Y < Height;
         }
 
+        // Throws an exception for a position outside the grid.
+        // Call IsInside first if the position can be outside.
         public GridCell GetCell(GridPosition position)
         {
             return IsInside(position)

@@ -2,6 +2,11 @@ using System;
 
 namespace Crimedoku.Domain.Grid
 {
+    /// <summary>
+    /// Coordinates of a cell. X is the column, Y is the row.
+    /// Two positions with the same X and Y are equal, so a position can be used
+    /// as a key in HashSet and Dictionary.
+    /// </summary>
     public readonly struct GridPosition : IEquatable<GridPosition>
     {
         public int X { get; }
@@ -13,28 +18,29 @@ namespace Crimedoku.Domain.Grid
             Y = y;
         }
 
-        // Fast equals without boxing
+        // HashSet and Dictionary call this method to compare positions.
+        // Without IEquatable they would use Equals(object), which is slower
+        // because the struct must be copied into an object first ("boxing").
         public bool Equals(GridPosition other)
         {
             return X == other.X && Y == other.Y;
         }
 
-        // Helper if value like object
         public override bool Equals(object obj)
         {
             return obj is GridPosition other && Equals(other);
         }
 
-        // Generates a hash code based on both coordinates
+        // Rule of C#: if two objects are Equal, their hash codes must be the same.
+        // HashSet and Dictionary use the hash code to find items fast.
         public override int GetHashCode() => HashCode.Combine(X, Y);
 
-        // for Debug
+        // Used in error messages and in the debugger, for example "(2, 3)".
         public override string ToString()
         {
             return $"({X}, {Y})";
         }
 
-        // Allows comparing positions using the == operator
         public static bool operator ==(
             GridPosition left,
             GridPosition right)
@@ -42,7 +48,6 @@ namespace Crimedoku.Domain.Grid
             return left.Equals(right);
         }
 
-        // Allows comparing positions using the != operator
         public static bool operator !=(
             GridPosition left,
             GridPosition right)
@@ -52,4 +57,3 @@ namespace Crimedoku.Domain.Grid
 
     }
 }
-
