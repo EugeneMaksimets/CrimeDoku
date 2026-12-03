@@ -29,19 +29,11 @@ namespace Crimedoku.Domain.Level
 
             ValidateGridIsSquare(level, errors);
 
+            ValidateEveryCellHasRoom(level, errors);
+
             ValidateConnectivity(level, errors);
 
             return new LevelValidationResult(errors);
-        }
-
-        // Rule: every room must be one connected area, not several separate parts.
-        private static void ValidateConnectivity(LevelData level, List<string> errors)
-        {
-            foreach (RoomData room in level.Rooms)
-            {
-                if (!IsRoomConnected(room))
-                    errors.Add($"Room {room.RoomId} is disconnected.");
-            }
         }
 
         // Rule: the grid must be square (N x N).
@@ -52,6 +44,33 @@ namespace Crimedoku.Domain.Level
             GridData grid = level.Grid;
             if (grid.Width != grid.Height)
                 errors.Add($"Grid must be square, got {grid.Width}x{grid.Height}.");
+        }
+
+        // Rule: every cell must belong to a room.
+        // The whole map is split into rooms (a street or a garden is also a room).
+        // Blocked cells too: furniture stands inside a room.
+        private static void ValidateEveryCellHasRoom(LevelData level, List<string> errors)
+        {
+            for (int x = 0; x < level.Grid.Width; x++)
+            {
+                for (int y = 0; y < level.Grid.Height; y++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+                    GridCell cell = level.Grid.GetCell(position);
+                    if (!cell.HasRoom)
+                        errors.Add($"Cell {position} has no room.");
+                }
+            }
+        }
+
+        // Rule: every room must be one connected area, not several separate parts.
+        private static void ValidateConnectivity(LevelData level, List<string> errors)
+        {
+            foreach (RoomData room in level.Rooms)
+            {
+                if (!IsRoomConnected(room))
+                    errors.Add($"Room {room.RoomId} is disconnected.");
+            }
         }
 
         // BFS (breadth-first search), like a flood fill in a paint program:

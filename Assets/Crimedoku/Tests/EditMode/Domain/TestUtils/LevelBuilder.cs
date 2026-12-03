@@ -15,22 +15,69 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // Starts empty: every cell is Normal and has no room (default GridCell).
         private readonly GridCell[,] _cells;
 
+        // Which cells a With... method has set. The background room does not change
+        // these cells, even cells without a room.
+        private readonly bool[,] _isSetByTest;
+
+        // Id of the background room (see WithBackgroundRoom).
+        // NoRoom means: no background room was set, so Build() does not fill anything.
+        private int _backgroundRoomId = GridCell.NoRoom;
+
         public LevelBuilder(int width, int height)
         {
             _cells = new GridCell[width, height];
+            _isSetByTest = new bool[width, height];
         }
 
         // Returns "this", so calls can be chained: .WithRoom(...).WithRoom(...).Build()
         public LevelBuilder WithRoom(int roomId, params (int x, int y)[] positions)
         {
             foreach ((int x, int y) in positions)
+            {
                 _cells[x, y] = new GridCell(GridCellType.Normal, roomId);
+                _isSetByTest[x, y] = true;
+            }
+
+            return this;
+        }
+
+        // A room that takes every cell that no With... method has set.
+        // Use it so a test level follows the rule "every cell must have a room",
+        // and the test checks only its own case.
+        // Cells are filled in Build(), not here, so the order of With... calls does not matter.
+        public LevelBuilder WithBackgroundRoom(int roomId)
+        {
+            _backgroundRoomId = roomId;
+            return this;
+        }
+
+        // Puts furniture (Blocked cells) into the given room.
+        // Use GridCell.NoRoom to make a Blocked cell that has no room.
+        public LevelBuilder WithBlockedCell(int roomId, params (int x, int y)[] positions)
+        {
+            foreach ((int x, int y) in positions)
+            {
+                _cells[x, y] = new GridCell(GridCellType.Blocked, roomId);
+                _isSetByTest[x, y] = true;
+            }
 
             return this;
         }
 
         public LevelData Build()
         {
+            if (_backgroundRoomId != GridCell.NoRoom)
+            {
+                for (int x = 0; x < _cells.GetLength(0); x++)
+                {
+                    for (int y = 0; y < _cells.GetLength(1); y++)
+                    {
+                        if (!_isSetByTest[x, y])
+                            _cells[x, y] = new GridCell(GridCellType.Normal, _backgroundRoomId);
+                    }
+                }
+            }
+
             return new LevelData(new GridData(_cells));
         }
     }
