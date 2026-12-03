@@ -37,6 +37,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateConnectivity(level, errors);
 
+            ValidateEveryCellBlockedInRoom(level, errors);
+
             return new LevelValidationResult(errors);
         }
 
@@ -80,9 +82,10 @@ namespace Crimedoku.Domain.Level
                     GridPosition position = new GridPosition(x, y);
                     GridCell cell = level.Grid.GetCell(position);
                     isFree = cell.Type != GridCellType.Blocked;
-                    if(isFree)
+                    if (isFree)
                         break;
                 }
+
                 if (!isFree)
                     errors.Add($"Column {x} has no free cell.");
             }
@@ -100,9 +103,10 @@ namespace Crimedoku.Domain.Level
                     GridPosition position = new GridPosition(x, y);
                     GridCell cell = level.Grid.GetCell(position);
                     isFree = cell.Type != GridCellType.Blocked;
-                    if(isFree)
+                    if (isFree)
                         break;
                 }
+
                 if (!isFree)
                     errors.Add($"Row {y} has no free cell.");
             }
@@ -115,6 +119,28 @@ namespace Crimedoku.Domain.Level
             {
                 if (!IsRoomConnected(room))
                     errors.Add($"Room {room.RoomId} is disconnected.");
+            }
+        }
+
+        // Rule: every room must have at least one free (not Blocked) cell.
+        // A room full of furniture can never have a character in it,
+        // so it is useless for the puzzle. Most likely the level designer made a mistake.
+        private static void ValidateEveryCellBlockedInRoom(LevelData level, List<string> errors)
+        {
+            foreach (RoomData room in level.Rooms)
+            {
+                bool isFree = false;
+                IReadOnlyList<GridPosition> positions = room.Positions;
+                foreach (GridPosition position in positions)
+                {
+                    GridCell cell = level.Grid.GetCell(position);
+                    isFree = cell.Type != GridCellType.Blocked;
+                    if (isFree)
+                        break;
+                }
+
+                if (!isFree)
+                    errors.Add($"Room {room.RoomId} has no free cell.");
             }
         }
 

@@ -134,6 +134,45 @@ namespace Crimedoku.Tests.Domain.Level
             AssertValid(result);
         }
 
+        [Test]
+        public void Validate_RoomWithOneFreeCell_ReturnsValidResult()
+        {
+            // Arrange
+            // Room 1 is column x=0: two cells are Blocked, (0, 2) is free.
+            // One free cell is enough: a character can stand in this room.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2))
+                .WithBlockedCell(1, (0, 0), (0, 1))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_RoomWithFreeCellFirst_ReturnsValidResult()
+        {
+            // Arrange
+            // Room 1 is column x=0: (0, 0) is free, (0, 1) and (0, 2) are Blocked.
+            // The free cell is the FIRST cell of the room, the Blocked cells come after it.
+            // The rule must not forget the free cell when it sees the Blocked cells.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2))
+                .WithBlockedCell(1, (0, 1), (0, 2))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
         // ---------- Invalid levels ----------
 
         [Test]
@@ -357,6 +396,67 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, "Room 1 is disconnected.");
             AssertHasError(result, "Room 2 is disconnected.");
+        }
+
+        [Test]
+        public void Validate_EveryCellInRoomIsBlocked_ReturnsErrorForRoom()
+        {
+            // Arrange
+            // y=0:  1  1  1  1
+            // y=1:  1  B  B  1   <- room 2 is the 2x2 square in the middle, all Blocked.
+            // y=2:  1  B  B  1
+            // y=3:  1  1  1  1
+            // Every row and column still has a free cell, so only the new rule finds an error.
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(1,
+                    (0, 0), (0, 1), (0, 2), (0, 3),
+                    (1, 0), (1, 3),
+                    (2, 0), (2, 3),
+                    (3, 0), (3, 1), (3, 2), (3, 3))
+                .WithRoom(2,
+                    (1, 1), (1, 2),
+                    (2, 1), (2, 2))
+                .WithBlockedCell(2,
+                    (1, 1), (1, 2),
+                    (2, 1), (2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, "Room 2 has no free cell.");
+        }
+
+        [Test]
+        public void Validate_EveryCellInRoomsIsBlocked_ReturnErrorForEachRoom()
+        {
+            // Arrange
+            // y=0:  B1 .  .  .
+            // y=1:  B1 B2 B2 .
+            // y=2:  .  B2 B2 .
+            // y=3:  .  .  .  .
+            // B1 / B2 = Blocked cell of room 1 / room 2, "." = background room.
+            // The rule must not stop after the first bad room.
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(1, (0, 0), (0, 1))
+                .WithBlockedCell(1, (0, 0), (0, 1))
+                .WithRoom(2,
+                    (1, 1), (1, 2),
+                    (2, 1), (2, 2))
+                .WithBlockedCell(2,
+                    (1, 1), (1, 2),
+                    (2, 1), (2, 2))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, "Room 1 has no free cell.");
+            AssertHasError(result, "Room 2 has no free cell.");
         }
 
         [Test]
