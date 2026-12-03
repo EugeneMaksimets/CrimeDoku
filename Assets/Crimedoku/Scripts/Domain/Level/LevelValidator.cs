@@ -25,7 +25,7 @@ namespace Crimedoku.Domain.Level
             if (level == null)
                 throw new ArgumentNullException(nameof(level));
 
-            List<string> errors = new List<string>();
+            List<LevelValidationError> errors = new List<LevelValidationError>();
 
             ValidateGridIsSquare(level, errors);
 
@@ -37,7 +37,7 @@ namespace Crimedoku.Domain.Level
 
             ValidateConnectivity(level, errors);
 
-            ValidateEveryCellBlockedInRoom(level, errors);
+            ValidateEveryRoomHasFreeCell(level, errors);
 
             return new LevelValidationResult(errors);
         }
@@ -45,17 +45,17 @@ namespace Crimedoku.Domain.Level
         // Rule: the grid must be square (N x N).
         // N characters stand one per row and one per column,
         // so the number of rows and columns must be the same.
-        private static void ValidateGridIsSquare(LevelData level, List<string> errors)
+        private static void ValidateGridIsSquare(LevelData level, List<LevelValidationError> errors)
         {
             GridData grid = level.Grid;
             if (grid.Width != grid.Height)
-                errors.Add($"Grid must be square, got {grid.Width}x{grid.Height}.");
+                errors.Add(LevelValidationError.GridNotSquare(grid.Width, grid.Height));
         }
 
         // Rule: every cell must belong to a room.
         // The whole map is split into rooms (a street or a garden is also a room).
         // Blocked cells too: furniture stands inside a room.
-        private static void ValidateEveryCellHasRoom(LevelData level, List<string> errors)
+        private static void ValidateEveryCellHasRoom(LevelData level, List<LevelValidationError> errors)
         {
             for (int x = 0; x < level.Grid.Width; x++)
             {
@@ -64,7 +64,7 @@ namespace Crimedoku.Domain.Level
                     GridPosition position = new GridPosition(x, y);
                     GridCell cell = level.Grid.GetCell(position);
                     if (!cell.HasRoom)
-                        errors.Add($"Cell {position} has no room.");
+                        errors.Add(LevelValidationError.CellHasNoRoom(position));
                 }
             }
         }
@@ -72,7 +72,7 @@ namespace Crimedoku.Domain.Level
         // Rule: every column must have at least one free (not Blocked) cell.
         // One character must stand in each column, and nobody can stand on furniture.
         // A column made only of Blocked cells makes the level impossible to solve.
-        private static void ValidateEveryColumnHasFreeCell(LevelData level, List<string> errors)
+        private static void ValidateEveryColumnHasFreeCell(LevelData level, List<LevelValidationError> errors)
         {
             for (int x = 0; x < level.Grid.Width; x++)
             {
@@ -87,13 +87,13 @@ namespace Crimedoku.Domain.Level
                 }
 
                 if (!isFree)
-                    errors.Add($"Column {x} has no free cell.");
+                    errors.Add(LevelValidationError.ColumnHasNoFreeCell(x));
             }
         }
 
         // Rule: every row must have at least one free (not Blocked) cell.
         // Same reason as for columns: one character must stand in each row.
-        private static void ValidateEveryRowHasFreeCell(LevelData level, List<string> errors)
+        private static void ValidateEveryRowHasFreeCell(LevelData level, List<LevelValidationError> errors)
         {
             for (int y = 0; y < level.Grid.Height; y++)
             {
@@ -108,24 +108,24 @@ namespace Crimedoku.Domain.Level
                 }
 
                 if (!isFree)
-                    errors.Add($"Row {y} has no free cell.");
+                    errors.Add(LevelValidationError.RowHasNoFreeCell(y));
             }
         }
 
         // Rule: every room must be one connected area, not several separate parts.
-        private static void ValidateConnectivity(LevelData level, List<string> errors)
+        private static void ValidateConnectivity(LevelData level, List<LevelValidationError> errors)
         {
             foreach (RoomData room in level.Rooms)
             {
                 if (!IsRoomConnected(room))
-                    errors.Add($"Room {room.RoomId} is disconnected.");
+                    errors.Add(LevelValidationError.RoomDisconnected(room.RoomId));
             }
         }
 
         // Rule: every room must have at least one free (not Blocked) cell.
         // A room full of furniture can never have a character in it,
         // so it is useless for the puzzle. Most likely the level designer made a mistake.
-        private static void ValidateEveryCellBlockedInRoom(LevelData level, List<string> errors)
+        private static void ValidateEveryRoomHasFreeCell(LevelData level, List<LevelValidationError> errors)
         {
             foreach (RoomData room in level.Rooms)
             {
@@ -140,7 +140,7 @@ namespace Crimedoku.Domain.Level
                 }
 
                 if (!isFree)
-                    errors.Add($"Room {room.RoomId} has no free cell.");
+                    errors.Add(LevelValidationError.RoomHasNoFreeCell(room.RoomId));
             }
         }
 

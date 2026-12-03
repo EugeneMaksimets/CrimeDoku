@@ -12,7 +12,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void CreateResult_NoErrors_ReturnsValid()
         {
             // Arrange
-            List<string> errors = new List<string>();
+            List<LevelValidationError> errors = new List<LevelValidationError>();
 
             // Act
             LevelValidationResult result = new LevelValidationResult(errors);
@@ -26,9 +26,8 @@ namespace Crimedoku.Tests.Domain.Level
         public void CreateResult_WithErrors_ReturnsInvalid()
         {
             // Arrange
-            List<string> errors = new List<string>();
-            string exption = "some exption";
-            errors.Add(exption);
+            List<LevelValidationError> errors = new List<LevelValidationError>();
+            errors.Add(LevelValidationError.RowHasNoFreeCell(0));
 
             // Act
             LevelValidationResult result = new LevelValidationResult(errors);
@@ -42,7 +41,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void CreateResult_NullErrors_ThrowsArgumentNullException()
         {
             // Arrange
-            List<string> errors = null;
+            List<LevelValidationError> errors = null;
 
             // Act && Assert
             Assert.Throws<ArgumentNullException>(
@@ -55,12 +54,12 @@ namespace Crimedoku.Tests.Domain.Level
         public void CreateResult_SourceCollectionModified_InternalErrorsRemainUnchanged()
         {
             // Arrange
-            List<string> errors = new List<string>();
-            errors.Add("some exception");
+            List<LevelValidationError> errors = new List<LevelValidationError>();
+            errors.Add(LevelValidationError.RowHasNoFreeCell(0));
             LevelValidationResult result = new LevelValidationResult(errors);
 
             // Act
-            errors.Add("second exception");
+            errors.Add(LevelValidationError.RowHasNoFreeCell(1));
 
             // Assert
             Assert.AreEqual(1, result.Errors.Count);
@@ -70,16 +69,16 @@ namespace Crimedoku.Tests.Domain.Level
         public void CreateResult_ErrorsModified_ThrowsNotSupportedException()
         {
             // Arrange
-            List<string> errors = new List<string>();
-            errors.Add("some exception");
+            List<LevelValidationError> errors = new List<LevelValidationError>();
+            errors.Add(LevelValidationError.RowHasNoFreeCell(0));
             LevelValidationResult result = new LevelValidationResult(errors);
 
             // Act
-            IList<string> listErrors = (IList<string>)result.Errors;
+            IList<LevelValidationError> listErrors = (IList<LevelValidationError>)result.Errors;
 
             // Assert
             Assert.Throws<NotSupportedException>(
-                () => listErrors.Add("second exception")
+                () => listErrors.Add(LevelValidationError.RowHasNoFreeCell(1))
             );
         }
     }

@@ -13,9 +13,9 @@ namespace Crimedoku.Domain.Level
         public bool IsValid { get; }
 
         // Read-only copy: code that gets the result can not add or remove errors.
-        public IReadOnlyList<string> Errors { get; }
+        public IReadOnlyList<LevelValidationError> Errors { get; }
 
-        public LevelValidationResult(IEnumerable<string> errors)
+        public LevelValidationResult(IEnumerable<LevelValidationError> errors)
         {
             if (errors == null)
                 throw new ArgumentNullException(nameof(errors));

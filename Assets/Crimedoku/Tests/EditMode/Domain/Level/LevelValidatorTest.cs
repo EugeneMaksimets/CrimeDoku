@@ -189,7 +189,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Row 0 has no free cell.");
+            AssertSingleError(result, LevelValidationError.RowHasNoFreeCell(0));
         }
 
         [Test]
@@ -206,7 +206,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Column 0 has no free cell.");
+            AssertSingleError(result, LevelValidationError.ColumnHasNoFreeCell(0));
         }
 
         [Test]
@@ -224,8 +224,8 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Row 0 has no free cell.");
-            AssertHasError(result, "Column 0 has no free cell.");
+            AssertHasError(result, LevelValidationError.RowHasNoFreeCell(0));
+            AssertHasError(result, LevelValidationError.ColumnHasNoFreeCell(0));
         }
 
         [Test]
@@ -264,8 +264,8 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Row 0 has no free cell.");
-            AssertHasError(result, "Row 1 has no free cell.");
+            AssertHasError(result, LevelValidationError.RowHasNoFreeCell(0));
+            AssertHasError(result, LevelValidationError.RowHasNoFreeCell(1));
         }
 
         [Test]
@@ -288,10 +288,10 @@ namespace Crimedoku.Tests.Domain.Level
             // 3 x 3 grid = 9 empty cells = 9 errors, one for each cell.
             Assert.AreEqual(9, result.Errors.Count, "Expected 9 errors, got:\n" + string.Join("\n", result.Errors));
             Assert.IsTrue(
-                result.Errors.All(error => error.Contains("has no room.")),
+                result.Errors.All(error => error.Code == LevelErrorCode.CellHasNoRoom),
                 "Every error must be about an empty cell, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Cell (0, 0) has no room.");
-            AssertHasError(result, "Cell (2, 2) has no room.");
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(0, 0)));
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 2)));
         }
 
         [Test]
@@ -306,7 +306,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Cell (1, 1) has no room.");
+            AssertSingleError(result, LevelValidationError.CellHasNoRoom(new GridPosition(1, 1)));
         }
 
         [Test]
@@ -322,9 +322,9 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(3, result.Errors.Count, "Expected three errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Cell (2, 0) has no room.");
-            AssertHasError(result, "Cell (2, 1) has no room.");
-            AssertHasError(result, "Cell (2, 2) has no room.");
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 0)));
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 1)));
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 2)));
         }
 
         [Test]
@@ -343,7 +343,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Cell (1, 1) has no room.");
+            AssertSingleError(result, LevelValidationError.CellHasNoRoom(new GridPosition(1, 1)));
         }
 
         [Test]
@@ -359,7 +359,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Room 1 is disconnected.");
+            AssertSingleError(result, LevelValidationError.RoomDisconnected(1));
         }
 
         [Test]
@@ -375,7 +375,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Room 1 is disconnected.");
+            AssertSingleError(result, LevelValidationError.RoomDisconnected(1));
         }
 
         [Test]
@@ -394,8 +394,8 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Room 1 is disconnected.");
-            AssertHasError(result, "Room 2 is disconnected.");
+            AssertHasError(result, LevelValidationError.RoomDisconnected(1));
+            AssertHasError(result, LevelValidationError.RoomDisconnected(2));
         }
 
         [Test]
@@ -425,7 +425,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Room 2 has no free cell.");
+            AssertSingleError(result, LevelValidationError.RoomHasNoFreeCell(2));
         }
 
         [Test]
@@ -455,8 +455,8 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Room 1 has no free cell.");
-            AssertHasError(result, "Room 2 has no free cell.");
+            AssertHasError(result, LevelValidationError.RoomHasNoFreeCell(1));
+            AssertHasError(result, LevelValidationError.RoomHasNoFreeCell(2));
         }
 
         [Test]
@@ -472,7 +472,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Grid must be square, got 3x2");
+            AssertSingleError(result, LevelValidationError.GridNotSquare(3, 2));
         }
 
         [Test]
@@ -488,7 +488,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, "Grid must be square, got 2x3");
+            AssertSingleError(result, LevelValidationError.GridNotSquare(2, 3));
         }
 
         [Test]
@@ -505,8 +505,8 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, "Grid must be square, got 10x9");
-            AssertHasError(result, "Room 1 is disconnected.");
+            AssertHasError(result, LevelValidationError.GridNotSquare(10, 9));
+            AssertHasError(result, LevelValidationError.RoomDisconnected(1));
         }
 
         // ---------- Helpers ----------
@@ -516,19 +516,19 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.IsTrue(result.IsValid, "Expected no errors, got:\n" + string.Join("\n", result.Errors));
         }
 
-        private static void AssertSingleError(LevelValidationResult result, string expectedFragment)
+        private static void AssertSingleError(LevelValidationResult result, LevelValidationError expected)
         {
             Assert.IsFalse(result.IsValid);
             Assert.AreEqual(1, result.Errors.Count, "Expected exactly one error, got:\n" + string.Join("\n", result.Errors));
-            StringAssert.Contains(expectedFragment, result.Errors[0]);
+            Assert.AreEqual(expected, result.Errors[0]);
         }
 
-        private static void AssertHasError(LevelValidationResult result, string expectedFragment)
+        private static void AssertHasError(LevelValidationResult result, LevelValidationError expected)
         {
             Assert.IsFalse(result.IsValid);
             Assert.IsTrue(
-                result.Errors.Any(error => error.Contains(expectedFragment)),
-                $"Expected an error containing \"{expectedFragment}\", got:\n" + string.Join("\n", result.Errors));
+                result.Errors.Any(error => error.Equals(expected)),
+                $"Expected an error '{expected}' but got:\n" + string.Join("\n", result.Errors));
         }
     }
 }
