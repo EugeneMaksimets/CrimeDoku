@@ -117,7 +117,117 @@ namespace Crimedoku.Tests.Domain.Level
             AssertValid(result);
         }
 
+        [Test]
+        public void Validate_RowWithOneFreeCell_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithBlockedCell(1, (0, 0), (0, 1), (1, 0))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
         // ---------- Invalid levels ----------
+
+        [Test]
+        public void Validate_RowWithoutFreeCell_ReturnsRowError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithBlockedCell(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, "Row 0 has no free cell.");
+        }
+
+        [Test]
+        public void Validate_ColumnWithoutFreeCell_ReturnsColumnError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithBlockedCell(1, (0, 0), (0, 1), (0, 2))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, "Column 0 has no free cell.");
+        }
+
+        [Test]
+        public void Validate_RowAndColumnWithoutFreeCell_ReturnsErrorForEach()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithBlockedCell(1, (0, 0), (1, 0), (2, 0), (0, 1), (0, 2))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, "Row 0 has no free cell.");
+            AssertHasError(result, "Column 0 has no free cell.");
+        }
+
+        [Test]
+        public void Validate_RowWithFreeCellFirst_ReturnsValidResult()
+        {
+            // Arrange
+            // y=0:  .  B  B   <- the only free cell is the FIRST one in the row.
+            // The rule must not forget it when it sees the Blocked cells after it.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBlockedCell(1, (1, 0), (2, 0))
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_TwoRowsWithoutFreeCell_ReturnsErrorForEachRow()
+        {
+            // Arrange
+            // y=0:  B  B  B
+            // y=1:  B  B  B
+            // y=2:  .  .  .
+            // The rule must not stop after the first bad row.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBlockedCell(1, (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1))
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, "Row 0 has no free cell.");
+            AssertHasError(result, "Row 1 has no free cell.");
+        }
 
         [Test]
         public void Validate_NullLevel_ThrowsArgumentNullException()
@@ -184,7 +294,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             // The background room is used on purpose: it must NOT fill the Blocked cell,
             // because the test set this cell by itself.
-            LevelData level = new LevelBuilder(2, 2)
+            LevelData level = new LevelBuilder(3, 3)
                 .WithRoom(1, (0, 0), (0, 1))
                 .WithBlockedCell(GridCell.NoRoom, (1, 1))
                 .WithBackgroundRoom(100)

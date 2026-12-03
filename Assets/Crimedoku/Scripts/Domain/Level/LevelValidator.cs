@@ -31,6 +31,10 @@ namespace Crimedoku.Domain.Level
 
             ValidateEveryCellHasRoom(level, errors);
 
+            ValidateEveryColumnHasFreeCell(level, errors);
+
+            ValidateEveryRowHasFreeCell(level, errors);
+
             ValidateConnectivity(level, errors);
 
             return new LevelValidationResult(errors);
@@ -60,6 +64,47 @@ namespace Crimedoku.Domain.Level
                     if (!cell.HasRoom)
                         errors.Add($"Cell {position} has no room.");
                 }
+            }
+        }
+
+        // Rule: every column must have at least one free (not Blocked) cell.
+        // One character must stand in each column, and nobody can stand on furniture.
+        // A column made only of Blocked cells makes the level impossible to solve.
+        private static void ValidateEveryColumnHasFreeCell(LevelData level, List<string> errors)
+        {
+            for (int x = 0; x < level.Grid.Width; x++)
+            {
+                bool isFree = false;
+                for (int y = 0; y < level.Grid.Height; y++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+                    GridCell cell = level.Grid.GetCell(position);
+                    isFree = cell.Type != GridCellType.Blocked;
+                    if(isFree)
+                        break;
+                }
+                if (!isFree)
+                    errors.Add($"Column {x} has no free cell.");
+            }
+        }
+
+        // Rule: every row must have at least one free (not Blocked) cell.
+        // Same reason as for columns: one character must stand in each row.
+        private static void ValidateEveryRowHasFreeCell(LevelData level, List<string> errors)
+        {
+            for (int y = 0; y < level.Grid.Height; y++)
+            {
+                bool isFree = false;
+                for (int x = 0; x < level.Grid.Width; x++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+                    GridCell cell = level.Grid.GetCell(position);
+                    isFree = cell.Type != GridCellType.Blocked;
+                    if(isFree)
+                        break;
+                }
+                if (!isFree)
+                    errors.Add($"Row {y} has no free cell.");
             }
         }
 
