@@ -58,6 +58,30 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void TooFewRooms_SetsCodeAndRoomCount()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.TooFewRooms(1);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.TooFewRooms, error.Code);
+            Assert.AreEqual(1, error.RoomCount);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+            Assert.IsNull(error.GridHeight);
+            Assert.IsNull(error.GridWidth);
+            Assert.IsNull(error.Position);
+        }
+
+        [Test]
+        public void TooFewRooms_DifferentRoomCount_IsNotEqual()
+        {
+            // RoomCount is a new field. If Equals forgets it, these two errors look the same.
+            Assert.AreNotEqual(LevelValidationError.TooFewRooms(0), LevelValidationError.TooFewRooms(1));
+        }
+
+        [Test]
         public void CellHasNoRoom_SetsCodeAndPosition()
         {
             // Act
@@ -159,6 +183,19 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual("Grid size must be from 3x3 to 12x12, got 2x2.", text);
+        }
+
+        [Test]
+        public void ToString_TooFewRooms_ReturnsReadableText()
+        {
+            // Arrange
+            LevelValidationError error = LevelValidationError.TooFewRooms(1);
+
+            // Act
+            string text = error.ToString();
+
+            // Assert
+            Assert.AreEqual("Level must have at least 2 rooms, got 1.", text);
         }
 
         [Test]

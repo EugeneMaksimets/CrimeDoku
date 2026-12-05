@@ -22,6 +22,7 @@ namespace Crimedoku.Domain.Level
         public int? Column { get; }
         public int? GridWidth { get; }
         public int? GridHeight { get; }
+        public int? RoomCount { get; }
 
         // Private, so nobody can create an error with a wrong set of fields.
         // Use the factory methods instead.
@@ -32,7 +33,8 @@ namespace Crimedoku.Domain.Level
             int? column,
             int? row,
             int? gridWidth,
-            int? gridHeight)
+            int? gridHeight,
+            int? roomCount)
         {
             Code = code;
             Position = position;
@@ -41,6 +43,7 @@ namespace Crimedoku.Domain.Level
             Column = column;
             GridWidth = gridWidth;
             GridHeight = gridHeight;
+            RoomCount = roomCount;
         }
 
         public static LevelValidationError GridNotSquare(int width, int height)
@@ -52,7 +55,8 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: null,
                 gridWidth: width,
-                gridHeight: height);
+                gridHeight: height,
+                roomCount: null);
         }
 
         public static LevelValidationError GridSizeOutOfRange(int width, int height)
@@ -64,7 +68,21 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: null,
                 gridWidth: width,
-                gridHeight: height);
+                gridHeight: height,
+                roomCount: null);
+        }
+
+        public static LevelValidationError TooFewRooms(int roomCount)
+        {
+            return new LevelValidationError(
+                code: LevelErrorCode.TooFewRooms,
+                position: null,
+                roomId: null,
+                column: null,
+                row: null,
+                gridWidth: null,
+                gridHeight: null,
+                roomCount: roomCount);
         }
 
         public static LevelValidationError CellHasNoRoom(GridPosition position)
@@ -76,7 +94,8 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: null,
                 gridWidth: null,
-                gridHeight: null);
+                gridHeight: null,
+                roomCount: null);
         }
 
         public static LevelValidationError RowHasNoFreeCell(int row)
@@ -88,7 +107,8 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: row,
                 gridWidth: null,
-                gridHeight: null);
+                gridHeight: null,
+                roomCount: null);
         }
 
         public static LevelValidationError ColumnHasNoFreeCell(int column)
@@ -100,7 +120,8 @@ namespace Crimedoku.Domain.Level
                 column: column,
                 row: null,
                 gridWidth: null,
-                gridHeight: null);
+                gridHeight: null,
+                roomCount: null);
         }
 
         public static LevelValidationError RoomDisconnected(int roomId)
@@ -112,7 +133,8 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: null,
                 gridWidth: null,
-                gridHeight: null);
+                gridHeight: null,
+                roomCount: null);
         }
 
         public static LevelValidationError RoomHasNoFreeCell(int roomId)
@@ -124,7 +146,8 @@ namespace Crimedoku.Domain.Level
                 column: null,
                 row: null,
                 gridWidth: null,
-                gridHeight: null);
+                gridHeight: null,
+                roomCount: null);
         }
 
         // Used in test messages and logs, so a person can read the error.
@@ -141,6 +164,8 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.RoomHasNoFreeCell => $"Room {RoomId} has no free cell.",
                 LevelErrorCode.GridSizeOutOfRange =>
                     $"Grid size must be from {LevelValidator.MinGridSize}x{LevelValidator.MinGridSize} to {LevelValidator.MaxGridSize}x{LevelValidator.MaxGridSize}, got {GridWidth}x{GridHeight}.",
+                LevelErrorCode.TooFewRooms =>
+                    $"Level must have at least {LevelValidator.MinRoomCount} rooms, got {RoomCount}.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
@@ -156,7 +181,8 @@ namespace Crimedoku.Domain.Level
                 && Row == other.Row
                 && Column == other.Column
                 && GridWidth == other.GridWidth
-                && GridHeight == other.GridHeight;
+                && GridHeight == other.GridHeight
+                && RoomCount == other.RoomCount;
         }
 
         public override bool Equals(object obj)
@@ -168,7 +194,7 @@ namespace Crimedoku.Domain.Level
         // So the hash uses the same fields as Equals.
         public override int GetHashCode()
         {
-            return HashCode.Combine(Code, Position, RoomId, Row, Column, GridWidth, GridHeight);
+            return HashCode.Combine(Code, Position, RoomId, Row, Column, GridWidth, GridHeight, RoomCount);
         }
 
         public static bool operator ==(

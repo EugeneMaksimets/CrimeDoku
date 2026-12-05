@@ -19,6 +19,10 @@ namespace Crimedoku.Domain.Level
         public const int MinGridSize = 3;
         public const int MaxGridSize = 12;
 
+        // The victim and the killer stand in one room, and the other suspects
+        // must stand somewhere else. So a level needs at least 2 rooms.
+        public const int MinRoomCount = 2;
+
         // The 4 neighbours of a cell: up, down, right, left.
         // Diagonal cells are not neighbours in this game.
         private static readonly (int dx, int dy)[] Directions = { (0, 1), (0, -1), (1, 0), (-1, 0) };
@@ -35,6 +39,8 @@ namespace Crimedoku.Domain.Level
             ValidateGridIsSquare(level, errors);
 
             ValidateGridSize(level, errors);
+
+            ValidateRoomCount(level, errors);
 
             ValidateEveryCellHasRoom(level, errors);
 
@@ -74,6 +80,16 @@ namespace Crimedoku.Domain.Level
         private static bool IsSizeInRange(int size)
         {
             return size >= MinGridSize && size <= MaxGridSize;
+        }
+
+        // Rule: a level must have at least MinRoomCount rooms.
+        // With one room everybody stands together, nobody is alone with the victim,
+        // so there is no killer. There is no maximum: empty rooms are allowed,
+        // and the screen size is a question of level design, not of this check.
+        private static void ValidateRoomCount(LevelData level, List<LevelValidationError> errors)
+        {
+            if (level.Rooms.Count < MinRoomCount)
+                errors.Add(LevelValidationError.TooFewRooms(level.Rooms.Count));
         }
 
         // Rule: every cell must belong to a room.

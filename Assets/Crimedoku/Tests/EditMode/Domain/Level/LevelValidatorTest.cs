@@ -93,6 +93,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(3, 3)
                 .WithBackgroundRoom(1)
                 .WithBlockedCell(1, (0, 0))
+                .WithRoom(2, (2, 2))
                 .Build();
 
             // Act
@@ -221,6 +222,7 @@ namespace Crimedoku.Tests.Domain.Level
             // The rule must not forget it when it sees the Blocked cells after it.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBlockedCell(1, (1, 0), (2, 0))
+                .WithRoom(2, (2, 2))
                 .WithBackgroundRoom(1)
                 .Build();
 
@@ -241,6 +243,7 @@ namespace Crimedoku.Tests.Domain.Level
             // The rule must not stop after the first bad row.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBlockedCell(1, (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1))
+                .WithRoom(2, (2, 2))
                 .WithBackgroundRoom(1)
                 .Build();
 
@@ -271,12 +274,15 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             // 3 x 3 grid = 9 empty cells = 9 errors, one for each cell.
-            Assert.AreEqual(9, result.Errors.Count, "Expected 9 errors, got:\n" + string.Join("\n", result.Errors));
-            Assert.IsTrue(
-                result.Errors.All(error => error.Code == LevelErrorCode.CellHasNoRoom),
-                "Every error must be about an empty cell, got:\n" + string.Join("\n", result.Errors));
+            // Plus 1 error for the whole level: it has 0 rooms.
+            Assert.AreEqual(10, result.Errors.Count, "Expected 10 errors, got:\n" + string.Join("\n", result.Errors));
+            Assert.AreEqual(
+                9,
+                result.Errors.Count(error => error.Code == LevelErrorCode.CellHasNoRoom),
+                "Expected 9 empty cell errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(0, 0)));
             AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 2)));
+            AssertHasError(result, LevelValidationError.TooFewRooms(0));
         }
 
         [Test]
@@ -287,7 +293,8 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1,
                     (0, 0), (0, 1), (0, 2),
                     (1, 0), (1, 1), (1, 2),
-                    (2, 0), (2, 1))
+                    (2, 0))
+                .WithRoom(2, (2, 1))
                 .Build();
 
             // Act
@@ -302,7 +309,8 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             LevelData level = new LevelBuilder(3, 3)
-                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithRoom(1, (0, 0), (0, 1), (0, 2))
+                .WithRoom(2, (1, 0), (1, 1), (1, 2))
                 .Build();
 
             // Act
@@ -508,6 +516,7 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             LevelData level = new LevelBuilder(size, size)
+                .WithRoom(2, (0, 0))
                 .WithBackgroundRoom(1)
                 .Build();
 
@@ -518,13 +527,13 @@ namespace Crimedoku.Tests.Domain.Level
             AssertValid(result);
         }
 
-        [TestCase(1)]
         [TestCase(LevelValidator.MinGridSize - 1)]
         [TestCase(LevelValidator.MaxGridSize + 1)]
         public void Validate_GridSizeOutOfRange_ReturnsSizeError(int size)
         {
             // Arrange
             LevelData level = new LevelBuilder(size, size)
+                .WithRoom(2, (0, 0))
                 .WithBackgroundRoom(1)
                 .Build();
 
@@ -541,6 +550,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             // Width is fine, but height 2 is too small. Both sides must be checked.
             LevelData level = new LevelBuilder(5, 2)
+                .WithRoom(2, (0, 0))
                 .WithBackgroundRoom(1)
                 .Build();
 
@@ -551,6 +561,59 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.GridNotSquare(5, 2));
             AssertHasError(result, LevelValidationError.GridSizeOutOfRange(5, 2));
+        }
+
+        // ---------- Room count ----------
+
+        [Test]
+        public void Validate_TwoRooms_ReturnsValidResult()
+        {
+            // Arrange
+            // Exactly MinRoomCount rooms: the edge of the rule.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0))
+                .WithBackgroundRoom(2)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_OneRoom_ReturnsTooFewRoomsError()
+        {
+            // Arrange
+            // The whole grid is one room: everybody stands together, so there is no killer.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.TooFewRooms(1));
+        }
+
+        [Test]
+        public void Validate_RoomOnlyWithBlockedCells_StillCountsAsRoom()
+        {
+            // Arrange
+            // Room 2 is one Blocked cell. It is still a room, so the level has 2 rooms
+            // and must NOT get TooFewRooms. It gets only the error about the free cell.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBlockedCell(2, (1, 1))
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.RoomHasNoFreeCell(2));
         }
 
         // ---------- Helpers ----------
