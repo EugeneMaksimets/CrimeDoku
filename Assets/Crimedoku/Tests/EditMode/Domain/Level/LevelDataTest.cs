@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Room;
+using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
 
 namespace Crimedoku.Tests.Domain.Level
@@ -11,13 +13,17 @@ namespace Crimedoku.Tests.Domain.Level
     [TestFixture]
     public class LevelDataTest
     {
+        // Tests about rooms do not care about characters. LevelData does not check
+        // their number (LevelValidator does), so one character is enough.
+        private static readonly CharacterData[] AnyCharacters = TestCharacters.CreateMany(1);
+
         // ---------- Construction ----------
 
         [Test]
         public void Create_NullGrid_ThrowsArgumentNullException()
         {
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(null));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters));
         }
 
         [Test]
@@ -27,10 +33,89 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             Assert.AreSame(grid, level.Grid);
+        }
+
+        // ---------- Characters ----------
+
+        [Test]
+        public void Create_NullCharacters_ThrowsArgumentNullException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null));
+        }
+
+        [Test]
+        public void Create_CharactersWithNull_ThrowsArgumentException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            CharacterData[] characters = { TestCharacters.Create(1), null };
+
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters));
+        }
+
+        [Test]
+        public void Create_EmptyCharacters_DoesNotThrow()
+        {
+            // Arrange
+            // An empty list is a mistake of the level designer, not a bug.
+            // LevelValidator reports it, so LevelData must accept it.
+            GridData grid = CreateGrid(new[,] { { 1 } });
+
+            // Act
+            LevelData level = new LevelData(grid, new CharacterData[0]);
+
+            // Assert
+            Assert.AreEqual(0, level.Characters.Count);
+        }
+
+        [Test]
+        public void Create_Characters_KeepsThemInSameOrder()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            CharacterData[] characters = TestCharacters.CreateMany(3, 1, 2);
+
+            // Act
+            LevelData level = new LevelData(grid, characters);
+
+            // Assert
+            CollectionAssert.AreEqual(characters, level.Characters);
+        }
+
+        [Test]
+        public void Create_SourceCharactersModified_LevelCharactersRemainUnchanged()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            CharacterData[] characters = TestCharacters.CreateMany(1, 2);
+            LevelData level = new LevelData(grid, characters);
+
+            // Act
+            characters[0] = TestCharacters.Create(99);
+
+            // Assert
+            Assert.AreEqual(1, level.Characters[0].Id);
+        }
+
+        [Test]
+        public void Characters_AddViaIList_ThrowsNotSupportedException()
+        {
+            // Arrange
+            LevelData level = CreateLevel(CreateGrid(new[,] { { 1 } }));
+            IList<CharacterData> characters = (IList<CharacterData>)level.Characters;
+
+            // Act & Assert
+            Assert.Throws<NotSupportedException>(() => characters.Add(TestCharacters.Create(2)));
+            Assert.AreEqual(1, level.Characters.Count);
         }
 
         // ---------- Rooms are derived from the grid ----------
@@ -46,7 +131,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             Assert.AreEqual(0, level.Rooms.Count);
@@ -64,7 +149,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             Assert.AreEqual(2, level.Rooms.Count);
@@ -81,7 +166,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             RoomData roomOne = level.Rooms.Single(room => room.RoomId == 1);
@@ -106,7 +191,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             Assert.AreEqual(1, level.Rooms.Count);
@@ -126,7 +211,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             Assert.AreEqual(1, level.Rooms.Count);
@@ -145,7 +230,7 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid);
+            LevelData level = CreateLevel(grid);
 
             // Assert
             CollectionAssert.AreEqual(
@@ -159,7 +244,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridCell[,] cells = new GridCell[2, 2];
             cells[0, 0] = new GridCell(GridCellType.Normal, 1);
-            LevelData level = new LevelData(new GridData(cells));
+            LevelData level = CreateLevel(new GridData(cells));
 
             // Act
             cells[0, 1] = new GridCell(GridCellType.Normal, 2);
@@ -174,7 +259,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Rooms_AddViaIList_ThrowsNotSupportedException()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,] { { 1 } }));
+            LevelData level = CreateLevel(CreateGrid(new[,] { { 1 } }));
             IList<RoomData> rooms = (IList<RoomData>)level.Rooms;
             RoomData extraRoom = new RoomData(2, new[] { new GridPosition(0, 0) });
 
@@ -189,7 +274,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void TryGetRoom_ExistingId_ReturnsTrueAndRoom()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,]
+            LevelData level = CreateLevel(CreateGrid(new[,]
             {
                 { 1, 2 },
                 { 0, 0 }
@@ -209,7 +294,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void TryGetRoom_ReturnsSameInstanceAsRooms()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,] { { 1 } }));
+            LevelData level = CreateLevel(CreateGrid(new[,] { { 1 } }));
 
             // Act
             level.TryGetRoom(1, out RoomData room);
@@ -222,7 +307,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void TryGetRoom_MissingId_ReturnsFalseAndNull()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,] { { 1 } }));
+            LevelData level = CreateLevel(CreateGrid(new[,] { { 1 } }));
 
             // Act
             bool found = level.TryGetRoom(5, out RoomData room);
@@ -236,7 +321,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void TryGetRoom_NoRoomId_ReturnsFalse()
         {
             // Arrange
-            LevelData level = new LevelData(CreateGrid(new[,]
+            LevelData level = CreateLevel(CreateGrid(new[,]
             {
                 { 0, 1 },
                 { 0, 0 }
@@ -251,6 +336,11 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         // ---------- Helpers ----------
+
+        private static LevelData CreateLevel(GridData grid)
+        {
+            return new LevelData(grid, AnyCharacters);
+        }
 
         /// <summary>
         /// Creates a grid from room ids. First index is X, second is Y. 0 means no room.

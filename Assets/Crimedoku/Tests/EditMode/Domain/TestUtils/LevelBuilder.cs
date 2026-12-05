@@ -1,3 +1,4 @@
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 
@@ -9,6 +10,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
     ///     new LevelBuilder(5, 5).WithRoom(1, (0, 0), (0, 1)).Build();
     /// It only "paints" room ids into the grid. LevelData then creates the rooms
     /// from the grid, exactly like in the real game.
+    /// Characters: if a test does not call WithCharacters, the level gets a correct set
+    /// (as many characters as the grid width, one victim). So a test about rooms
+    /// does not get errors about characters.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -22,6 +26,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // Id of the background room (see WithBackgroundRoom).
         // NoRoom means: no background room was set, so Build() does not fill anything.
         private int _backgroundRoomId = GridCell.NoRoom;
+
+        // null means: WithCharacters was not called, Build() makes the default set.
+        private CharacterData[] _characters;
 
         public LevelBuilder(int width, int height)
         {
@@ -64,6 +71,12 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        public LevelBuilder WithCharacters(params CharacterData[] characters)
+        {
+            _characters = characters;
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -78,7 +91,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
                 }
             }
 
-            return new LevelData(new GridData(_cells));
+            CharacterData[] characters = _characters ?? TestCharacters.CreateCast(_cells.GetLength(0));
+
+            return new LevelData(new GridData(_cells), characters);
         }
     }
 }

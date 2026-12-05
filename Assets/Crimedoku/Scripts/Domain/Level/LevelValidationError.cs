@@ -23,18 +23,28 @@ namespace Crimedoku.Domain.Level
         public int? GridWidth { get; }
         public int? GridHeight { get; }
         public int? RoomCount { get; }
+        public int? CharacterCount { get; }
+        public int? ExpectedCharacterCount { get; }
+        public int? VictimCount { get; }
+        public int? CharacterId { get; }
 
         // Private, so nobody can create an error with a wrong set of fields.
         // Use the factory methods instead.
+        // Every field except the code is null by default, so a factory names
+        // only the fields of its own error and does not repeat "null" many times.
         private LevelValidationError(
             LevelErrorCode code,
-            GridPosition? position,
-            int? roomId,
-            int? column,
-            int? row,
-            int? gridWidth,
-            int? gridHeight,
-            int? roomCount)
+            GridPosition? position = null,
+            int? roomId = null,
+            int? column = null,
+            int? row = null,
+            int? gridWidth = null,
+            int? gridHeight = null,
+            int? roomCount = null,
+            int? characterCount = null,
+            int? expectedCharacterCount = null,
+            int? victimCount = null,
+            int? characterId = null)
         {
             Code = code;
             Position = position;
@@ -44,110 +54,69 @@ namespace Crimedoku.Domain.Level
             GridWidth = gridWidth;
             GridHeight = gridHeight;
             RoomCount = roomCount;
+            CharacterCount = characterCount;
+            ExpectedCharacterCount = expectedCharacterCount;
+            VictimCount = victimCount;
+            CharacterId = characterId;
         }
 
         public static LevelValidationError GridNotSquare(int width, int height)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.GridNotSquare,
-                position: null,
-                roomId: null,
-                column: null,
-                row: null,
-                gridWidth: width,
-                gridHeight: height,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.GridNotSquare, gridWidth: width, gridHeight: height);
         }
 
         public static LevelValidationError GridSizeOutOfRange(int width, int height)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.GridSizeOutOfRange,
-                position: null,
-                roomId: null,
-                column: null,
-                row: null,
-                gridWidth: width,
-                gridHeight: height,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.GridSizeOutOfRange, gridWidth: width, gridHeight: height);
         }
 
         public static LevelValidationError TooFewRooms(int roomCount)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.TooFewRooms,
-                position: null,
-                roomId: null,
-                column: null,
-                row: null,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: roomCount);
+            return new LevelValidationError(LevelErrorCode.TooFewRooms, roomCount: roomCount);
         }
 
         public static LevelValidationError CellHasNoRoom(GridPosition position)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.CellHasNoRoom,
-                position: position,
-                roomId: null,
-                column: null,
-                row: null,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.CellHasNoRoom, position: position);
         }
 
         public static LevelValidationError RowHasNoFreeCell(int row)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.RowHasNoFreeCell,
-                position: null,
-                roomId: null,
-                column: null,
-                row: row,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.RowHasNoFreeCell, row: row);
         }
 
         public static LevelValidationError ColumnHasNoFreeCell(int column)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.ColumnHasNoFreeCell,
-                position: null,
-                roomId: null,
-                column: column,
-                row: null,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.ColumnHasNoFreeCell, column: column);
         }
 
         public static LevelValidationError RoomDisconnected(int roomId)
         {
-            return new LevelValidationError(
-                code: LevelErrorCode.RoomDisconnected,
-                position: null,
-                roomId: roomId,
-                column: null,
-                row: null,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: null);
+            return new LevelValidationError(LevelErrorCode.RoomDisconnected, roomId: roomId);
         }
 
         public static LevelValidationError RoomHasNoFreeCell(int roomId)
         {
+            return new LevelValidationError(LevelErrorCode.RoomHasNoFreeCell, roomId: roomId);
+        }
+
+        // Keeps both numbers, so the level designer sees how many characters to add or remove.
+        public static LevelValidationError WrongCharacterCount(int characterCount, int expectedCount)
+        {
             return new LevelValidationError(
-                code: LevelErrorCode.RoomHasNoFreeCell,
-                position: null,
-                roomId: roomId,
-                column: null,
-                row: null,
-                gridWidth: null,
-                gridHeight: null,
-                roomCount: null);
+                LevelErrorCode.WrongCharacterCount,
+                characterCount: characterCount,
+                expectedCharacterCount: expectedCount);
+        }
+
+        public static LevelValidationError WrongVictimCount(int victimCount)
+        {
+            return new LevelValidationError(LevelErrorCode.WrongVictimCount, victimCount: victimCount);
+        }
+
+        public static LevelValidationError DuplicateCharacterId(int characterId)
+        {
+            return new LevelValidationError(LevelErrorCode.DuplicateCharacterId, characterId: characterId);
         }
 
         // Used in test messages and logs, so a person can read the error.
@@ -166,6 +135,11 @@ namespace Crimedoku.Domain.Level
                     $"Grid size must be from {LevelValidator.MinGridSize}x{LevelValidator.MinGridSize} to {LevelValidator.MaxGridSize}x{LevelValidator.MaxGridSize}, got {GridWidth}x{GridHeight}.",
                 LevelErrorCode.TooFewRooms =>
                     $"Level must have at least {LevelValidator.MinRoomCount} rooms, got {RoomCount}.",
+                LevelErrorCode.WrongCharacterCount =>
+                    $"Level must have {ExpectedCharacterCount} characters, got {CharacterCount}.",
+                LevelErrorCode.WrongVictimCount =>
+                    $"Level must have exactly {LevelValidator.RequiredVictimCount} victim, got {VictimCount}.",
+                LevelErrorCode.DuplicateCharacterId => $"Character id {CharacterId} is used more than once.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
@@ -182,7 +156,11 @@ namespace Crimedoku.Domain.Level
                 && Column == other.Column
                 && GridWidth == other.GridWidth
                 && GridHeight == other.GridHeight
-                && RoomCount == other.RoomCount;
+                && RoomCount == other.RoomCount
+                && CharacterCount == other.CharacterCount
+                && ExpectedCharacterCount == other.ExpectedCharacterCount
+                && VictimCount == other.VictimCount
+                && CharacterId == other.CharacterId;
         }
 
         public override bool Equals(object obj)
@@ -192,9 +170,23 @@ namespace Crimedoku.Domain.Level
 
         // Rule of C#: if two objects are Equal, their hash codes must be the same.
         // So the hash uses the same fields as Equals.
+        // HashCode.Combine takes at most 8 values, we have more, so we Add them one by one.
         public override int GetHashCode()
         {
-            return HashCode.Combine(Code, Position, RoomId, Row, Column, GridWidth, GridHeight, RoomCount);
+            HashCode hash = new HashCode();
+            hash.Add(Code);
+            hash.Add(Position);
+            hash.Add(RoomId);
+            hash.Add(Row);
+            hash.Add(Column);
+            hash.Add(GridWidth);
+            hash.Add(GridHeight);
+            hash.Add(RoomCount);
+            hash.Add(CharacterCount);
+            hash.Add(ExpectedCharacterCount);
+            hash.Add(VictimCount);
+            hash.Add(CharacterId);
+            return hash.ToHashCode();
         }
 
         public static bool operator ==(

@@ -1,16 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Level
 {
     /// <summary>
-    /// A level map: the grid and the rooms on it.
+    /// A level: the grid, the rooms on it and the characters who must stand on it.
     /// The grid is the only source of truth. A room is simply "all cells with
     /// the same RoomId", so LevelData builds the rooms from the grid itself.
     /// Because of this, the grid and the rooms can never disagree with each other.
+    /// LevelData does not check game rules (for example, "N characters for an N x N grid") -
+    /// that is the job of LevelValidator.
     /// </summary>
     public sealed class LevelData
     {
@@ -22,12 +25,28 @@ namespace Crimedoku.Domain.Level
         /// <summary>Rooms sorted by RoomId.</summary>
         public IReadOnlyList<RoomData> Rooms { get; }
 
-        public LevelData(GridData grid)
+        /// <summary>Characters in the same order as they were given.</summary>
+        public IReadOnlyList<CharacterData> Characters { get; }
+
+        // A wrong number of characters, a wrong number of victims or a repeated id
+        // is a mistake of the level designer, so LevelValidator reports it.
+        // A null list or a null character is a bug in the code, so we throw here.
+        public LevelData(GridData grid, IReadOnlyList<CharacterData> characters)
         {
             if (grid == null)
                 throw new ArgumentNullException(nameof(grid));
 
+            if (characters == null)
+                throw new ArgumentNullException(nameof(characters));
+
+            if (characters.Any(character => character == null))
+                throw new ArgumentException("Characters cannot contain null elements.", nameof(characters));
+
             Grid = grid;
+
+            // We copy the list, like GridData copies its cells: if the caller changes
+            // their list later, our level must not change.
+            Characters = Array.AsReadOnly(characters.ToArray());
 
             RoomData[] rooms = BuildRooms(grid);
             Rooms = Array.AsReadOnly(rooms);

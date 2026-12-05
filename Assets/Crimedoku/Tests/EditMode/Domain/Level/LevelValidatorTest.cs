@@ -616,7 +616,194 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.RoomHasNoFreeCell(2));
         }
 
+        // ---------- Characters ----------
+
+        [Test]
+        public void Validate_CharacterCountEqualsGridSize_ReturnsValidResult()
+        {
+            // Arrange
+            // 3 x 3 grid, 3 characters, 1 victim, different ids.
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(TestCharacters.CreateCast(3))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_TooFewCharacters_ReturnsWrongCharacterCountError()
+        {
+            // Arrange
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(TestCharacters.CreateCast(2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongCharacterCount(2, 3));
+        }
+
+        [Test]
+        public void Validate_TooManyCharacters_ReturnsWrongCharacterCountError()
+        {
+            // Arrange
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(TestCharacters.CreateCast(4))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongCharacterCount(4, 3));
+        }
+
+        [Test]
+        public void Validate_NoCharacters_ReturnsCountAndVictimErrors()
+        {
+            // Arrange
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(0, 3));
+            AssertHasError(result, LevelValidationError.WrongVictimCount(0));
+        }
+
+        [Test]
+        public void Validate_NotSquareGrid_DoesNotCheckCharacterCount()
+        {
+            // Arrange
+            // 4 x 3: N is not defined, so only GridNotSquare is reported,
+            // even though 2 characters is wrong for both 3 and 4.
+            LevelData level = new LevelBuilder(4, 3)
+                .WithRoom(2, (0, 0))
+                .WithBackgroundRoom(1)
+                .WithCharacters(TestCharacters.CreateCast(2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.GridNotSquare(4, 3));
+        }
+
+        [Test]
+        public void Validate_NoVictim_ReturnsWrongVictimCountError()
+        {
+            // Arrange
+            // CreateMany makes only suspects.
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongVictimCount(0));
+        }
+
+        [Test]
+        public void Validate_TwoVictims_ReturnsWrongVictimCountError()
+        {
+            // Arrange
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.CreateVictim(2),
+                    TestCharacters.Create(3))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongVictimCount(2));
+        }
+
+        [Test]
+        public void Validate_DuplicateCharacterId_ReturnsDuplicateError()
+        {
+            // Arrange
+            LevelData level = CreateTwoRoomLevel(3)
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateCharacterId(2));
+        }
+
+        [Test]
+        public void Validate_SameIdThreeTimes_ReturnsOneErrorForThisId()
+        {
+            // Arrange
+            // Id 2 is used 3 times, but it is one problem, so one error.
+            LevelData level = CreateTwoRoomLevel(4)
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateCharacterId(2));
+        }
+
+        [Test]
+        public void Validate_TwoDifferentDuplicateIds_ReturnsErrorForEachId()
+        {
+            // Arrange
+            // The rule must not stop after the first repeated id.
+            LevelData level = CreateTwoRoomLevel(4)
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.DuplicateCharacterId(1));
+            AssertHasError(result, LevelValidationError.DuplicateCharacterId(2));
+        }
+
         // ---------- Helpers ----------
+
+        // A correct map of size x size with 2 rooms, so a test about characters
+        // gets only errors about characters.
+        private static LevelBuilder CreateTwoRoomLevel(int size)
+        {
+            return new LevelBuilder(size, size)
+                .WithRoom(2, (0, 0))
+                .WithBackgroundRoom(1);
+        }
 
         private static void AssertValid(LevelValidationResult result)
         {

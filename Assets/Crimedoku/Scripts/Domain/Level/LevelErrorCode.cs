@@ -15,6 +15,9 @@ namespace Crimedoku.Domain.Level
         RoomDisconnected,
         RoomHasNoFreeCell,
         GridSizeOutOfRange,
-        TooFewRooms
+        TooFewRooms,
+        WrongCharacterCount,
+        WrongVictimCount,
+        DuplicateCharacterId
     }
 }

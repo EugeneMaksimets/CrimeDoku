@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Level
 {
     /// <summary>
-    /// Checks that a level map follows the game rules (see Game Concept in Notion).
+    /// Checks that a level (the map and the characters) follows the game rules (see Game Concept in Notion).
     /// It does not throw exceptions for a bad level - it collects all problems
     /// and returns them, so a level designer can see everything at once.
     /// It does NOT check that the puzzle has only one solution - that will be the solver's job.
@@ -22,6 +23,11 @@ namespace Crimedoku.Domain.Level
         // The victim and the killer stand in one room, and the other suspects
         // must stand somewhere else. So a level needs at least 2 rooms.
         public const int MinRoomCount = 2;
+
+        // Every level is about one murder, so there is exactly one victim.
+        // All other characters are suspects. We do not check "at least 2 suspects":
+        // it follows from "N characters", "N >= 3" and "exactly 1 victim".
+        public const int RequiredVictimCount = 1;
 
         // The 4 neighbours of a cell: up, down, right, left.
         // Diagonal cells are not neighbours in this game.
@@ -51,6 +57,12 @@ namespace Crimedoku.Domain.Level
             ValidateConnectivity(level, errors);
 
             ValidateEveryRoomHasFreeCell(level, errors);
+
+            ValidateCharacterCount(level, errors);
+
+            ValidateVictimCount(level, errors);
+
+            ValidateCharacterIdsAreUnique(level, errors);
 
             return new LevelValidationResult(errors);
         }
@@ -181,6 +193,48 @@ namespace Crimedoku.Domain.Level
 
                 if (!isFree)
                     errors.Add(LevelValidationError.RoomHasNoFreeCell(room.RoomId));
+            }
+        }
+
+        // Rule: an N x N grid has exactly N characters,
+        // because one character stands in each row and in each column.
+        // If the grid is not square, N is not defined (width or height?).
+        // GridNotSquare already reports the problem, so we skip this rule:
+        // a second error would only confuse the level designer.
+        private static void ValidateCharacterCount(LevelData level, List<LevelValidationError> errors)
+        {
+            GridData grid = level.Grid;
+            if (grid.Width != grid.Height)
+                return;
+
+            int expectedCount = grid.Width;
+            if (level.Characters.Count != expectedCount)
+                errors.Add(LevelValidationError.WrongCharacterCount(level.Characters.Count, expectedCount));
+        }
+
+        // Rule: exactly one character is the victim.
+        // No victim - there is no murder. Two victims - "alone with the victim" has no meaning.
+        private static void ValidateVictimCount(LevelData level, List<LevelValidationError> errors)
+        {
+            int victimCount = level.Characters.Count(character => character.Role == CharacterRole.Victim);
+            if (victimCount != RequiredVictimCount)
+                errors.Add(LevelValidationError.WrongVictimCount(victimCount));
+        }
+
+        // Rule: every character has its own id.
+        // Placement finds characters by id, so two characters with one id can not both be placed.
+        // One error for each repeated id, even if the id is used 3 times.
+        private static void ValidateCharacterIdsAreUnique(LevelData level, List<LevelValidationError> errors)
+        {
+            HashSet<int> seenIds = new HashSet<int>();
+            HashSet<int> reportedIds = new HashSet<int>();
+
+            foreach (CharacterData character in level.Characters)
+            {
+                // seenIds.Add returns false if the id was already there - so it is a repeat.
+                // reportedIds.Add returns false if we already reported this id.
+                if (!seenIds.Add(character.Id) && reportedIds.Add(character.Id))
+                    errors.Add(LevelValidationError.DuplicateCharacterId(character.Id));
             }
         }
 

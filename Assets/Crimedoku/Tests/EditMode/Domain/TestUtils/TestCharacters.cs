@@ -22,6 +22,26 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return new CharacterData(id, DefaultBiographyKey, DefaultRole);
         }
 
+        public static CharacterData CreateVictim(int id)
+        {
+            return new CharacterData(id, DefaultBiographyKey, CharacterRole.Victim);
+        }
+
+        // A correct set of characters for a level: ids 1..count,
+        // character 1 is the victim, all others are suspects.
+        public static CharacterData[] CreateCast(int count)
+        {
+            CharacterData[] characters = new CharacterData[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                int id = i + 1;
+                characters[i] = id == 1 ? CreateVictim(id) : Create(id);
+            }
+
+            return characters;
+        }
+
         // "params" lets you write Create(1, 2, 3) instead of Create(new[] { 1, 2, 3 }).
         public static CharacterData[] CreateMany(params int[] ids)
         {

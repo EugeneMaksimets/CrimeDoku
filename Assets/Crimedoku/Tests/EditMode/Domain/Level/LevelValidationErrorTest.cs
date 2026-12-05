@@ -82,6 +82,67 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void WrongCharacterCount_SetsCodeAndBothCounts()
+        {
+            // Act
+            // The two numbers are different, so the test fails if the factory mixes them up.
+            LevelValidationError error = LevelValidationError.WrongCharacterCount(2, 3);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.WrongCharacterCount, error.Code);
+            Assert.AreEqual(2, error.CharacterCount);
+            Assert.AreEqual(3, error.ExpectedCharacterCount);
+            Assert.IsNull(error.VictimCount);
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.RoomCount);
+            Assert.IsNull(error.GridWidth);
+            Assert.IsNull(error.GridHeight);
+        }
+
+        [Test]
+        public void WrongVictimCount_SetsCodeAndVictimCount()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.WrongVictimCount(2);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.WrongVictimCount, error.Code);
+            Assert.AreEqual(2, error.VictimCount);
+            Assert.IsNull(error.CharacterCount);
+            Assert.IsNull(error.ExpectedCharacterCount);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
+        public void DuplicateCharacterId_SetsCodeAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateCharacterId(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateCharacterId, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.CharacterCount);
+            Assert.IsNull(error.VictimCount);
+        }
+
+        [Test]
+        public void Errors_DifferOnlyInNewFields_AreNotEqual()
+        {
+            // The new fields must be in Equals. If one is forgotten, these pairs look the same.
+            Assert.AreNotEqual(
+                LevelValidationError.WrongCharacterCount(2, 3),
+                LevelValidationError.WrongCharacterCount(2, 4));
+            Assert.AreNotEqual(
+                LevelValidationError.WrongVictimCount(0),
+                LevelValidationError.WrongVictimCount(2));
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateCharacterId(1),
+                LevelValidationError.DuplicateCharacterId(2));
+        }
+
+        [Test]
         public void CellHasNoRoom_SetsCodeAndPosition()
         {
             // Act
@@ -196,6 +257,30 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual("Level must have at least 2 rooms, got 1.", text);
+        }
+
+        [Test]
+        public void ToString_WrongCharacterCount_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Level must have 3 characters, got 2.",
+                LevelValidationError.WrongCharacterCount(2, 3).ToString());
+        }
+
+        [Test]
+        public void ToString_WrongVictimCount_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Level must have exactly 1 victim, got 2.",
+                LevelValidationError.WrongVictimCount(2).ToString());
+        }
+
+        [Test]
+        public void ToString_DuplicateCharacterId_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Character id 5 is used more than once.",
+                LevelValidationError.DuplicateCharacterId(5).ToString());
         }
 
         [Test]
