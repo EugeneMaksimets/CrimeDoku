@@ -4,6 +4,7 @@ using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Placement;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 
 namespace Crimedoku.Tests.Domain.Placement
 {
@@ -22,7 +23,7 @@ namespace Crimedoku.Tests.Domain.Placement
             Assert.IsTrue(placement.IsInHand(2));
             Assert.IsTrue(placement.IsInHand(3));
         }
-        
+
         [Test]
         public void Constructor_NewState_AllCellsAreFree()
         {
@@ -195,6 +196,218 @@ namespace Crimedoku.Tests.Domain.Placement
             Assert.AreEqual(position, characterPosition);
             Assert.IsTrue(placement.TryGetCharacterAt(position, out int id));
             Assert.AreEqual(1, id);
+        }
+
+        // ---------- ReturnToHand ----------
+        [Test]
+        public void ReturnToHand_UnknownId_ThrowsArgumentException()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            Assert.Throws<ArgumentException>(
+                () => placement.ReturnToHand(100));
+        }
+
+        [Test]
+        public void ReturnToHand_PlacedCharacter_CellBecomesFree()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition position = new GridPosition(0, 0);
+            placement.Place(1, position);
+
+            // Act
+            placement.ReturnToHand(1);
+
+            // Assert
+            Assert.IsFalse(placement.TryGetPosition(1, out _));
+            Assert.IsFalse(placement.TryGetCharacterAt(position, out _));
+            Assert.IsTrue(placement.IsInHand(1));
+        }
+
+        [Test]
+        public void ReturnToHand_CharacterInHand_StaysInHand()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act
+            placement.ReturnToHand(1);
+
+            // Assert
+            Assert.IsTrue(placement.IsInHand(1));
+        }
+
+        [Test]
+        public void ReturnToHand_Twice_DoesNotThrow()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition position = new GridPosition(0, 0);
+            placement.Place(1, position);
+            placement.ReturnToHand(1);
+
+            // Act & Assert
+            Assert.DoesNotThrow(() => placement.ReturnToHand(1));
+            Assert.IsFalse(placement.TryGetPosition(1, out _));
+            Assert.IsFalse(placement.TryGetCharacterAt(position, out _));
+            Assert.IsTrue(placement.IsInHand(1));
+        }
+
+        [Test]
+        public void ReturnToHand_OneCharacter_OtherCharactersStay()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition positionOne = new GridPosition(0, 0);
+            GridPosition positionTwo = new GridPosition(0, 4);
+            placement.Place(1, positionOne);
+            placement.Place(2, positionTwo);
+
+            // Act
+            placement.ReturnToHand(1);
+
+            // Assert
+            Assert.IsTrue(placement.TryGetPosition(2, out GridPosition position));
+            Assert.AreEqual(positionTwo, position);
+            Assert.IsTrue(placement.TryGetCharacterAt(positionTwo, out int id));
+            Assert.AreEqual(2, id);
+            Assert.IsFalse(placement.IsInHand(2));
+        }
+
+        [Test]
+        public void ReturnToHand_FreedCell_OtherCharacterCanBePlaced()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition position = new GridPosition(0, 0);
+            placement.Place(1, position);
+            placement.ReturnToHand(1);
+
+            // Act
+            placement.Place(2, position);
+
+            // Assert
+            Assert.IsTrue(placement.TryGetPosition(2, out GridPosition outPosition));
+            Assert.AreEqual(position, outPosition);
+            Assert.IsTrue(placement.TryGetCharacterAt(position, out int id));
+            Assert.AreEqual(2, id);
+            Assert.IsFalse(placement.IsInHand(2));
+        }
+
+        // ---------- PlacedCount ----------
+        [Test]
+        public void PlacedCount_NewState_ReturnsZero()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            Assert.AreEqual(0, placement.PlacedCount);
+        }
+
+        [Test]
+        public void PlacedCount_TwoCharactersPlaced_ReturnsTwo()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition positionOne = new GridPosition(0, 0);
+            GridPosition positionTwo = new GridPosition(0, 4);
+
+            // Act
+            placement.Place(1, positionOne);
+            placement.Place(2, positionTwo);
+
+            // Assert
+            Assert.AreEqual(2, placement.PlacedCount);
+        }
+
+        [Test]
+        public void PlacedCount_CharacterReturnedToHand_Decreases()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition positionOne = new GridPosition(0, 0);
+            GridPosition positionTwo = new GridPosition(0, 4);
+            placement.Place(1, positionOne);
+            placement.Place(2, positionTwo);
+
+            // Act
+            placement.ReturnToHand(2);
+
+            // Assert
+            Assert.AreEqual(1, placement.PlacedCount);
+        }
+
+        [Test]
+        public void PlacedCount_CharacterMoved_DoesNotChange()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition positionOne = new GridPosition(0, 0);
+            GridPosition positionTwo = new GridPosition(0, 4);
+            GridPosition positionThree = new GridPosition(1, 1);
+            placement.Place(1, positionOne);
+            placement.Place(2, positionTwo);
+
+            // Act
+            placement.Place(1, positionThree);
+
+            // Assert
+            Assert.AreEqual(2, placement.PlacedCount);
+        }
+
+        // ---------- GetCharactersInHand ----------
+        [Test]
+        public void GetCharactersInHand_NewState_ReturnsAllIds()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
+        }
+
+        [Test]
+        public void GetCharactersInHand_OneCharacterPlaced_ReturnsOtherIds()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition position = new GridPosition(0, 1);
+
+            // Act
+            placement.Place(1, position);
+
+            // Assert
+            CollectionAssert.AreEquivalent(new[] { 2, 3 }, placement.GetCharactersInHand());
+        }
+
+        [Test]
+        public void GetCharactersInHand_CharacterReturnedToHand_ReturnsAllIds()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            GridPosition position = new GridPosition(0, 1);
+            placement.Place(1, position);
+
+            // Act
+            placement.ReturnToHand(1);
+
+            // Assert
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
+        }
+
+        [Test]
+        public void GetCharactersInHand_IdsNotInOrder_ReturnsSortedIds()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(3, 1, 2);
+
+            // Act & Assert
+            // AreEqual (not AreEquivalent) also checks the order.
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
         }
     }
 }

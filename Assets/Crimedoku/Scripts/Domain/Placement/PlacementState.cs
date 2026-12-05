@@ -37,23 +37,10 @@ namespace Crimedoku.Domain.Placement
                 if (!_characterIds.Add(character.Id))
                     throw new ArgumentException($"Character id {character.Id} duplicated", nameof(characters));
             }
-
         }
 
-        private void SetPosition(GridPosition position, int characterId)
-        {
-            _characterIdByPosition.Add(position, characterId);
-            _positionByCharacterId.Add(characterId, position);
-        }
-
-        private void ClearPosition(int characterId)
-        {
-            if (TryGetPosition(characterId, out GridPosition position))
-            {
-                _characterIdByPosition.Remove(position);
-                _positionByCharacterId.Remove(characterId);
-            }
-        }
+        // How many characters stand on the grid now.
+        public int PlacedCount => _positionByCharacterId.Count;
 
         public bool TryGetCharacterAt(GridPosition position, out int characterId)
         {
@@ -65,19 +52,27 @@ namespace Crimedoku.Domain.Placement
             return _positionByCharacterId.TryGetValue(characterId, out position);
         }
 
-        // An unknown id is a bug in the calling code, not a normal game situation,
-        // so we throw instead of returning false.
-        private void EnsureKnown(int characterId)
-        {
-            if (!_characterIds.Contains(characterId))
-                throw new ArgumentException($"Character id {characterId} is not in this level", nameof(characterId));
-        }
-
         public bool IsInHand(int characterId)
         {
             EnsureKnown(characterId);
 
             return !TryGetPosition(characterId, out _);
+        }
+
+        // Returns a new list each time, so changing it does not change the state.
+        // The list is sorted by id, so the hand always looks the same in the UI.
+        public IReadOnlyList<int> GetCharactersInHand()
+        {
+            List<int> ids = new List<int>();
+            foreach (int id in _characterIds)
+            {
+                if (!_positionByCharacterId.ContainsKey(id))
+                    ids.Add(id);
+            }
+
+            ids.Sort();
+
+            return ids;
         }
 
         public void Place(int characterId, GridPosition position)
@@ -98,6 +93,39 @@ namespace Crimedoku.Domain.Placement
             // If the character is in the hand, this does nothing.
             ClearPosition(characterId);
             SetPosition(position, characterId);
+        }
+
+        public void ReturnToHand(int characterId)
+        {
+            EnsureKnown(characterId);
+
+            // If the character is already in the hand, this does nothing.
+            ClearPosition(characterId);
+        }
+
+        // An unknown id is a bug in the calling code, not a normal game situation,
+        // so we throw instead of returning false.
+        private void EnsureKnown(int characterId)
+        {
+            if (!_characterIds.Contains(characterId))
+                throw new ArgumentException($"Character id {characterId} is not in this level", nameof(characterId));
+        }
+
+        // The two dictionaries are changed only here and in ClearPosition,
+        // so they always say the same thing.
+        private void SetPosition(GridPosition position, int characterId)
+        {
+            _characterIdByPosition.Add(position, characterId);
+            _positionByCharacterId.Add(characterId, position);
+        }
+
+        private void ClearPosition(int characterId)
+        {
+            if (TryGetPosition(characterId, out GridPosition position))
+            {
+                _characterIdByPosition.Remove(position);
+                _positionByCharacterId.Remove(characterId);
+            }
         }
     }
 }
