@@ -6,9 +6,9 @@ using Crimedoku.Domain.Grid;
 namespace Crimedoku.Domain.Placement
 {
     /// <summary>
-    /// Saved character ids and dictionary key - id, value - position. And dictionary key - position, value id.
-    /// Rule: one character on cell.
-    /// Don't validate blocked cell
+    /// Where each character is: on a cell or in the hand (not placed yet).
+    /// Rule: one cell can have only one character.
+    /// It does not check game rules (blocked cells, grid borders) - PlacementService does it.
     /// </summary>
     public sealed class PlacementState
     {
@@ -65,17 +65,39 @@ namespace Crimedoku.Domain.Placement
             return _positionByCharacterId.TryGetValue(characterId, out position);
         }
 
-        public bool IsInHand(int characterId)
+        // An unknown id is a bug in the calling code, not a normal game situation,
+        // so we throw instead of returning false.
+        private void EnsureKnown(int characterId)
         {
             if (!_characterIds.Contains(characterId))
-                throw new ArgumentException("Character id is not in the game", nameof(characterId));
+                throw new ArgumentException($"Character id {characterId} is not in this level", nameof(characterId));
+        }
+
+        public bool IsInHand(int characterId)
+        {
+            EnsureKnown(characterId);
 
             return !TryGetPosition(characterId, out _);
         }
 
         public void Place(int characterId, GridPosition position)
         {
-            throw new NotImplementedException();
+            EnsureKnown(characterId);
+
+            if (TryGetCharacterAt(position, out int idOnCell))
+            {
+                // Already on this cell: nothing to change.
+                if (idOnCell == characterId)
+                    return;
+
+                // Freeing the cell is the job of PlacementService, not of this class.
+                throw new InvalidOperationException($"Cell {position} is occupied by character {idOnCell}");
+            }
+
+            // If the character stands on another cell, that cell becomes free.
+            // If the character is in the hand, this does nothing.
+            ClearPosition(characterId);
+            SetPosition(position, characterId);
         }
     }
 }
