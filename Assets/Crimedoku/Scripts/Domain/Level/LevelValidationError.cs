@@ -55,6 +55,18 @@ namespace Crimedoku.Domain.Level
                 gridHeight: height);
         }
 
+        public static LevelValidationError GridSizeOutOfRange(int width, int height)
+        {
+            return new LevelValidationError(
+                code: LevelErrorCode.GridSizeOutOfRange,
+                position: null,
+                roomId: null,
+                column: null,
+                row: null,
+                gridWidth: width,
+                gridHeight: height);
+        }
+
         public static LevelValidationError CellHasNoRoom(GridPosition position)
         {
             return new LevelValidationError(
@@ -127,6 +139,8 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ColumnHasNoFreeCell => $"Column {Column} has no free cell.",
                 LevelErrorCode.RoomDisconnected => $"Room {RoomId} is disconnected.",
                 LevelErrorCode.RoomHasNoFreeCell => $"Room {RoomId} has no free cell.",
+                LevelErrorCode.GridSizeOutOfRange =>
+                    $"Grid size must be from {LevelValidator.MinGridSize}x{LevelValidator.MinGridSize} to {LevelValidator.MaxGridSize}x{LevelValidator.MaxGridSize}, got {GridWidth}x{GridHeight}.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

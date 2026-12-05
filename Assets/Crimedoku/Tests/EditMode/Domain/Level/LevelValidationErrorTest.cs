@@ -41,6 +41,23 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void GridSizeOutOfRange_SetsCodeAndSize()
+        {
+            // Act
+            // Width and height are different, so the test fails if the factory mixes them up.
+            LevelValidationError error = LevelValidationError.GridSizeOutOfRange(2, 13);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.GridSizeOutOfRange, error.Code);
+            Assert.AreEqual(2, error.GridWidth);
+            Assert.AreEqual(13, error.GridHeight);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+            Assert.IsNull(error.Position);
+            Assert.IsNull(error.RoomId);
+        }
+
+        [Test]
         public void CellHasNoRoom_SetsCodeAndPosition()
         {
             // Act
@@ -129,6 +146,19 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual("Grid must be square, got 4x5.", text);
+        }
+
+        [Test]
+        public void ToString_GridSizeOutOfRange_ReturnsReadableText()
+        {
+            // Arrange
+            LevelValidationError error = LevelValidationError.GridSizeOutOfRange(2, 2);
+
+            // Act
+            string text = error.ToString();
+
+            // Assert
+            Assert.AreEqual("Grid size must be from 3x3 to 12x12, got 2x2.", text);
         }
 
         [Test]

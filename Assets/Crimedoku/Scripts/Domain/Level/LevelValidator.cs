@@ -14,6 +14,11 @@ namespace Crimedoku.Domain.Level
     /// </summary>
     public sealed class LevelValidator
     {
+        // Size limits for N (the grid is N x N). Public, so the error text
+        // and tests use the same numbers and never get out of date.
+        public const int MinGridSize = 3;
+        public const int MaxGridSize = 12;
+
         // The 4 neighbours of a cell: up, down, right, left.
         // Diagonal cells are not neighbours in this game.
         private static readonly (int dx, int dy)[] Directions = { (0, 1), (0, -1), (1, 0), (-1, 0) };
@@ -28,6 +33,8 @@ namespace Crimedoku.Domain.Level
             List<LevelValidationError> errors = new List<LevelValidationError>();
 
             ValidateGridIsSquare(level, errors);
+
+            ValidateGridSize(level, errors);
 
             ValidateEveryCellHasRoom(level, errors);
 
@@ -50,6 +57,23 @@ namespace Crimedoku.Domain.Level
             GridData grid = level.Grid;
             if (grid.Width != grid.Height)
                 errors.Add(LevelValidationError.GridNotSquare(grid.Width, grid.Height));
+        }
+
+        // Rule: N must be from MinGridSize to MaxGridSize.
+        // Less than 3 is not a puzzle: we need the victim and at least 2 suspects,
+        // or the killer is clear at once. More than 12 does not fit on a phone screen.
+        // Width and height are checked one by one, because a non-square grid
+        // can be too small on one side only (for example 5x2).
+        private static void ValidateGridSize(LevelData level, List<LevelValidationError> errors)
+        {
+            GridData grid = level.Grid;
+            if (!IsSizeInRange(grid.Width) || !IsSizeInRange(grid.Height))
+                errors.Add(LevelValidationError.GridSizeOutOfRange(grid.Width, grid.Height));
+        }
+
+        private static bool IsSizeInRange(int size)
+        {
+            return size >= MinGridSize && size <= MaxGridSize;
         }
 
         // Rule: every cell must belong to a room.

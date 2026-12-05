@@ -87,26 +87,11 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
-        public void Validate_OneByOneGrid_ReturnsValidResult()
-        {
-            // Arrange
-            LevelData level = new LevelBuilder(1, 1)
-                .WithRoom(1, (0, 0))
-                .Build();
-
-            // Act
-            LevelValidationResult result = _validator.Validate(level);
-
-            // Assert
-            AssertValid(result);
-        }
-
-        [Test]
         public void Validate_BlockedCellInsideRoom_ReturnsValidResult()
         {
             // Arrange
-            LevelData level = new LevelBuilder(2, 2)
-                .WithRoom(1, (0, 0), (0, 1), (1, 0), (1, 1))
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
                 .WithBlockedCell(1, (0, 0))
                 .Build();
 
@@ -298,15 +283,18 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_OneEmptyCell_ReturnsErrorWithItsPosition()
         {
             // Arrange
-            LevelData level = new LevelBuilder(2, 2)
-                .WithRoom(1, (0, 0), (0, 1), (1, 0))
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1,
+                    (0, 0), (0, 1), (0, 2),
+                    (1, 0), (1, 1), (1, 2),
+                    (2, 0), (2, 1))
                 .Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, LevelValidationError.CellHasNoRoom(new GridPosition(1, 1)));
+            AssertSingleError(result, LevelValidationError.CellHasNoRoom(new GridPosition(2, 2)));
         }
 
         [Test]
@@ -463,7 +451,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_GridWiderThanTall_ReturnsNotSquareError()
         {
             // Arrange
-            LevelData level = new LevelBuilder(3, 2)
+            LevelData level = new LevelBuilder(4, 3)
                 .WithRoom(1, (0, 0))
                 .WithBackgroundRoom(100)
                 .Build();
@@ -472,14 +460,14 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, LevelValidationError.GridNotSquare(3, 2));
+            AssertSingleError(result, LevelValidationError.GridNotSquare(4, 3));
         }
 
         [Test]
         public void Validate_GridTallerThanWide_ReturnsNotSquareError()
         {
             // Arrange
-            LevelData level = new LevelBuilder(2, 3)
+            LevelData level = new LevelBuilder(3, 4)
                 .WithRoom(1, (0, 0))
                 .WithBackgroundRoom(100)
                 .Build();
@@ -488,7 +476,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, LevelValidationError.GridNotSquare(2, 3));
+            AssertSingleError(result, LevelValidationError.GridNotSquare(3, 4));
         }
 
         [Test]
@@ -507,6 +495,62 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.GridNotSquare(10, 9));
             AssertHasError(result, LevelValidationError.RoomDisconnected(1));
+        }
+
+        // ---------- Grid size ----------
+
+        // The edges of the range (3 and 12) are the most important cases:
+        // a mistake like "<" instead of "<=" shows up only there.
+        [TestCase(LevelValidator.MinGridSize)]
+        [TestCase(5)]
+        [TestCase(LevelValidator.MaxGridSize)]
+        public void Validate_GridSizeInRange_ReturnsValidResult(int size)
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(size, size)
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [TestCase(1)]
+        [TestCase(LevelValidator.MinGridSize - 1)]
+        [TestCase(LevelValidator.MaxGridSize + 1)]
+        public void Validate_GridSizeOutOfRange_ReturnsSizeError(int size)
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(size, size)
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.GridSizeOutOfRange(size, size));
+        }
+
+        [Test]
+        public void Validate_GridTooSmallOnOneSide_ReturnsSizeAndNotSquareErrors()
+        {
+            // Arrange
+            // Width is fine, but height 2 is too small. Both sides must be checked.
+            LevelData level = new LevelBuilder(5, 2)
+                .WithBackgroundRoom(1)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.GridNotSquare(5, 2));
+            AssertHasError(result, LevelValidationError.GridSizeOutOfRange(5, 2));
         }
 
         // ---------- Helpers ----------

@@ -13,6 +13,7 @@ namespace Crimedoku.Domain.Level
         RowHasNoFreeCell,
         ColumnHasNoFreeCell,
         RoomDisconnected,
-        RoomHasNoFreeCell
+        RoomHasNoFreeCell,
+        GridSizeOutOfRange
     }
 }
