@@ -59,6 +59,11 @@ namespace Crimedoku.Domain.Placement
             return !TryGetPosition(characterId, out _);
         }
 
+        public bool HasCharacter(int characterId)
+        {
+            return _characterIds.Contains(characterId);
+        }
+
         // Returns a new list each time, so changing it does not change the state.
         // The list is sorted by id, so the hand always looks the same in the UI.
         public IReadOnlyList<int> GetCharactersInHand()

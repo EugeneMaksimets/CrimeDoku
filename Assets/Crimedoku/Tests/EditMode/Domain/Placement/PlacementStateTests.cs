@@ -409,5 +409,26 @@ namespace Crimedoku.Tests.Domain.Placement
             // AreEqual (not AreEquivalent) also checks the order.
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
         }
+
+        // ---------- HasCharacter ----------
+        [Test]
+        public void HasCharacter_KnownId_ReturnsTrue()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            Assert.IsTrue(placement.HasCharacter(1));
+        }
+
+        [Test]
+        public void HasCharacter_UnknownId_ReturnsFalse()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            Assert.IsFalse(placement.HasCharacter(100));
+        }
     }
 }
