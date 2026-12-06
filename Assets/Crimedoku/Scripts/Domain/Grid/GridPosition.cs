@@ -55,5 +55,20 @@ namespace Crimedoku.Domain.Grid
             return !left.Equals(right);
         }
 
+        // The next cell in the given direction.
+        // Does not check the grid bounds: the result can be outside the grid
+        // (for example (-1, 0)). Use GridData.IsInside to check it.
+        public GridPosition Neighbour(Direction direction)
+        {
+            return direction switch
+            {
+                Direction.North => new GridPosition(X, Y + 1),
+                Direction.South => new GridPosition(X, Y - 1),
+                Direction.East => new GridPosition(X + 1, Y),
+                Direction.West => new GridPosition(X - 1, Y),
+                _ => throw new ArgumentOutOfRangeException(nameof(direction), "Invalid direction")
+            };
+        }
+
     }
 }

@@ -29,10 +29,6 @@ namespace Crimedoku.Domain.Level
         // it follows from "N characters", "N >= 3" and "exactly 1 victim".
         public const int RequiredVictimCount = 1;
 
-        // The 4 neighbours of a cell: up, down, right, left.
-        // Diagonal cells are not neighbours in this game.
-        private static readonly (int dx, int dy)[] Directions = { (0, 1), (0, -1), (1, 0), (-1, 0) };
-
         // How to add a new rule: write a new private static method with the same
         // parameters as ValidateConnectivity and call it here.
         public LevelValidationResult Validate(LevelData level)
@@ -256,9 +252,9 @@ namespace Crimedoku.Domain.Level
             while (queue.Count > 0)
             {
                 GridPosition current = queue.Dequeue();
-                foreach (var (dx, dy) in Directions)
+                foreach (Direction direction in Directions.All)
                 {
-                    GridPosition next = new GridPosition(current.X + dx, current.Y + dy);
+                    GridPosition next = current.Neighbour(direction);
 
                     // visited.Add returns false if the cell was already there,
                     // so every cell goes into the queue only once.
