@@ -18,7 +18,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// </summary>
     internal sealed class LevelBuilder
     {
-        // Starts empty: every cell is Normal and has no room (default GridCell).
+        // Starts empty: every cell has no room (default GridCell). Objects are in _objects.
         private readonly GridCell[,] _cells;
 
         // Which cells a With... method has set. The background room does not change
@@ -51,7 +51,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
         {
             foreach ((int x, int y) in positions)
             {
-                _cells[x, y] = new GridCell(GridCellType.Normal, roomId);
+                _cells[x, y] = new GridCell(roomId);
                 _isSetByTest[x, y] = true;
             }
 
@@ -77,7 +77,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
         {
             foreach ((int x, int y) in positions)
             {
-                _cells[x, y] = new GridCell(GridCellType.Normal, roomId);
+                _cells[x, y] = new GridCell(roomId);
                 _isSetByTest[x, y] = true;
                 _objects.Add(new MapObject(
                     _nextBlockedObjectId++,
@@ -115,7 +115,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
                     for (int y = 0; y < _cells.GetLength(1); y++)
                     {
                         if (!_isSetByTest[x, y])
-                            _cells[x, y] = new GridCell(GridCellType.Normal, _backgroundRoomId);
+                            _cells[x, y] = new GridCell(_backgroundRoomId);
                     }
                 }
             }

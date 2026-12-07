@@ -126,7 +126,7 @@ namespace Crimedoku.Tests.Domain.Grid
         {
             // Arrange
             GridCell[,] cells = new GridCell[3, 3];
-            GridCell cell = new GridCell(GridCellType.Blocked, 2);
+            GridCell cell = new GridCell(2);
             cells[1, 2] = cell;
             GridData data = new GridData(cells);
             GridPosition position = new GridPosition(1, 2);
@@ -135,7 +135,6 @@ namespace Crimedoku.Tests.Domain.Grid
             GridCell result = data.GetCell(position);
 
             // Assert
-            Assert.AreEqual(cell.Type, result.Type);
             Assert.AreEqual(cell.RoomId, result.RoomId);
         }
 
@@ -145,20 +144,19 @@ namespace Crimedoku.Tests.Domain.Grid
             // Arrange
             GridCell[,] cells = new GridCell[2, 2];
 
-            GridCell cellNormal = new GridCell(GridCellType.Normal, 1);
-            cells[0, 0] = cellNormal;
+            GridCell originalCell = new GridCell(1);
+            cells[0, 0] = originalCell;
 
             GridData data = new GridData(cells);
 
             // Act
-            GridCell cellBlocked = new GridCell(GridCellType.Blocked, 2);
-            cells[0, 0] = cellBlocked;
+            GridCell newCell = new GridCell(2);
+            cells[0, 0] = newCell;
 
             GridPosition position = new GridPosition(0, 0);
             GridCell result = data.GetCell(position);
 
             // Assert
-            Assert.AreEqual(GridCellType.Normal, result.Type);
             Assert.AreEqual(1, result.RoomId);
         }
 

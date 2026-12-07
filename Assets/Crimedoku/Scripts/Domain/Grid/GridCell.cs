@@ -2,7 +2,9 @@ using System;
 namespace Crimedoku.Domain.Grid
 {
     /// <summary>
-    /// One square of the map: what is on it (Type) and which room it belongs to (RoomId).
+    /// One square of the map: which room it belongs to (RoomId).
+    /// The cell does not know what stands on it: objects (sofa, table...) are stored
+    /// in LevelData, and LevelData.IsBlocked says if a character can stand here.
     /// The cell does not know its own position - its position is its index in GridData.
     /// </summary>
     public readonly struct GridCell
@@ -13,16 +15,14 @@ namespace Crimedoku.Domain.Grid
         // Because of this, real room ids start from 1.
         public const int NoRoom = 0;
 
-        public GridCellType Type { get; }
         public int RoomId { get; }
         public bool HasRoom => RoomId != NoRoom;
 
-        public GridCell(GridCellType type, int roomId = NoRoom)
+        public GridCell(int roomId)
         {
             if (roomId < 0)
                 throw new ArgumentOutOfRangeException(nameof(roomId), "Room id must be NoRoom (0) or positive");
 
-            Type = type;
             RoomId = roomId;
         }
     }

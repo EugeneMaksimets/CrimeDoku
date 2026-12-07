@@ -244,11 +244,11 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             GridCell[,] cells = new GridCell[2, 2];
-            cells[0, 0] = new GridCell(GridCellType.Normal, 1);
+            cells[0, 0] = new GridCell(1);
             LevelData level = CreateLevel(new GridData(cells));
 
             // Act
-            cells[0, 1] = new GridCell(GridCellType.Normal, 2);
+            cells[0, 1] = new GridCell(2);
 
             // Assert
             Assert.AreEqual(1, level.Rooms.Count);
@@ -513,7 +513,7 @@ namespace Crimedoku.Tests.Domain.Level
             for (int x = 0; x < roomIds.GetLength(0); x++)
             {
                 for (int y = 0; y < roomIds.GetLength(1); y++)
-                    cells[x, y] = new GridCell(GridCellType.Normal, roomIds[x, y]);
+                    cells[x, y] = new GridCell(roomIds[x, y]);
             }
 
             return new GridData(cells);

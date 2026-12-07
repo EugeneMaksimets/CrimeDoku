@@ -19,16 +19,6 @@ namespace Crimedoku.Tests.Domain.Grid
         }
 
         [Test]
-        public void Default_IsNormalType()
-        {
-            // Arrange & Act
-            GridCell cell = default;
-
-            // Assert
-            Assert.AreEqual(GridCellType.Normal, cell.Type);
-        }
-
-        [Test]
         public void ElementsOfNewArray_HaveNoRoom()
         {
             // Arrange & Act
@@ -40,21 +30,10 @@ namespace Crimedoku.Tests.Domain.Grid
         }
 
         [Test]
-        public void Create_WithoutRoomId_HasNoRoom()
-        {
-            // Act
-            GridCell cell = new GridCell(GridCellType.Blocked);
-
-            // Assert
-            Assert.AreEqual(GridCellType.Blocked, cell.Type);
-            Assert.IsFalse(cell.HasRoom);
-        }
-
-        [Test]
         public void Create_WithRoomId_HasRoom()
         {
             // Act
-            GridCell cell = new GridCell(GridCellType.Normal, 3);
+            GridCell cell = new GridCell(3);
 
             // Assert
             Assert.AreEqual(3, cell.RoomId);
@@ -67,16 +46,8 @@ namespace Crimedoku.Tests.Domain.Grid
         {
             // Act & Assert
             ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GridCell(GridCellType.Normal, roomId));
+                () => new GridCell(roomId));
             Assert.AreEqual("roomId", exception.ParamName);
-        }
-
-        [Test]
-        public void Create_NegativeRoomIdOnBlockedCell_ThrowsArgumentOutOfRangeException()
-        {
-            // Act & Assert
-            Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GridCell(GridCellType.Blocked, -1));
         }
 
         [TestCase(GridCell.NoRoom)]
@@ -85,14 +56,14 @@ namespace Crimedoku.Tests.Domain.Grid
         public void Create_NonNegativeRoomId_DoesNotThrow(int roomId)
         {
             // Act & Assert
-            Assert.DoesNotThrow(() => new GridCell(GridCellType.Normal, roomId));
+            Assert.DoesNotThrow(() => new GridCell(roomId));
         }
 
         [Test]
         public void Create_NoRoomExplicitly_HasNoRoom()
         {
             // Act
-            GridCell cell = new GridCell(GridCellType.Normal, GridCell.NoRoom);
+            GridCell cell = new GridCell(GridCell.NoRoom);
 
             // Assert
             Assert.AreEqual(GridCell.NoRoom, cell.RoomId);
