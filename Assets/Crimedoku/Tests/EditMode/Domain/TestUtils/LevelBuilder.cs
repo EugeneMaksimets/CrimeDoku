@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.MapObjects;
 
 namespace Crimedoku.Tests.Domain.TestUtils
 {
@@ -29,6 +31,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
         // null means: WithCharacters was not called, Build() makes the default set.
         private CharacterData[] _characters;
+
+        // Objects in the order of WithObject calls. Empty list = a level without objects.
+        private readonly List<MapObject> _objects = new List<MapObject>();
 
         public LevelBuilder(int width, int height)
         {
@@ -71,6 +76,18 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        // Puts an object (sofa, table...) on the given cells.
+        // It does not change room ids: call WithRoom or WithBackgroundRoom for the rooms.
+        public LevelBuilder WithObject(int id, MapObjectType type, params (int x, int y)[] positions)
+        {
+            GridPosition[] objectPositions = new GridPosition[positions.Length];
+            for (int i = 0; i < positions.Length; i++)
+                objectPositions[i] = new GridPosition(positions[i].x, positions[i].y);
+
+            _objects.Add(new MapObject(id, type, objectPositions));
+            return this;
+        }
+
         public LevelBuilder WithCharacters(params CharacterData[] characters)
         {
             _characters = characters;
@@ -93,7 +110,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
             CharacterData[] characters = _characters ?? TestCharacters.CreateCast(_cells.GetLength(0));
 
-            return new LevelData(new GridData(_cells), characters);
+            return new LevelData(new GridData(_cells), characters, _objects);
         }
     }
 }

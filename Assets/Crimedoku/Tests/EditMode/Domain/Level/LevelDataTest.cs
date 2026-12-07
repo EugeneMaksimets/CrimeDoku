@@ -4,6 +4,7 @@ using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
@@ -23,7 +24,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Create_NullGrid_ThrowsArgumentNullException()
         {
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters, Array.Empty<MapObject>()));
         }
 
         [Test]
@@ -48,7 +49,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null, Array.Empty<MapObject>()));
         }
 
         [Test]
@@ -59,7 +60,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = { TestCharacters.Create(1), null };
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters));
+            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters, Array.Empty<MapObject>()));
         }
 
         [Test]
@@ -71,7 +72,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act
-            LevelData level = new LevelData(grid, new CharacterData[0]);
+            LevelData level = new LevelData(grid, new CharacterData[0], Array.Empty<MapObject>());
 
             // Assert
             Assert.AreEqual(0, level.Characters.Count);
@@ -85,7 +86,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = TestCharacters.CreateMany(3, 1, 2);
 
             // Act
-            LevelData level = new LevelData(grid, characters);
+            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>());
 
             // Assert
             CollectionAssert.AreEqual(characters, level.Characters);
@@ -97,7 +98,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridData grid = CreateGrid(new[,] { { 1 } });
             CharacterData[] characters = TestCharacters.CreateMany(1, 2);
-            LevelData level = new LevelData(grid, characters);
+            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>());
 
             // Act
             characters[0] = TestCharacters.Create(99);
@@ -335,11 +336,172 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.IsNull(room);
         }
 
+        // ---------- Objects ----------
+
+        [Test]
+        public void Create_NullObjects_ThrowsArgumentNullException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, AnyCharacters, null));
+        }
+
+        [Test]
+        public void Create_ObjectsWithNull_ThrowsArgumentException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            MapObject[] objects = { CreateObject(1, TestObjectTypes.Table, 0, 0), null };
+
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => new LevelData(grid, AnyCharacters, objects));
+        }
+
+        [Test]
+        public void Create_Objects_KeepsThemInSameOrder()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1, 1 }, { 1, 1 } });
+            MapObject[] objects =
+            {
+                CreateObject(2, TestObjectTypes.Table, 0, 0),
+                CreateObject(1, TestObjectTypes.Sofa, 1, 1)
+            };
+
+            // Act
+            LevelData level = new LevelData(grid, AnyCharacters, objects);
+
+            // Assert
+            CollectionAssert.AreEqual(objects, level.Objects);
+        }
+
+        // An array has no Add method, so we replace an item to change the source.
+        [Test]
+        public void Create_SourceObjectsModified_LevelObjectsRemainUnchanged()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            MapObject table = CreateObject(1, TestObjectTypes.Table, 0, 0);
+            MapObject[] objects = { table };
+            LevelData level = new LevelData(grid, AnyCharacters, objects);
+
+            // Act
+            objects[0] = CreateObject(99, TestObjectTypes.Sofa, 0, 0);
+
+            // Assert
+            Assert.AreSame(table, level.Objects[0]);
+        }
+
+        [Test]
+        public void TryGetObjectAt_EachCellOfBigObject_ReturnsSameObject()
+        {
+            // Arrange
+            // A sofa 2 cells long: "on the sofa" means on any of its cells.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .Build();
+
+            // Act
+            bool foundFirst = level.TryGetObjectAt(new GridPosition(0, 0), out MapObject first);
+            bool foundSecond = level.TryGetObjectAt(new GridPosition(1, 0), out MapObject second);
+
+            // Assert
+            Assert.IsTrue(foundFirst);
+            Assert.IsTrue(foundSecond);
+            Assert.AreSame(level.Objects[0], first);
+            Assert.AreSame(first, second);
+        }
+
+        [Test]
+        public void TryGetObjectAt_EmptyCell_ReturnsFalseAndNull()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Table, (0, 0))
+                .Build();
+
+            // Act
+            bool found = level.TryGetObjectAt(new GridPosition(2, 2), out MapObject mapObject);
+
+            // Assert
+            Assert.IsFalse(found);
+            Assert.IsNull(mapObject);
+        }
+
+        // Objects on top of each other are a mistake of the level designer (LevelValidator
+        // reports it). LevelData must not throw, and the first object keeps the cell.
+        [Test]
+        public void TryGetObjectAt_TwoObjectsOnSameCell_ReturnsFirstObject()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Table, (1, 1))
+                .WithObject(2, TestObjectTypes.Sofa, (1, 1), (2, 1))
+                .Build();
+
+            // Act
+            level.TryGetObjectAt(new GridPosition(1, 1), out MapObject onSharedCell);
+            level.TryGetObjectAt(new GridPosition(2, 1), out MapObject onOtherCell);
+
+            // Assert
+            Assert.AreSame(level.Objects[0], onSharedCell);
+            Assert.AreSame(level.Objects[1], onOtherCell);
+        }
+
+        [Test]
+        public void IsBlocked_CellWithTable_ReturnsTrue()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Table, (1, 1))
+                .Build();
+
+            // Act & Assert
+            Assert.IsTrue(level.IsBlocked(new GridPosition(1, 1)));
+        }
+
+        [Test]
+        public void IsBlocked_CellWithSofa_ReturnsFalse()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 1))
+                .Build();
+
+            // Act & Assert
+            Assert.IsFalse(level.IsBlocked(new GridPosition(1, 1)));
+        }
+
+        [Test]
+        public void IsBlocked_EmptyCell_ReturnsFalse()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Table, (1, 1))
+                .Build();
+
+            // Act & Assert
+            Assert.IsFalse(level.IsBlocked(new GridPosition(0, 0)));
+        }
+
         // ---------- Helpers ----------
 
         private static LevelData CreateLevel(GridData grid)
         {
-            return new LevelData(grid, AnyCharacters);
+            return new LevelData(grid, AnyCharacters, Array.Empty<MapObject>());
+        }
+
+        private static MapObject CreateObject(int id, MapObjectType type, int x, int y)
+        {
+            return new MapObject(id, type, new[] { new GridPosition(x, y) });
         }
 
         /// <summary>
