@@ -59,6 +59,8 @@ namespace Crimedoku.Domain.Level
             // skip objects outside the grid, because Grid.GetCell throws there.
             ValidateObjectsInsideGrid(level, errors);
 
+            ValidateObjectIdsAreUnique(level, errors);
+
             ValidateCharacterCount(level, errors);
 
             ValidateVictimCount(level, errors);
@@ -203,6 +205,18 @@ namespace Crimedoku.Domain.Level
             {
                 if (!IsObjectInsideGrid(level.Grid, mapObject))
                     errors.Add(LevelValidationError.ObjectOutsideGrid(mapObject.Id));
+            }
+        }
+
+        private static void ValidateObjectIdsAreUnique(LevelData level, List<LevelValidationError> errors)
+        {
+            HashSet<int> seenIds = new HashSet<int>();
+            HashSet<int> reportedIds = new HashSet<int>();
+
+            foreach (MapObject mapObject in level.Objects)
+            {
+                if (!seenIds.Add(mapObject.Id) && reportedIds.Add(mapObject.Id))
+                    errors.Add(LevelValidationError.DuplicateObjectId(mapObject.Id));
             }
         }
 

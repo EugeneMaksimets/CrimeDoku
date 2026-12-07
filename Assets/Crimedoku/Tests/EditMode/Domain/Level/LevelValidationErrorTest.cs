@@ -141,6 +141,20 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void DuplicateObjectId_SetsCodeAndObjectId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateObjectId(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateObjectId, error.Code);
+            Assert.AreEqual(5, error.ObjectId);
+            // CharacterId is the most similar field, so this is the easiest mistake.
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.RoomId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -310,6 +324,14 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Character id 5 is used more than once.",
                 LevelValidationError.DuplicateCharacterId(5).ToString());
+        }
+
+        [Test]
+        public void ToString_DuplicateObjectId_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Object id 5 is used more than once.",
+                LevelValidationError.DuplicateObjectId(5).ToString());
         }
 
         [Test]

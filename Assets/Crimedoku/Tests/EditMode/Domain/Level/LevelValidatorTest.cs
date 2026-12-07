@@ -889,6 +889,110 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.ObjectOutsideGrid(1));
         }
 
+        // Rule 2: object ids are unique.
+        // Every object here is a one-cell sofa on its own cell, so the objects do not
+        // overlap, are connected and are in one room: only the id rule can find an error.
+        // Ids are below 1000, so they never meet the tables from WithBlockedCell.
+
+        [Test]
+        public void Validate_ObjectsWithDifferentIds_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithObject(2, TestObjectTypes.Sofa, (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_TwoObjectsWithSameId_ReturnsDuplicateError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithObject(1, TestObjectTypes.Sofa, (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateObjectId(1));
+        }
+
+        // The same id three times is still one problem, so one error, not two.
+        [Test]
+        public void Validate_ThreeObjectsWithSameId_ReturnsOneError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithObject(1, TestObjectTypes.Sofa, (1, 0))
+                .WithObject(1, TestObjectTypes.Sofa, (0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateObjectId(1));
+        }
+
+        [Test]
+        public void Validate_TwoDifferentDuplicateObjectIds_ReturnsErrorForEachId()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithObject(1, TestObjectTypes.Sofa, (1, 0))
+                .WithObject(2, TestObjectTypes.Sofa, (0, 1))
+                .WithObject(2, TestObjectTypes.Sofa, (1, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.DuplicateObjectId(1));
+            AssertHasError(result, LevelValidationError.DuplicateObjectId(2));
+        }
+
+        // The id rule does not touch the grid, so it also works for an object outside it.
+        [Test]
+        public void Validate_DuplicateIdOutsideGrid_ReturnsBothErrors()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithObject(1, TestObjectTypes.Sofa, (5, 5))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(1));
+            AssertHasError(result, LevelValidationError.DuplicateObjectId(1));
+        }
+
         // ---------- Helpers ----------
 
         // A correct map of size x size with 2 rooms, so a test about characters
