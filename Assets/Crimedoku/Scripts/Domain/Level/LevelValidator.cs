@@ -63,6 +63,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateObjectsDoNotOverlap(level, errors);
 
+            ValidateObjectIsInOneRoom(level, errors);
+
             ValidateCharacterCount(level, errors);
 
             ValidateVictimCount(level, errors);
@@ -249,6 +251,32 @@ namespace Crimedoku.Domain.Level
                     if (!seenPositions.Add(position) && reportedPositions.Add(position))
                         errors.Add(LevelValidationError.ObjectsOverlap(position));
                 }
+            }
+        }
+
+        // Rule: all cells of an object are in the same room.
+        // A clue like "sat on the sofa in the kitchen" makes sense only if the whole sofa
+        // is in the kitchen. A cell without a room (NoRoom) counts as one more "room" here,
+        // so a sofa half in a room and half on a cell without a room is an error too.
+        private static void ValidateObjectIsInOneRoom(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (MapObject mapObject in level.Objects)
+            {
+                // ValidateObjectsInsideGrid already reported this object,
+                // and Grid.GetCell would throw for a cell outside the grid.
+                if (!IsObjectInsideGrid(level.Grid, mapObject))
+                    continue;
+
+                // HashSet keeps each room id only once, so Count = number of different rooms.
+                HashSet<int> roomIds = new HashSet<int>();
+                foreach (GridPosition position in mapObject.Positions)
+                {
+                    GridCell cell = level.Grid.GetCell(position);
+                    roomIds.Add(cell.RoomId);
+                }
+
+                if (roomIds.Count > 1)
+                    errors.Add(LevelValidationError.ObjectInSeveralRooms(mapObject.Id));
             }
         }
 

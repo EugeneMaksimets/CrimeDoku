@@ -21,6 +21,7 @@ namespace Crimedoku.Domain.Level
         DuplicateCharacterId,
         ObjectOutsideGrid,
         DuplicateObjectId,
-        ObjectsOverlap
+        ObjectsOverlap,
+        ObjectInSeveralRooms
     }
 }

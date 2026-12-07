@@ -169,6 +169,20 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void ObjectInSeveralRooms_SetsCodeAndObjectId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ObjectInSeveralRooms(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ObjectInSeveralRooms, error.Code);
+            Assert.AreEqual(5, error.ObjectId);
+            // The error is about an object: it does not name the rooms.
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -359,6 +373,14 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual("Cell (1, 2) has more than one object.", text);
+        }
+
+        [Test]
+        public void ToString_ObjectInSeveralRooms_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Object 5 is in more than one room.",
+                LevelValidationError.ObjectInSeveralRooms(5).ToString());
         }
 
         [Test]

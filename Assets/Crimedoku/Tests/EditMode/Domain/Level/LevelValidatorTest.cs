@@ -1097,6 +1097,118 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.ObjectsOverlap(new GridPosition(5, 5)));
         }
 
+        // Rule 4: an object is in one room.
+        // Room 1 is the bottom row, the rest is the background room 100.
+        // Objects are sofas with different ids, so no other object rule finds an error.
+
+        [Test]
+        public void Validate_ObjectInOneRoom_ReturnsValidResult()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   .
+            // y=1:  .   .   .
+            // y=0:  S1  S1  1    <- the sofa is inside room 1.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ObjectInTwoRooms_ReturnsObjectError()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   .
+            // y=1:  .   .   S    <- this cell of the sofa is in the background room 100.
+            // y=0:  1   1   S1   <- this cell of the sofa is in room 1.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (2, 0), (2, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectInSeveralRooms(1));
+        }
+
+        // A cell without a room counts as one more "room": the sofa is half in room 1
+        // and half on a cell with no room. CellHasNoRoom reports the cell itself.
+        [Test]
+        public void Validate_ObjectOnRoomAndOnCellWithoutRoom_ReturnsBothErrors()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   .
+            // y=1:  S0  .   .    <- 0 = this cell has no room.
+            // y=0:  S1  1   1
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (1, 0), (2, 0))
+                .WithRoom(GridCell.NoRoom, (0, 1))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.CellHasNoRoom(new GridPosition(0, 1)));
+            AssertHasError(result, LevelValidationError.ObjectInSeveralRooms(1));
+        }
+
+        // The room rule must skip an object outside the grid: Grid.GetCell would throw there.
+        // The object gets only the ObjectOutsideGrid error, not a second one.
+        [Test]
+        public void Validate_ObjectPartlyOutsideGrid_ReturnsOnlyOutsideError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (2, 0), (3, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectOutsideGrid(1));
+        }
+
+        // Every object is checked: two bad objects give two errors.
+        [Test]
+        public void Validate_TwoObjectsInTwoRooms_ReturnsErrorForEachObject()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
+                .WithObject(2, TestObjectTypes.Sofa, (2, 0), (2, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectInSeveralRooms(1));
+            AssertHasError(result, LevelValidationError.ObjectInSeveralRooms(2));
+        }
+
         // ---------- Helpers ----------
 
         // A correct map of size x size with 2 rooms, so a test about characters

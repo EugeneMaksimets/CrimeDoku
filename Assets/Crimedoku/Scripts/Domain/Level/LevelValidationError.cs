@@ -142,6 +142,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ObjectsOverlap, position: position);
         }
 
+        // One error for the whole object, even if it touches three rooms or more.
+        public static LevelValidationError ObjectInSeveralRooms(int objectId)
+        {
+            return new LevelValidationError(LevelErrorCode.ObjectInSeveralRooms, objectId: objectId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -166,6 +172,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ObjectOutsideGrid => $"Object {ObjectId} is outside the grid.",
                 LevelErrorCode.DuplicateObjectId => $"Object id {ObjectId} is used more than once.",
                 LevelErrorCode.ObjectsOverlap => $"Cell {Position} has more than one object.",
+                LevelErrorCode.ObjectInSeveralRooms => $"Object {ObjectId} is in more than one room.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
