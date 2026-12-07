@@ -30,7 +30,7 @@ namespace Crimedoku.Tests.Domain.Placement
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(
-                () => new PlacementService(level.Grid, null));
+                () => new PlacementService(level, null));
         }
 
         // ---------- Place ----------
@@ -166,6 +166,29 @@ namespace Crimedoku.Tests.Domain.Placement
             Assert.IsTrue(state.IsInHand(2));
         }
 
+        [Test]
+        public void Place_CellWithSofa_PlacesCharacter()
+        {
+            // Arrange
+            PlacementState state = TestCharacters.CreateState(1, 2);
+            LevelData level = new LevelBuilder(3, 3)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 1))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            PlacementService service = new PlacementService(level, state);
+            GridPosition position = new GridPosition(1, 1);
+
+            // Act
+            PlaceResult result = service.Place(1, position);
+
+            // Assert
+            Assert.AreEqual(PlaceResult.Placed, result);
+            Assert.IsTrue(state.TryGetCharacterAt(position, out int id));
+            Assert.AreEqual(1, id);
+            Assert.IsFalse(state.IsInHand(1));
+        }
+
         // ---------- ReturnToHand ----------
         [Test]
         public void ReturnToHand_PlacedCharacter_CellBecomesFree()
@@ -199,7 +222,7 @@ namespace Crimedoku.Tests.Domain.Placement
         {
             state = TestCharacters.CreateState(1, 2);
             LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
-            return new PlacementService(level.Grid, state);
+            return new PlacementService(level, state);
         }
 
         private PlacementService CreateServiceWithBlockedCell(out PlacementState state)
@@ -209,7 +232,7 @@ namespace Crimedoku.Tests.Domain.Placement
                 .WithBackgroundRoom(1)
                 .WithBlockedCell(1, (1, 1))
                 .Build();
-            return new PlacementService(level.Grid, state);
+            return new PlacementService(level, state);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Level;
 
 namespace Crimedoku.Domain.Placement
 {
@@ -11,20 +12,20 @@ namespace Crimedoku.Domain.Placement
     /// </summary>
     public sealed class PlacementService
     {
-        private readonly GridData _grid;
+        private readonly LevelData _levelData;
         private readonly PlacementState _state;
 
         // The service gets the state from outside and does not create it.
         // So tests can check the state directly, and later undo can use the same state.
-        public PlacementService(GridData grid, PlacementState state)
+        public PlacementService(LevelData levelData, PlacementState state)
         {
-            if (grid == null)
-                throw new ArgumentNullException(nameof(grid), "Grid data cannot be null");
+            if (levelData == null)
+                throw new ArgumentNullException(nameof(levelData), "Level data cannot be null");
 
             if (state == null)
                 throw new ArgumentNullException(nameof(state), "Placement state cannot be null");
 
-            _grid = grid;
+            _levelData = levelData;
             _state = state;
         }
 
@@ -39,11 +40,13 @@ namespace Crimedoku.Domain.Placement
 
             // All checks come before any change. So a wrong move changes nothing:
             // a character that already stands on the grid stays on its old cell.
-            if (!_grid.IsInside(position))
+            // This check is first: outside the grid the player must get OutsideGrid.
+            // IsBlocked does not check the bounds, it would just say "not blocked".
+            if (!_levelData.Grid.IsInside(position))
                 return PlaceResult.OutsideGrid;
 
-            // GetCell must be called only after IsInside, or it fails outside the grid.
-            if (_grid.GetCell(position).Type == GridCellType.Blocked)
+            // Physical rule: nobody can stand on a table, a plant... (see MapObjectType.CanStandOn).
+            if (_levelData.IsBlocked(position))
                 return PlaceResult.BlockedCell;
 
             // Game rule: if another character stands on this cell, it goes back to the hand.

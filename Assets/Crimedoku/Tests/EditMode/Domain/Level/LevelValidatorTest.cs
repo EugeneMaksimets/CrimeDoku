@@ -178,6 +178,29 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.RowHasNoFreeCell(0));
         }
 
+        // A sofa is an object, but a character can sit on it, so the row is still free.
+        // North is up, y=0 is the bottom row (South).
+        // y=2:  .   .   .
+        // y=1:  .   .   .
+        // y=0:  S1  S1  S1   <- one sofa on the whole row, room 1.
+
+        [Test]
+        public void Validate_RowFullOfSofas_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1), (0, 2))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
         [Test]
         public void Validate_ColumnWithoutFreeCell_ReturnsColumnError()
         {

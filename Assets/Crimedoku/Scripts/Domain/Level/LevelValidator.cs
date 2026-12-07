@@ -128,8 +128,7 @@ namespace Crimedoku.Domain.Level
                 for (int y = 0; y < level.Grid.Height; y++)
                 {
                     GridPosition position = new GridPosition(x, y);
-                    GridCell cell = level.Grid.GetCell(position);
-                    isFree = cell.Type != GridCellType.Blocked;
+                    isFree = !level.IsBlocked(position);
                     if (isFree)
                         break;
                 }
@@ -149,8 +148,7 @@ namespace Crimedoku.Domain.Level
                 for (int x = 0; x < level.Grid.Width; x++)
                 {
                     GridPosition position = new GridPosition(x, y);
-                    GridCell cell = level.Grid.GetCell(position);
-                    isFree = cell.Type != GridCellType.Blocked;
+                    isFree = !level.IsBlocked(position);
                     if (isFree)
                         break;
                 }
@@ -181,8 +179,7 @@ namespace Crimedoku.Domain.Level
                 IReadOnlyList<GridPosition> positions = room.Positions;
                 foreach (GridPosition position in positions)
                 {
-                    GridCell cell = level.Grid.GetCell(position);
-                    isFree = cell.Type != GridCellType.Blocked;
+                    isFree = !level.IsBlocked(position);
                     if (isFree)
                         break;
                 }

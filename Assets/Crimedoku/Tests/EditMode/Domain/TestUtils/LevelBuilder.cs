@@ -32,8 +32,13 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // null means: WithCharacters was not called, Build() makes the default set.
         private CharacterData[] _characters;
 
-        // Objects in the order of WithObject calls. Empty list = a level without objects.
+        // Objects in the order of WithObject and WithBlockedCell calls.
+        // Empty list = a level without objects.
         private readonly List<MapObject> _objects = new List<MapObject>();
+
+        // Ids for the tables from WithBlockedCell start from 1000,
+        // so they never repeat the ids that a test gives in WithObject.
+        private int _nextBlockedObjectId = 1000;
 
         public LevelBuilder(int width, int height)
         {
@@ -63,14 +68,21 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
-        // Puts furniture (Blocked cells) into the given room.
+        // Makes Blocked cells in the given room: puts a table on each cell.
         // Use GridCell.NoRoom to make a Blocked cell that has no room.
+        // One table per cell, not one big table: the cells of one call can be far
+        // from each other or in different rooms, and one object on them would break
+        // the rules "an object is connected" and "an object is in one room".
         public LevelBuilder WithBlockedCell(int roomId, params (int x, int y)[] positions)
         {
             foreach ((int x, int y) in positions)
             {
-                _cells[x, y] = new GridCell(GridCellType.Blocked, roomId);
+                _cells[x, y] = new GridCell(GridCellType.Normal, roomId);
                 _isSetByTest[x, y] = true;
+                _objects.Add(new MapObject(
+                    _nextBlockedObjectId++,
+                    TestObjectTypes.Table,
+                    new[] { new GridPosition(x, y) }));
             }
 
             return this;
