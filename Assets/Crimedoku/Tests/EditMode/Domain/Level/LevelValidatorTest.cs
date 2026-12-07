@@ -993,6 +993,110 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.DuplicateObjectId(1));
         }
 
+        // Rule 3: objects do not overlap.
+        // All objects here are sofas with different ids, inside the grid and in one room,
+        // so only the overlap rule can find an error.
+
+        [Test]
+        public void Validate_ObjectsOnNeighbourCells_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .WithObject(2, TestObjectTypes.Sofa, (0, 1), (1, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ObjectOnCellOfAnotherObject_ReturnsOverlapError()
+        {
+            // Arrange
+            // A big sofa on (0, 0) and (1, 0), a small sofa on (1, 0): they share one cell.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .WithObject(2, TestObjectTypes.Sofa, (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectsOverlap(new GridPosition(1, 0)));
+        }
+
+        // Three objects on one cell are still one problem on one cell, so one error.
+        [Test]
+        public void Validate_ThreeObjectsOnSameCell_ReturnsOneError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 1))
+                .WithObject(2, TestObjectTypes.Sofa, (1, 1))
+                .WithObject(3, TestObjectTypes.Sofa, (1, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectsOverlap(new GridPosition(1, 1)));
+        }
+
+        // One error for each shared cell, so a level editor can show every bad cell.
+        [Test]
+        public void Validate_ObjectsOverlapOnTwoCells_ReturnsErrorForEachCell()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .WithObject(2, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectsOverlap(new GridPosition(0, 0)));
+            AssertHasError(result, LevelValidationError.ObjectsOverlap(new GridPosition(1, 0)));
+        }
+
+        // The overlap rule does not use the grid, so it finds an overlap outside the grid too.
+        [Test]
+        public void Validate_ObjectsOverlapOutsideGrid_ReturnsAllErrors()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (5, 5))
+                .WithObject(2, TestObjectTypes.Sofa, (5, 5))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(3, result.Errors.Count, "Expected 3 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(1));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(2));
+            AssertHasError(result, LevelValidationError.ObjectsOverlap(new GridPosition(5, 5)));
+        }
+
         // ---------- Helpers ----------
 
         // A correct map of size x size with 2 rooms, so a test about characters

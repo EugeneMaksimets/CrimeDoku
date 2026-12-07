@@ -134,6 +134,14 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.DuplicateObjectId, objectId: objectId);
         }
 
+        // One error for each cell, even if three or more objects stand on it.
+        // The error is about a cell, not an object: with repeated ids an object id
+        // would not say which object it is, but a level editor can always show a cell.
+        public static LevelValidationError ObjectsOverlap(GridPosition position)
+        {
+            return new LevelValidationError(LevelErrorCode.ObjectsOverlap, position: position);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -157,6 +165,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.DuplicateCharacterId => $"Character id {CharacterId} is used more than once.",
                 LevelErrorCode.ObjectOutsideGrid => $"Object {ObjectId} is outside the grid.",
                 LevelErrorCode.DuplicateObjectId => $"Object id {ObjectId} is used more than once.",
+                LevelErrorCode.ObjectsOverlap => $"Cell {Position} has more than one object.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

@@ -155,6 +155,20 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void ObjectsOverlap_SetsCodeAndPosition()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ObjectsOverlap(new GridPosition(1, 2));
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ObjectsOverlap, error.Code);
+            Assert.AreEqual(new GridPosition(1, 2), error.Position);
+            // The error is about a cell, not about one object.
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.RoomId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -332,6 +346,19 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Object id 5 is used more than once.",
                 LevelValidationError.DuplicateObjectId(5).ToString());
+        }
+
+        [Test]
+        public void ToString_ObjectsOverlap_ReturnsReadableText()
+        {
+            // Arrange
+            LevelValidationError error = LevelValidationError.ObjectsOverlap(new GridPosition(1, 2));
+
+            // Act
+            string text = error.ToString();
+
+            // Assert
+            Assert.AreEqual("Cell (1, 2) has more than one object.", text);
         }
 
         [Test]

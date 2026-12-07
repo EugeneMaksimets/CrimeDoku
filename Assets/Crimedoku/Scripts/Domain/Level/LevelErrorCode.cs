@@ -20,6 +20,7 @@ namespace Crimedoku.Domain.Level
         WrongVictimCount,
         DuplicateCharacterId,
         ObjectOutsideGrid,
-        DuplicateObjectId
+        DuplicateObjectId,
+        ObjectsOverlap
     }
 }

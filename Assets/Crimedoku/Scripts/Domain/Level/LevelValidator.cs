@@ -61,6 +61,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateObjectIdsAreUnique(level, errors);
 
+            ValidateObjectsDoNotOverlap(level, errors);
+
             ValidateCharacterCount(level, errors);
 
             ValidateVictimCount(level, errors);
@@ -223,6 +225,30 @@ namespace Crimedoku.Domain.Level
                 // reportedIds.Add returns false if we already reported this id.
                 if (!seenIds.Add(mapObject.Id) && reportedIds.Add(mapObject.Id))
                     errors.Add(LevelValidationError.DuplicateObjectId(mapObject.Id));
+            }
+        }
+
+        // Rule: two objects can not stand on the same cell.
+        // A cell with a sofa and a table at the same time can not be drawn, and it is
+        // not clear if a character can stand there. LevelData does not throw in this case:
+        // it gives the cell to the first object, and this rule reports the problem.
+        // This rule does not use the grid, so objects outside the grid are checked too.
+        private static void ValidateObjectsDoNotOverlap(LevelData level, List<LevelValidationError> errors)
+        {
+            // Cells that already have an object, and cells we already reported.
+            // Same trick as for ids, but the key is a cell, not an id.
+            HashSet<GridPosition> seenPositions = new HashSet<GridPosition>();
+            HashSet<GridPosition> reportedPositions = new HashSet<GridPosition>();
+
+            foreach (MapObject mapObject in level.Objects)
+            {
+                foreach (GridPosition position in mapObject.Positions)
+                {
+                    // We look at the list of objects, not at LevelData.TryGetObjectAt:
+                    // TryGetObjectAt sees only the first object on a cell, so it can not find an overlap.
+                    if (!seenPositions.Add(position) && reportedPositions.Add(position))
+                        errors.Add(LevelValidationError.ObjectsOverlap(position));
+                }
             }
         }
 
