@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Level
@@ -53,6 +54,10 @@ namespace Crimedoku.Domain.Level
             ValidateConnectivity(level, errors);
 
             ValidateEveryRoomHasFreeCell(level, errors);
+
+            // Object rules. "Inside the grid" is the first one: the next object rules
+            // skip objects outside the grid, because Grid.GetCell throws there.
+            ValidateObjectsInsideGrid(level, errors);
 
             ValidateCharacterCount(level, errors);
 
@@ -189,6 +194,18 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule: every cell of an object must be inside the grid.
+        // An object outside the grid can not be drawn, and nobody can stand on it.
+        // Other object rules call Grid.GetCell, which throws outside the grid, so they skip such objects.
+        private static void ValidateObjectsInsideGrid(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (MapObject mapObject in level.Objects)
+            {
+                if (!IsObjectInsideGrid(level.Grid, mapObject))
+                    errors.Add(LevelValidationError.ObjectOutsideGrid(mapObject.Id));
+            }
+        }
+
         // Rule: an N x N grid has exactly N characters,
         // because one character stands in each row and in each column.
         // If the grid is not square, N is not defined (width or height?).
@@ -261,6 +278,12 @@ namespace Crimedoku.Domain.Level
             }
 
             return visited.Count == room.Positions.Count;
+        }
+
+        // True if ALL cells of the object are inside the grid. One cell outside is enough for false.
+        private static bool IsObjectInsideGrid(GridData grid, MapObject mapObject)
+        {
+            return mapObject.Positions.All(position => grid.IsInside(position));
         }
     }
 }

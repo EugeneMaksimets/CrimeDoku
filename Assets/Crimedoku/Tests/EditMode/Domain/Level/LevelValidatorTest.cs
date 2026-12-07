@@ -819,6 +819,76 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.DuplicateCharacterId(2));
         }
 
+        // ---------- Objects ----------
+
+        [Test]
+        public void Validate_ObjectInsideGrid_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ObjectCellOutsideGrid_ReturnsObjectError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (3, 0), (3, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectOutsideGrid(1));
+        }
+
+        [Test]
+        public void Validate_ObjectWithNegativeCell_ReturnsObjectError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, -1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectOutsideGrid(1));
+        }
+
+        [Test]
+        public void Validate_ObjectWithManyCellsOutside_ReturnsOneError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (3, 0), (4, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectOutsideGrid(1));
+        }
+
         // ---------- Helpers ----------
 
         // A correct map of size x size with 2 rooms, so a test about characters

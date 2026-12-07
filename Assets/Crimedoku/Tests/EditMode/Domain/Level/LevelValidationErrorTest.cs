@@ -128,6 +128,19 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void ObjectOutsideGrid_SetsCodeAndObjectId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ObjectOutsideGrid(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ObjectOutsideGrid, error.Code);
+            Assert.AreEqual(5, error.ObjectId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -140,6 +153,9 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreNotEqual(
                 LevelValidationError.DuplicateCharacterId(1),
                 LevelValidationError.DuplicateCharacterId(2));
+            Assert.AreNotEqual(
+                LevelValidationError.ObjectOutsideGrid(1),
+                LevelValidationError.ObjectOutsideGrid(2));
         }
 
         [Test]
@@ -218,6 +234,19 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             Assert.AreEqual("Row 0 has no free cell.", text);
+        }
+
+        [Test]
+        public void ToString_ObjectOutsideGrid_ReturnsReadableText()
+        {
+            // Arrange
+            LevelValidationError error = LevelValidationError.ObjectOutsideGrid(1);
+
+            // Act
+            string text = error.ToString();
+
+            // Assert
+            Assert.AreEqual("Object 1 is outside the grid.", text);
         }
 
         [Test]

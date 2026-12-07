@@ -27,6 +27,7 @@ namespace Crimedoku.Domain.Level
         public int? ExpectedCharacterCount { get; }
         public int? VictimCount { get; }
         public int? CharacterId { get; }
+        public int? ObjectId { get; }
 
         // Private, so nobody can create an error with a wrong set of fields.
         // Use the factory methods instead.
@@ -44,7 +45,8 @@ namespace Crimedoku.Domain.Level
             int? characterCount = null,
             int? expectedCharacterCount = null,
             int? victimCount = null,
-            int? characterId = null)
+            int? characterId = null,
+            int? objectId = null)
         {
             Code = code;
             Position = position;
@@ -58,6 +60,7 @@ namespace Crimedoku.Domain.Level
             ExpectedCharacterCount = expectedCharacterCount;
             VictimCount = victimCount;
             CharacterId = characterId;
+            ObjectId = objectId;
         }
 
         public static LevelValidationError GridNotSquare(int width, int height)
@@ -119,6 +122,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.DuplicateCharacterId, characterId: characterId);
         }
 
+        // One error for the whole object, even if several of its cells are outside.
+        public static LevelValidationError ObjectOutsideGrid(int objectId)
+        {
+            return new LevelValidationError(LevelErrorCode.ObjectOutsideGrid, objectId: objectId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -140,6 +149,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.WrongVictimCount =>
                     $"Level must have exactly {LevelValidator.RequiredVictimCount} victim, got {VictimCount}.",
                 LevelErrorCode.DuplicateCharacterId => $"Character id {CharacterId} is used more than once.",
+                LevelErrorCode.ObjectOutsideGrid => $"Object {ObjectId} is outside the grid.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
@@ -160,7 +170,8 @@ namespace Crimedoku.Domain.Level
                 && CharacterCount == other.CharacterCount
                 && ExpectedCharacterCount == other.ExpectedCharacterCount
                 && VictimCount == other.VictimCount
-                && CharacterId == other.CharacterId;
+                && CharacterId == other.CharacterId
+                && ObjectId == other.ObjectId;
         }
 
         public override bool Equals(object obj)
@@ -186,6 +197,7 @@ namespace Crimedoku.Domain.Level
             hash.Add(ExpectedCharacterCount);
             hash.Add(VictimCount);
             hash.Add(CharacterId);
+            hash.Add(ObjectId);
             return hash.ToHashCode();
         }
 

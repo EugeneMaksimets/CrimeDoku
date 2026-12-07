@@ -18,6 +18,7 @@ namespace Crimedoku.Domain.Level
         TooFewRooms,
         WrongCharacterCount,
         WrongVictimCount,
-        DuplicateCharacterId
+        DuplicateCharacterId,
+        ObjectOutsideGrid
     }
 }
