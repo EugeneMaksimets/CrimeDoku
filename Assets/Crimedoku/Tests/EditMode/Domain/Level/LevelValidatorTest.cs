@@ -218,7 +218,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_RowWithFreeCellFirst_ReturnsValidResult()
         {
             // Arrange
-            // y=0:  .  B  B   <- the only free cell is the FIRST one in the row.
+            // y=0:  .  B  B   <- the bottom row (South). The only free cell is the FIRST one in the row.
             // The rule must not forget it when it sees the Blocked cells after it.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBlockedCell(1, (1, 0), (2, 0))
@@ -237,9 +237,10 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_TwoRowsWithoutFreeCell_ReturnsErrorForEachRow()
         {
             // Arrange
-            // y=0:  B  B  B
-            // y=1:  B  B  B
+            // North is up, y=0 is the bottom row (South).
             // y=2:  .  .  .
+            // y=1:  B  B  B
+            // y=0:  B  B  B
             // The rule must not stop after the first bad row.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBlockedCell(1, (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1))
@@ -398,10 +399,11 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_EveryCellInRoomIsBlocked_ReturnsErrorForRoom()
         {
             // Arrange
-            // y=0:  1  1  1  1
-            // y=1:  1  B  B  1   <- room 2 is the 2x2 square in the middle, all Blocked.
-            // y=2:  1  B  B  1
+            // North is up, y=0 is the bottom row (South).
             // y=3:  1  1  1  1
+            // y=2:  1  B  B  1   <- room 2 is the 2x2 square in the middle, all Blocked.
+            // y=1:  1  B  B  1
+            // y=0:  1  1  1  1
             // Every row and column still has a free cell, so only the new rule finds an error.
             LevelData level = new LevelBuilder(4, 4)
                 .WithRoom(1,
@@ -428,10 +430,11 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_EveryCellInRoomsIsBlocked_ReturnErrorForEachRoom()
         {
             // Arrange
-            // y=0:  B1 .  .  .
-            // y=1:  B1 B2 B2 .
-            // y=2:  .  B2 B2 .
+            // North is up, y=0 is the bottom row (South).
             // y=3:  .  .  .  .
+            // y=2:  .  B2 B2 .
+            // y=1:  B1 B2 B2 .
+            // y=0:  B1 .  .  .
             // B1 / B2 = Blocked cell of room 1 / room 2, "." = background room.
             // The rule must not stop after the first bad room.
             LevelData level = new LevelBuilder(4, 4)
