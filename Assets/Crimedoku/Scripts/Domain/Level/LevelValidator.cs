@@ -208,6 +208,10 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule: every object has its own id.
+        // Clues and validator errors point to an object by its id. With two objects
+        // with the same id, nobody knows which object is meant.
+        // This rule does not use the grid, so objects outside the grid are checked too.
         private static void ValidateObjectIdsAreUnique(LevelData level, List<LevelValidationError> errors)
         {
             HashSet<int> seenIds = new HashSet<int>();
@@ -215,6 +219,8 @@ namespace Crimedoku.Domain.Level
 
             foreach (MapObject mapObject in level.Objects)
             {
+                // Same trick as for characters: seenIds.Add returns false for a repeat,
+                // reportedIds.Add returns false if we already reported this id.
                 if (!seenIds.Add(mapObject.Id) && reportedIds.Add(mapObject.Id))
                     errors.Add(LevelValidationError.DuplicateObjectId(mapObject.Id));
             }

@@ -128,6 +128,7 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ObjectOutsideGrid, objectId: objectId);
         }
 
+        // One error for each repeated id, even if the id is used three times or more.
         public static LevelValidationError DuplicateObjectId(int objectId)
         {
             return new LevelValidationError(LevelErrorCode.DuplicateObjectId, objectId: objectId);
