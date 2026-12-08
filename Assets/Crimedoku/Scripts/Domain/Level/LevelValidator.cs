@@ -65,6 +65,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateObjectIsInOneRoom(level, errors);
 
+            ValidateObjectIsConnected(level, errors);
+
             ValidateCharacterCount(level, errors);
 
             ValidateVictimCount(level, errors);
@@ -277,6 +279,19 @@ namespace Crimedoku.Domain.Level
 
                 if (roomIds.Count > 1)
                     errors.Add(LevelValidationError.ObjectInSeveralRooms(mapObject.Id));
+            }
+        }
+
+        // Rule: all cells of an object are one connected piece (by sides, not by diagonal).
+        // "On the sofa" means "on any cell of the sofa": two separate parts would be
+        // two sofas with one id, and a clue about them would be confusing.
+        // IsConnected does not use the grid, so objects outside the grid are checked too.
+        private static void ValidateObjectIsConnected(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (MapObject mapObject in level.Objects)
+            {
+                if (!IsConnected(mapObject.Positions))
+                    errors.Add(LevelValidationError.ObjectDisconnected(mapObject.Id));
             }
         }
 

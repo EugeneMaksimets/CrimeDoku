@@ -148,6 +148,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ObjectInSeveralRooms, objectId: objectId);
         }
 
+        // One error for the whole object, even if it is split into three parts or more.
+        public static LevelValidationError ObjectDisconnected(int objectId)
+        {
+            return new LevelValidationError(LevelErrorCode.ObjectDisconnected, objectId: objectId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -173,6 +179,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.DuplicateObjectId => $"Object id {ObjectId} is used more than once.",
                 LevelErrorCode.ObjectsOverlap => $"Cell {Position} has more than one object.",
                 LevelErrorCode.ObjectInSeveralRooms => $"Object {ObjectId} is in more than one room.",
+                LevelErrorCode.ObjectDisconnected => $"Object {ObjectId} is not connected.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

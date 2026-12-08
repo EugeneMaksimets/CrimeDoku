@@ -183,6 +183,19 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void ObjectDisconnected_SetsCodeAndObjectId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ObjectDisconnected(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ObjectDisconnected, error.Code);
+            Assert.AreEqual(5, error.ObjectId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -381,6 +394,14 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Object 5 is in more than one room.",
                 LevelValidationError.ObjectInSeveralRooms(5).ToString());
+        }
+
+        [Test]
+        public void ToString_ObjectDisconnected_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Object 5 is not connected.",
+                LevelValidationError.ObjectDisconnected(5).ToString());
         }
 
         [Test]

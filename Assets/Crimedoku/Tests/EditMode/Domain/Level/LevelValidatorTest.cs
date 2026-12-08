@@ -1209,6 +1209,128 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.ObjectInSeveralRooms(2));
         }
 
+        // Rule 5: an object is connected.
+        // Room 1 is the cell (2, 2), the rest is the background room 100. All objects
+        // are sofas in the background room, so no other object rule finds an error.
+
+        [Test]
+        public void Validate_ObjectFromOneCell_ReturnsValidResult()
+        {
+            // Arrange
+            // One cell is always connected: there is nothing to split.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ConnectedObject_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ObjectShapedLikeL_ReturnsValidResult()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   1
+            // y=1:  .   S   .
+            // y=0:  S   S   .    <- the sofa turns a corner, but every cell touches the next one.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0), (1, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ObjectWithDiagonalCells_ReturnsObjectError()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   1
+            // y=1:  .   S   .
+            // y=0:  S   .   .    <- the cells touch only at a corner: diagonal is not a neighbour.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectDisconnected(1));
+        }
+
+        [Test]
+        public void Validate_ObjectWithGap_ReturnsObjectError()
+        {
+            // Arrange
+            // North is up, y=0 is the bottom row (South).
+            // y=2:  .   .   1
+            // y=1:  .   .   .
+            // y=0:  S   .   S    <- an empty cell between the two parts.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (2, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectDisconnected(1));
+        }
+
+        // The connected rule does not use the grid, so it checks an object outside the grid too.
+        [Test]
+        public void Validate_DisconnectedObjectOutsideGrid_ReturnsBothErrors()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (3, 0), (5, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(1));
+            AssertHasError(result, LevelValidationError.ObjectDisconnected(1));
+        }
+
         // ---------- Helpers ----------
 
         // A correct map of size x size with 2 rooms, so a test about characters
