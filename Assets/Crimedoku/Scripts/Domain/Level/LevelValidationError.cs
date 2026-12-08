@@ -103,6 +103,24 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.RoomHasNoFreeCell, roomId: roomId);
         }
 
+        // A room of the grid has no RoomInfo.
+        public static LevelValidationError RoomHasNoName(int roomId)
+        {
+            return new LevelValidationError(LevelErrorCode.RoomHasNoName, roomId: roomId);
+        }
+
+        // A RoomInfo has an id that no cell of the grid has. One error for each id.
+        public static LevelValidationError RoomInfoWithoutRoom(int roomId)
+        {
+            return new LevelValidationError(LevelErrorCode.RoomInfoWithoutRoom, roomId: roomId);
+        }
+
+        // Two or more RoomInfo with the same id. One error for each repeated id.
+        public static LevelValidationError DuplicateRoomInfo(int roomId)
+        {
+            return new LevelValidationError(LevelErrorCode.DuplicateRoomInfo, roomId: roomId);
+        }
+
         // Keeps both numbers, so the level designer sees how many characters to add or remove.
         public static LevelValidationError WrongCharacterCount(int characterCount, int expectedCount)
         {
@@ -180,6 +198,9 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ObjectsOverlap => $"Cell {Position} has more than one object.",
                 LevelErrorCode.ObjectInSeveralRooms => $"Object {ObjectId} is in more than one room.",
                 LevelErrorCode.ObjectDisconnected => $"Object {ObjectId} is not connected.",
+                LevelErrorCode.RoomHasNoName => $"Room {RoomId} has no name.",
+                LevelErrorCode.RoomInfoWithoutRoom => $"Room info {RoomId} has no room in the grid.",
+                LevelErrorCode.DuplicateRoomInfo => $"Room {RoomId} has more than one name.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

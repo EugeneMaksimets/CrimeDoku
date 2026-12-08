@@ -196,6 +196,45 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void RoomHasNoName_SetsCodeAndRoomId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.RoomHasNoName(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.RoomHasNoName, error.Code);
+            Assert.AreEqual(5, error.RoomId);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
+        public void RoomInfoWithoutRoom_SetsCodeAndRoomId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.RoomInfoWithoutRoom(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.RoomInfoWithoutRoom, error.Code);
+            Assert.AreEqual(5, error.RoomId);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
+        public void DuplicateRoomInfo_SetsCodeAndRoomId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateRoomInfo(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateRoomInfo, error.Code);
+            Assert.AreEqual(5, error.RoomId);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
         public void Errors_DifferOnlyInNewFields_AreNotEqual()
         {
             // The new fields must be in Equals. If one is forgotten, these pairs look the same.
@@ -402,6 +441,30 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Object 5 is not connected.",
                 LevelValidationError.ObjectDisconnected(5).ToString());
+        }
+
+        [Test]
+        public void ToString_RoomHasNoName_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Room 5 has no name.",
+                LevelValidationError.RoomHasNoName(5).ToString());
+        }
+
+        [Test]
+        public void ToString_RoomInfoWithoutRoom_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Room info 5 has no room in the grid.",
+                LevelValidationError.RoomInfoWithoutRoom(5).ToString());
+        }
+
+        [Test]
+        public void ToString_DuplicateRoomInfo_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Room 5 has more than one name.",
+                LevelValidationError.DuplicateRoomInfo(5).ToString());
         }
 
         [Test]
