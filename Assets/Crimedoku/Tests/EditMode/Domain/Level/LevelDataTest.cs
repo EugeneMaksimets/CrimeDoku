@@ -18,13 +18,17 @@ namespace Crimedoku.Tests.Domain.Level
         // their number (LevelValidator does), so one character is enough.
         private static readonly CharacterData[] AnyCharacters = TestCharacters.CreateMany(1);
 
+        // Tests about rooms, characters and objects do not care about room names.
+        // LevelData does not check that every room has a name (LevelValidator does).
+        private static readonly RoomInfo[] NoRoomInfos = Array.Empty<RoomInfo>();
+
         // ---------- Construction ----------
 
         [Test]
         public void Create_NullGrid_ThrowsArgumentNullException()
         {
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters, Array.Empty<MapObject>()));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos));
         }
 
         [Test]
@@ -49,7 +53,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null, Array.Empty<MapObject>()));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null, Array.Empty<MapObject>(), NoRoomInfos));
         }
 
         [Test]
@@ -60,7 +64,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = { TestCharacters.Create(1), null };
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters, Array.Empty<MapObject>()));
+            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos));
         }
 
         [Test]
@@ -72,7 +76,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act
-            LevelData level = new LevelData(grid, new CharacterData[0], Array.Empty<MapObject>());
+            LevelData level = new LevelData(grid, new CharacterData[0], Array.Empty<MapObject>(), NoRoomInfos);
 
             // Assert
             Assert.AreEqual(0, level.Characters.Count);
@@ -86,7 +90,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = TestCharacters.CreateMany(3, 1, 2);
 
             // Act
-            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>());
+            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos);
 
             // Assert
             CollectionAssert.AreEqual(characters, level.Characters);
@@ -98,7 +102,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridData grid = CreateGrid(new[,] { { 1 } });
             CharacterData[] characters = TestCharacters.CreateMany(1, 2);
-            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>());
+            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos);
 
             // Act
             characters[0] = TestCharacters.Create(99);
@@ -345,7 +349,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, AnyCharacters, null));
+            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, AnyCharacters, null, NoRoomInfos));
         }
 
         [Test]
@@ -356,7 +360,7 @@ namespace Crimedoku.Tests.Domain.Level
             MapObject[] objects = { CreateObject(1, TestObjectTypes.Table, 0, 0), null };
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => new LevelData(grid, AnyCharacters, objects));
+            Assert.Throws<ArgumentException>(() => new LevelData(grid, AnyCharacters, objects, NoRoomInfos));
         }
 
         [Test]
@@ -371,7 +375,7 @@ namespace Crimedoku.Tests.Domain.Level
             };
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, objects);
+            LevelData level = new LevelData(grid, AnyCharacters, objects, NoRoomInfos);
 
             // Assert
             CollectionAssert.AreEqual(objects, level.Objects);
@@ -385,7 +389,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             MapObject table = CreateObject(1, TestObjectTypes.Table, 0, 0);
             MapObject[] objects = { table };
-            LevelData level = new LevelData(grid, AnyCharacters, objects);
+            LevelData level = new LevelData(grid, AnyCharacters, objects, NoRoomInfos);
 
             // Act
             objects[0] = CreateObject(99, TestObjectTypes.Sofa, 0, 0);
@@ -492,11 +496,142 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.IsFalse(level.IsBlocked(new GridPosition(0, 0)));
         }
 
+        // ---------- Room infos ----------
+        // These tests pass names straight to the constructor (not with LevelBuilder),
+        // so it is easy to see what is inside the level.
+
+        [Test]
+        public void Create_NullRoomInfos_ThrowsArgumentNullException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(
+                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), null));
+        }
+
+        [Test]
+        public void Create_RoomInfosWithNull_ThrowsArgumentException()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            RoomInfo[] roomInfos = { new RoomInfo(1, "room.kitchen"), null };
+
+            // Act & Assert
+            Assert.Throws<ArgumentException>(
+                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos));
+        }
+
+        [Test]
+        public void Create_RoomInfos_KeepsThemInSameOrder()
+        {
+            // Arrange
+            // Id 2 goes first on purpose: LevelData must not sort the names.
+            GridData grid = CreateGrid(new[,] { { 1, 2 } });
+            RoomInfo[] roomInfos = { new RoomInfo(2, "room.hall"), new RoomInfo(1, "room.kitchen") };
+
+            // Act
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Assert
+            CollectionAssert.AreEqual(roomInfos, level.RoomInfos);
+        }
+
+        // An array has no Add method, so we replace an item to change the source.
+        [Test]
+        public void Create_SourceRoomInfosModified_LevelRoomInfosRemainUnchanged()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            RoomInfo kitchen = new RoomInfo(1, "room.kitchen");
+            RoomInfo[] roomInfos = { kitchen };
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Act
+            roomInfos[0] = new RoomInfo(1, "room.hall");
+
+            // Assert
+            Assert.AreSame(kitchen, level.RoomInfos[0]);
+        }
+
+        [Test]
+        public void TryGetRoomInfo_ExistingId_ReturnsTrueAndInfo()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1, 2 } });
+            RoomInfo hall = new RoomInfo(2, "room.hall");
+            RoomInfo[] roomInfos = { new RoomInfo(1, "room.kitchen"), hall };
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Act
+            bool found = level.TryGetRoomInfo(2, out RoomInfo roomInfo);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreSame(hall, roomInfo);
+        }
+
+        [Test]
+        public void TryGetRoomInfo_MissingId_ReturnsFalseAndNull()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1, 2 } });
+            RoomInfo[] roomInfos = { new RoomInfo(1, "room.kitchen") };
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Act
+            bool found = level.TryGetRoomInfo(2, out RoomInfo roomInfo);
+
+            // Assert
+            Assert.IsFalse(found);
+            Assert.IsNull(roomInfo);
+        }
+
+        // Two names for one room are a mistake of the level designer (LevelValidator
+        // reports it). LevelData must not throw, and the first name wins.
+        [Test]
+        public void TryGetRoomInfo_TwoInfosWithSameId_ReturnsFirst()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            RoomInfo kitchen = new RoomInfo(1, "room.kitchen");
+            RoomInfo[] roomInfos = { kitchen, new RoomInfo(1, "room.hall") };
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Act
+            level.TryGetRoomInfo(1, out RoomInfo roomInfo);
+
+            // Assert
+            Assert.AreSame(kitchen, roomInfo);
+            Assert.AreEqual(2, level.RoomInfos.Count);
+        }
+
+        // A name for a room id that is not in the grid is a mistake of the level designer
+        // too. LevelData keeps it, so LevelValidator can find and report it.
+        [Test]
+        public void TryGetRoomInfo_InfoForIdNotInGrid_ReturnsIt()
+        {
+            // Arrange
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            RoomInfo garden = new RoomInfo(7, "room.garden");
+            RoomInfo[] roomInfos = { garden };
+            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos);
+
+            // Act
+            bool found = level.TryGetRoomInfo(7, out RoomInfo roomInfo);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreSame(garden, roomInfo);
+            Assert.IsFalse(level.TryGetRoom(7, out _));
+        }
+
         // ---------- Helpers ----------
 
         private static LevelData CreateLevel(GridData grid)
         {
-            return new LevelData(grid, AnyCharacters, Array.Empty<MapObject>());
+            return new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos);
         }
 
         private static MapObject CreateObject(int id, MapObjectType type, int x, int y)

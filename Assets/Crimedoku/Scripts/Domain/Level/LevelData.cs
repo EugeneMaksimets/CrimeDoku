@@ -9,10 +9,13 @@ using Crimedoku.Domain.Room;
 namespace Crimedoku.Domain.Level
 {
     /// <summary>
-    /// A level: the grid, the rooms on it, the objects (furniture) and the characters who must stand on it.
+    /// A level: the grid, the rooms on it, the room names, the objects (furniture)
+    /// and the characters who must stand on it.
     /// The grid is the only source of truth. A room is simply "all cells with
     /// the same RoomId", so LevelData builds the rooms from the grid itself.
     /// Because of this, the grid and the rooms can never disagree with each other.
+    /// Room names (RoomInfo) are stored separately from RoomData: RoomData is built
+    /// from the grid and knows only cells, the names come from the level data.
     /// LevelData does not check game rules (for example, "N characters for an N x N grid") -
     /// that is the job of LevelValidator.
     /// </summary>
@@ -23,6 +26,9 @@ namespace Crimedoku.Domain.Level
 
         // The same MapObject objects as in Objects, but here we can find the object on a cell fast.
         private readonly Dictionary<GridPosition, MapObject> _objectsByPosition;
+
+        // The same RoomInfo objects as in RoomInfos, but here we can find a name by room id fast.
+        private readonly Dictionary<int, RoomInfo> _roomInfosById;
 
         public GridData Grid { get; }
 
@@ -35,11 +41,19 @@ namespace Crimedoku.Domain.Level
         /// <summary>Objects on the map (sofa, table...) in the same order as they were given.</summary>
         public IReadOnlyList<MapObject> Objects { get; }
 
+        /// <summary>Room names in the same order as they were given.</summary>
+        public IReadOnlyList<RoomInfo> RoomInfos { get; }
+
         // A wrong number of characters, a wrong number of victims or a repeated id
         // is a mistake of the level designer, so LevelValidator reports it.
         // Bad objects (outside the grid, on top of each other...) are reported by LevelValidator too.
+        // Same for room names: a room without a name or two names for one room.
         // A null list or a null item is a bug in the code, so we throw here.
-        public LevelData(GridData grid, IReadOnlyList<CharacterData> characters, IReadOnlyList<MapObject> objects)
+        public LevelData(
+            GridData grid,
+            IReadOnlyList<CharacterData> characters,
+            IReadOnlyList<MapObject> objects,
+            IReadOnlyList<RoomInfo> roomInfos)
         {
             if (grid == null)
                 throw new ArgumentNullException(nameof(grid));
@@ -56,6 +70,12 @@ namespace Crimedoku.Domain.Level
             if (objects.Any(mapObject => mapObject == null))
                 throw new ArgumentException("Map objects cannot contain null elements.", nameof(objects));
 
+            if (roomInfos == null)
+                throw new ArgumentNullException(nameof(roomInfos));
+
+            if (roomInfos.Any(roomInfo => roomInfo == null))
+                throw new ArgumentException("Room infos cannot contain null elements.", nameof(roomInfos));
+
             Grid = grid;
 
             // We copy the list, like GridData copies its cells: if the caller changes
@@ -68,6 +88,9 @@ namespace Crimedoku.Domain.Level
             RoomData[] rooms = BuildRooms(grid);
             Rooms = Array.AsReadOnly(rooms);
             _roomsById = rooms.ToDictionary(room => room.RoomId);
+
+            RoomInfos = Array.AsReadOnly(roomInfos.ToArray());
+            _roomInfosById = BuildRoomInfosById(RoomInfos);
         }
 
         // "Try" pattern: if the room exists, returns true and puts it into "room".
@@ -83,6 +106,13 @@ namespace Crimedoku.Domain.Level
         public bool TryGetObjectAt(GridPosition position, out MapObject mapObject)
         {
             return _objectsByPosition.TryGetValue(position, out mapObject);
+        }
+
+        // "Try" pattern, like TryGetRoom: returns false and null if the room has no name.
+        // LevelData does not check that every room has a name - LevelValidator does.
+        public bool TryGetRoomInfo(int roomId, out RoomInfo roomInfo)
+        {
+            return _roomInfosById.TryGetValue(roomId, out roomInfo);
         }
 
         // A cell is Blocked if an object stands on it and nobody can stand on this type
@@ -149,6 +179,24 @@ namespace Crimedoku.Domain.Level
             }
 
             return objectsByPosition;
+        }
+
+        // Builds "room id -> name".
+        // We do not use ToDictionary here (like for rooms): it throws on a repeated key.
+        // Two names for one room are a mistake of the level designer, LevelValidator
+        // reports it. Here the first name wins, so a bad level can still be loaded and checked.
+        // For rooms ToDictionary is safe: rooms are built from the grid, their ids never repeat.
+        private static Dictionary<int, RoomInfo> BuildRoomInfosById(IReadOnlyList<RoomInfo> roomInfos)
+        {
+            Dictionary<int, RoomInfo> roomInfosById = new Dictionary<int, RoomInfo>();
+
+            foreach (RoomInfo roomInfo in roomInfos)
+            {
+                // TryAdd does nothing (and does not throw) if this room id already has a name.
+                roomInfosById.TryAdd(roomInfo.RoomId, roomInfo);
+            }
+
+            return roomInfosById;
         }
     }
 }

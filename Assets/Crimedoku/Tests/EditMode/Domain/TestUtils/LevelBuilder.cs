@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
+using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Tests.Domain.TestUtils
 {
@@ -15,6 +17,8 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// Characters: if a test does not call WithCharacters, the level gets a correct set
     /// (as many characters as the grid width, one victim). So a test about rooms
     /// does not get errors about characters.
+    /// Room names: if a test does not call WithRoomInfos, every room of the grid gets
+    /// a name ("room.1", "room.2"...). So a test about rooms does not get errors about names.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -31,6 +35,10 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
         // null means: WithCharacters was not called, Build() makes the default set.
         private CharacterData[] _characters;
+
+        // null means: WithRoomInfos was not called, Build() gives every room a name.
+        // An empty array means: the test wants a level without any room names.
+        private RoomInfo[] _roomInfos;
 
         // Objects in the order of WithObject and WithBlockedCell calls.
         // Empty list = a level without objects.
@@ -106,6 +114,15 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        // Sets the room names. Calling it with no arguments, WithRoomInfos(),
+        // gives an empty array (not null): a level where no room has a name.
+        // Use it to test the validator rule "every room has a name".
+        public LevelBuilder WithRoomInfos(params RoomInfo[] roomInfos)
+        {
+            _roomInfos = roomInfos;
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -122,7 +139,29 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
             CharacterData[] characters = _characters ?? TestCharacters.CreateCast(_cells.GetLength(0));
 
-            return new LevelData(new GridData(_cells), characters, _objects);
+            // After the background room is painted: it needs a name too.
+            RoomInfo[] roomInfos = _roomInfos ?? CreateDefaultRoomInfos();
+
+            return new LevelData(new GridData(_cells), characters, _objects, roomInfos);
+        }
+
+        // One name for every room id in the grid: "room.1", "room.2"...
+        // NoRoom is skipped: "no room" has no name, and RoomInfo does not accept id 0.
+        // Sorted by id, so the list is always the same (like LevelData.Rooms).
+        private RoomInfo[] CreateDefaultRoomInfos()
+        {
+            HashSet<int> roomIds = new HashSet<int>();
+
+            foreach (GridCell cell in _cells)
+            {
+                if (cell.HasRoom)
+                    roomIds.Add(cell.RoomId);
+            }
+
+            return roomIds
+                .OrderBy(roomId => roomId)
+                .Select(roomId => new RoomInfo(roomId, "room." + roomId))
+                .ToArray();
         }
     }
 }
