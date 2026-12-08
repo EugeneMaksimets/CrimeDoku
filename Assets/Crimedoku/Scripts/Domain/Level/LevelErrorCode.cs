@@ -27,6 +27,7 @@ namespace Crimedoku.Domain.Level
         RoomHasNoName,
         RoomInfoWithoutRoom,
         DuplicateRoomInfo,
-        CharacterNotInSolution
+        CharacterNotInSolution,
+        SolutionUnknownCharacter
     }
 }

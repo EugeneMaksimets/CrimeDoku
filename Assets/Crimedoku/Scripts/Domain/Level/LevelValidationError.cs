@@ -177,6 +177,11 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.CharacterNotInSolution, characterId: characterId);
         }
 
+        public static LevelValidationError SolutionUnknownCharacter(int characterId)
+        {
+            return new LevelValidationError(LevelErrorCode.SolutionUnknownCharacter, characterId: characterId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -207,6 +212,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.RoomInfoWithoutRoom => $"Room info {RoomId} has no room in the grid.",
                 LevelErrorCode.DuplicateRoomInfo => $"Room {RoomId} has more than one name.",
                 LevelErrorCode.CharacterNotInSolution => $"Character {CharacterId} has no cell in the solution.",
+                LevelErrorCode.SolutionUnknownCharacter => $"Solution has unknown character {CharacterId}.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

@@ -1633,6 +1633,86 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.RoomHasNoName(1));
         }
 
+        // ---------- Solution: only known characters ----------
+
+        // A typo: the solution says 4 instead of 3. The designer gets both sides of it.
+        // The cell (0, 2) is the same as in CorrectSolution, so the victim and
+        // character 2 are still alone in room 2.
+        [Test]
+        public void Validate_TypoInSolutionId_ReturnsMissingAndUnknownErrors()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (4, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+            AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(4));
+        }
+
+        // Real character ids start from 1, so id 0 is never a known character.
+        [Test]
+        public void Validate_SolutionWithIdZero_ReturnsUnknownError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (0, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+            AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(0));
+        }
+
+        // One error for each unknown id, not one error for the whole solution.
+        [Test]
+        public void Validate_TwoUnknownIds_ReturnsErrorForEachId()
+        {
+            // Arrange: 5 instead of 2 and 4 instead of 3.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (5, 2, 1), (4, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(4, result.Errors.Count, "Expected 4 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+            AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(4));
+            AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(5));
+        }
+
+        // An extra entry on top of a correct solution gives only one error.
+        // Character 99 stands on (2, 2): the same row as character 3, the same column
+        // as character 2 and in the victim's room. So this test also checks the decision
+        // "the other solution rules skip unknown characters": if a future rule
+        // (rows, columns, victim's room) counts character 99, this test fails.
+        [Test]
+        public void Validate_ExtraUnknownEntry_ReturnsOnlyUnknownError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2), (99, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

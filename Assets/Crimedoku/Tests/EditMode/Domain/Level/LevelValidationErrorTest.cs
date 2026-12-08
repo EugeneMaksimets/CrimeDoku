@@ -143,6 +143,32 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void SolutionUnknownCharacter_SetsCodeAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SolutionUnknownCharacter(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SolutionUnknownCharacter, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.IsNull(error.Position);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+        }
+
+        // Same id, different code: the two solution errors must not be equal,
+        // or a test could pass with the wrong error.
+        [Test]
+        public void CharacterNotInSolution_AndSolutionUnknownCharacter_AreNotEqual()
+        {
+            // Act & Assert
+            Assert.AreNotEqual(
+                LevelValidationError.CharacterNotInSolution(5),
+                LevelValidationError.SolutionUnknownCharacter(5));
+        }
+
+        [Test]
         public void ObjectOutsideGrid_SetsCodeAndObjectId()
         {
             // Act

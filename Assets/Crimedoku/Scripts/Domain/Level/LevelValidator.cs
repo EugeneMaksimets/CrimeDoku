@@ -110,7 +110,10 @@ namespace Crimedoku.Domain.Level
             // If the check were at the top, the list would still be empty
             // and the solution would always be checked.
             if (IsReadyForSolutionCheck(errors))
+            {
                 ValidateEveryCharacterHasCell(level, errors);
+                ValidateSolutionHasOnlyKnownCharacters(level, errors);
+            }
 
             return new LevelValidationResult(errors);
         }
@@ -429,6 +432,27 @@ namespace Crimedoku.Domain.Level
             {
                 if (!level.Solution.TryGetPosition(character.Id, out _))
                     errors.Add(LevelValidationError.CharacterNotInSolution(character.Id));
+            }
+        }
+
+        // Rule: every character in the solution is a character of the level.
+        // Most likely a typo of the level designer: the solution has character 4,
+        // but the level has 1, 2 and 3. Together with CharacterNotInSolution(3)
+        // the designer sees at once where the typo is.
+        // The other solution rules skip such characters: they are already reported.
+        private static void ValidateSolutionHasOnlyKnownCharacters(LevelData level, List<LevelValidationError> errors)
+        {
+            // LevelData can not find a character by id, so we make a set of ids.
+            // Ids are unique here: DuplicateCharacterId is a blocking error.
+            HashSet<int> characterIds = new HashSet<int>(level.Characters.Select(character => character.Id));
+
+            // We go through the solution, not through the characters: the question is
+            // "is this solution entry a real character?". The ids are sorted,
+            // so the errors always come in the same order.
+            foreach (int characterId in level.Solution.CharacterIds)
+            {
+                if (!characterIds.Contains(characterId))
+                    errors.Add(LevelValidationError.SolutionUnknownCharacter(characterId));
             }
         }
 
