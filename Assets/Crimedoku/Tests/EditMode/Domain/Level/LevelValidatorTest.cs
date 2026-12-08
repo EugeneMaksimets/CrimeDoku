@@ -25,9 +25,13 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_SingleCellRoom_ReturnsValidResult()
         {
             // Arrange
+            // Room 2 (an L in the corner) is only for the solution: the victim (1) and
+            // character 2 are alone there. Without it, 4 characters would stand in room 100.
             LevelData level = new LevelBuilder(5, 5)
                 .WithRoom(1, (2, 2))
+                .WithRoom(2, (0, 0), (1, 0), (1, 1))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2), (4, 3, 3), (5, 4, 4))
                 .Build();
 
             // Act
@@ -44,6 +48,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(5, 5)
                 .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 2))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 0, 0), (2, 1, 2), (3, 2, 1), (4, 3, 3), (5, 4, 4))
                 .Build();
 
             // Act
@@ -60,6 +65,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(5, 5)
                 .WithRoom(1, (0, 1), (0, 2), (1, 2), (2, 2), (2, 1))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 2, 1), (2, 1, 2), (3, 0, 0), (4, 3, 3), (5, 4, 4))
                 .Build();
 
             // Act
@@ -73,11 +79,16 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_SeveralRoomsCoveringGrid_ReturnsValidResult()
         {
             // Arrange
+            // y=2:  4  4  4
+            // y=1:  1  1  3
+            // y=0:  1  2  2
+            // Room 1 is an L, so the victim (1) and character 2 can be alone in it.
             LevelData level = new LevelBuilder(3, 3)
-                .WithRoom(1, (0, 0), (0, 1))
+                .WithRoom(1, (0, 0), (0, 1), (1, 1))
                 .WithRoom(2, (1, 0), (2, 0))
-                .WithRoom(3, (1, 1), (2, 1))
+                .WithRoom(3, (2, 1))
                 .WithRoom(4, (0, 2), (1, 2), (2, 2))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -95,6 +106,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(1)
                 .WithBlockedCell(1, (0, 0))
                 .WithRoom(2, (2, 2))
+                .WithSolution((1, 1, 0), (2, 0, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -112,6 +124,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
                 .WithBlockedCell(1, (0, 0), (0, 1), (1, 0))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 1, 1), (2, 0, 2), (3, 2, 0))
                 .Build();
 
             // Act
@@ -131,6 +144,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (0, 1), (0, 2))
                 .WithBlockedCell(1, (0, 0), (0, 1))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2))
                 .Build();
 
             // Act
@@ -151,6 +165,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (0, 1), (0, 2))
                 .WithBlockedCell(1, (0, 1), (0, 2))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -192,6 +207,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (1, 0), (2, 0))
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0), (2, 0))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -247,6 +263,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBlockedCell(1, (1, 0), (2, 0))
                 .WithRoom(2, (2, 2))
                 .WithBackgroundRoom(1)
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -373,6 +390,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(5, 5)
                 .WithRoom(1, (0, 0), (4, 4))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 0, 0), (2, 4, 4), (3, 1, 1), (4, 2, 2), (5, 3, 3))
                 .Build();
 
             // Act
@@ -389,6 +407,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(5, 5)
                 .WithRoom(1, (0, 0), (1, 1))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2), (4, 3, 3), (5, 4, 4))
                 .Build();
 
             // Act
@@ -407,6 +426,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(2, (4, 0), (4, 4))
                 .WithRoom(3, (2, 2))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 1, 1), (2, 3, 3), (3, 0, 0), (4, 2, 2), (5, 4, 4))
                 .Build();
 
             // Act
@@ -425,13 +445,14 @@ namespace Crimedoku.Tests.Domain.Level
             // North is up, y=0 is the bottom row (South).
             // y=3:  1  1  1  1
             // y=2:  1  B  B  1   <- room 2 is the 2x2 square in the middle, all Blocked.
-            // y=1:  1  B  B  1
-            // y=0:  1  1  1  1
+            // y=1:  3  B  B  1
+            // y=0:  3  3  1  1   <- room 3 is only for the solution: the victim and
+            //                       character 2 are alone in it.
             // Every row and column still has a free cell, so only the new rule finds an error.
             LevelData level = new LevelBuilder(4, 4)
                 .WithRoom(1,
-                    (0, 0), (0, 1), (0, 2), (0, 3),
-                    (1, 0), (1, 3),
+                    (0, 2), (0, 3),
+                    (1, 3),
                     (2, 0), (2, 3),
                     (3, 0), (3, 1), (3, 2), (3, 3))
                 .WithRoom(2,
@@ -440,6 +461,8 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBlockedCell(2,
                     (1, 1), (1, 2),
                     (2, 1), (2, 2))
+                .WithRoom(3, (0, 0), (1, 0), (0, 1))
+                .WithSolution((1, 1, 0), (2, 0, 1), (3, 3, 2), (4, 2, 3))
                 .Build();
 
             // Act
@@ -454,11 +477,12 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // North is up, y=0 is the bottom row (South).
-            // y=3:  .  .  .  .
-            // y=2:  .  B2 B2 .
+            // y=3:  3  3  .  .
+            // y=2:  3  B2 B2 .
             // y=1:  B1 B2 B2 .
             // y=0:  B1 .  .  .
             // B1 / B2 = Blocked cell of room 1 / room 2, "." = background room.
+            // Room 3 is only for the solution: the victim and character 2 are alone in it.
             // The rule must not stop after the first bad room.
             LevelData level = new LevelBuilder(4, 4)
                 .WithRoom(1, (0, 0), (0, 1))
@@ -469,7 +493,9 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBlockedCell(2,
                     (1, 1), (1, 2),
                     (2, 1), (2, 2))
+                .WithRoom(3, (0, 2), (0, 3), (1, 3))
                 .WithBackgroundRoom(100)
+                .WithSolution((1, 0, 2), (2, 1, 3), (3, 2, 0), (4, 3, 1))
                 .Build();
 
             // Act
@@ -541,10 +567,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_GridSizeInRange_ReturnsValidResult(int size)
         {
             // Arrange
-            LevelData level = new LevelBuilder(size, size)
-                .WithRoom(2, (0, 0))
-                .WithBackgroundRoom(1)
-                .Build();
+            LevelData level = CreateLShapeLevel(size).Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
@@ -558,10 +581,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_GridSizeOutOfRange_ReturnsSizeError(int size)
         {
             // Arrange
-            LevelData level = new LevelBuilder(size, size)
-                .WithRoom(2, (0, 0))
-                .WithBackgroundRoom(1)
-                .Build();
+            LevelData level = CreateLShapeLevel(size).Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
@@ -599,6 +619,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = new LevelBuilder(3, 3)
                 .WithRoom(1, (0, 0))
                 .WithBackgroundRoom(2)
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -629,17 +650,24 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // Room 2 is one Blocked cell. It is still a room, so the level has 2 rooms
-            // and must NOT get TooFewRooms. It gets only the error about the free cell.
+            // and must NOT get TooFewRooms.
+            // We do not check "only one error": all 3 characters must stand in room 1,
+            // so the solution can never be fully correct on this map. The test is only
+            // about counting rooms.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBlockedCell(2, (1, 1))
                 .WithBackgroundRoom(1)
+                .WithSolution((1, 0, 0), (2, 2, 1), (3, 1, 2))
                 .Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertSingleError(result, LevelValidationError.RoomHasNoFreeCell(2));
+            AssertHasError(result, LevelValidationError.RoomHasNoFreeCell(2));
+            Assert.IsFalse(
+                result.Errors.Any(error => error.Code == LevelErrorCode.TooFewRooms),
+                "Expected no TooFewRooms error, got:\n" + string.Join("\n", result.Errors));
         }
 
         // ---------- Characters ----------
@@ -651,6 +679,7 @@ namespace Crimedoku.Tests.Domain.Level
             // 3 x 3 grid, 3 characters, 1 victim, different ids.
             LevelData level = CreateTwoRoomLevel(3)
                 .WithCharacters(TestCharacters.CreateCast(3))
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -830,6 +859,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -847,6 +877,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (3, 0), (3, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -864,6 +895,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, -1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -881,6 +913,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (3, 0), (4, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -904,6 +937,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0))
                 .WithObject(2, TestObjectTypes.Sofa, (1, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -922,6 +956,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0))
                 .WithObject(1, TestObjectTypes.Sofa, (1, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -942,6 +977,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0))
                 .WithObject(1, TestObjectTypes.Sofa, (1, 0))
                 .WithObject(1, TestObjectTypes.Sofa, (0, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -962,6 +998,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithObject(1, TestObjectTypes.Sofa, (1, 0))
                 .WithObject(2, TestObjectTypes.Sofa, (0, 1))
                 .WithObject(2, TestObjectTypes.Sofa, (1, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -983,6 +1020,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0))
                 .WithObject(1, TestObjectTypes.Sofa, (5, 5))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1007,6 +1045,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
                 .WithObject(2, TestObjectTypes.Sofa, (0, 1), (1, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1114,6 +1153,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (1, 0), (2, 0))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -1135,6 +1175,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (1, 0), (2, 0))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (2, 0), (2, 1))
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -1180,6 +1221,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (0, 0), (1, 0), (2, 0))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (2, 0), (3, 0))
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -1199,6 +1241,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
                 .WithObject(2, TestObjectTypes.Sofa, (2, 0), (2, 1))
+                .WithSolution((1, 1, 1), (2, 2, 2), (3, 0, 0))
                 .Build();
 
             // Act
@@ -1223,6 +1266,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1240,6 +1284,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1261,6 +1306,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0), (1, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1282,6 +1328,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1303,6 +1350,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (0, 0), (2, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1321,6 +1369,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithObject(1, TestObjectTypes.Sofa, (3, 0), (5, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1345,6 +1394,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(1, "room.kitchen"), new RoomInfo(100, "room.hall"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1362,6 +1412,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(100, "room.hall"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1380,6 +1431,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos()
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1400,6 +1452,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(1, "room.kitchen"), new RoomInfo(100, "room.hall"), new RoomInfo(7, "room.garden"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1419,6 +1472,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(1, "room.kitchen"), new RoomInfo(100, "room.hall"), new RoomInfo(7, "room.garden"), new RoomInfo(7, "room.garden_2"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1438,6 +1492,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(1, "room.kitchen"), new RoomInfo(1, "room.kitchen_2"), new RoomInfo(100, "room.hall"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1456,6 +1511,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithRoom(1, (2, 2))
                 .WithBackgroundRoom(100)
                 .WithRoomInfos(new RoomInfo(1, "room.kitchen"), new RoomInfo(1, "room.kitchen_2"), new RoomInfo(1, "room.kitchen_3"), new RoomInfo(100, "room.hall"))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
                 .Build();
 
             // Act
@@ -1465,7 +1521,144 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.DuplicateRoomInfo(1));
         }
 
+        // ---------- Solution: every character has a cell ----------
+        // CreateSolvedLevel is a correct 3 x 3 level; CorrectSolution is its answer.
+        // Tests remove a part of the answer or break the map, and check what happens.
+
+        [Test]
+        public void Validate_EveryCharacterHasCell_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_CharacterWithoutCell_ReturnsSolutionError()
+        {
+            // Arrange: character 3 has no cell. The victim (1) and character 2
+            // are still alone in room 2, so no other solution rule can complain.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // One error for each character, not one error for the whole solution:
+        // the designer sees at once which characters are missing.
+        [Test]
+        public void Validate_EmptySolution_ReturnsErrorForEachCharacter()
+        {
+            // Arrange: no WithSolution, so the solution is empty.
+            LevelData level = CreateSolvedLevel().Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(3, result.Errors.Count, "Expected 3 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(1));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // A blocking error (a row without a free cell): a correct solution can not exist,
+        // so solution errors would be only noise. Only the map error is reported.
+        [Test]
+        public void Validate_BlockingErrorAndEmptySolution_ReturnsNoSolutionErrors()
+        {
+            // Arrange: the same map as in Validate_RowWithoutFreeCell_ReturnsRowError.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2))
+                .WithBlockedCell(1, (0, 0), (1, 0), (2, 0))
+                .WithBackgroundRoom(100)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.RowHasNoFreeCell(0));
+        }
+
+        // A non-blocking error (rooms without names) does not change the answer,
+        // so it must not hide the solution errors.
+        [Test]
+        public void Validate_NonBlockingErrorAndEmptySolution_ReturnsSolutionErrors()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithRoomInfos()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(5, result.Errors.Count, "Expected 5 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.RoomHasNoName(1));
+            AssertHasError(result, LevelValidationError.RoomHasNoName(2));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(1));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // The other way round: a non-blocking error with a correct solution
+        // gives only its own error, the solution rules add nothing.
+        [Test]
+        public void Validate_NonBlockingErrorAndCorrectSolution_ReturnsOnlyThatError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithRoomInfos(new RoomInfo(2, "room.hall"))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.RoomHasNoName(1));
+        }
+
         // ---------- Helpers ----------
+
+        // The answer for CreateSolvedLevel: "character id, x, y".
+        // Rows 0, 1, 2 and columns 1, 2, 0 are all different. Character 1 (the victim)
+        // and character 2 are alone in room 2, character 3 is in room 1.
+        // So this answer is correct for all solution rules, also for the future ones.
+        private static readonly (int characterId, int x, int y)[] CorrectSolution =
+        {
+            (1, 1, 0),
+            (2, 2, 1),
+            (3, 0, 2)
+        };
+
+        // A correct 3 x 3 map: room 1 is the column x = 0, room 2 is the rest.
+        // The characters are the default cast: 1 (victim), 2 and 3.
+        //     y=2  [3] .  .
+        //     y=1   .  . [2]
+        //     y=0   . [1] .
+        //          x=0 x=1 x=2
+        // No solution here: each test adds its own with WithSolution.
+        private static LevelBuilder CreateSolvedLevel()
+        {
+            return new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2))
+                .WithBackgroundRoom(2);
+        }
 
         // A correct map of size x size with 2 rooms, so a test about characters
         // gets only errors about characters.
@@ -1474,6 +1667,26 @@ namespace Crimedoku.Tests.Domain.Level
             return new LevelBuilder(size, size)
                 .WithRoom(2, (0, 0))
                 .WithBackgroundRoom(1);
+        }
+
+        // A correct level of any size, with a correct solution. For tests where the size changes.
+        // Room 2 is the L (0, 0), (1, 0), (0, 1); room 1 is the rest.
+        // The victim (1) and character 2 are alone in room 2 on (1, 0) and (0, 1).
+        // All other characters stand on the diagonal: (2, 2), (3, 3)...
+        // So rows and columns are all different. It works for size 2 too.
+        private static LevelBuilder CreateLShapeLevel(int size)
+        {
+            (int characterId, int x, int y)[] solution = new (int, int, int)[size];
+            solution[0] = (1, 1, 0);
+            solution[1] = (2, 0, 1);
+
+            for (int i = 2; i < size; i++)
+                solution[i] = (i + 1, i, i);
+
+            return new LevelBuilder(size, size)
+                .WithRoom(2, (0, 0), (1, 0), (0, 1))
+                .WithBackgroundRoom(1)
+                .WithSolution(solution);
         }
 
         private static void AssertValid(LevelValidationResult result)

@@ -128,6 +128,21 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void CharacterNotInSolution_SetsCodeAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.CharacterNotInSolution(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.CharacterNotInSolution, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.IsNull(error.Position);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+        }
+
+        [Test]
         public void ObjectOutsideGrid_SetsCodeAndObjectId()
         {
             // Act

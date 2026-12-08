@@ -9,7 +9,8 @@ using Crimedoku.Domain.Room;
 namespace Crimedoku.Domain.Level
 {
     /// <summary>
-    /// Checks that a level (the map and the characters) follows the game rules (see Game Concept in Notion).
+    /// Checks that a level (the map, the characters and the solution) follows the game rules
+    /// (see Game Concept in Notion).
     /// It does not throw exceptions for a bad level - it collects all problems
     /// and returns them, so a level designer can see everything at once.
     /// It does NOT check that the puzzle has only one solution - that will be the solver's job.
@@ -30,8 +31,32 @@ namespace Crimedoku.Domain.Level
         // it follows from "N characters", "N >= 3" and "exactly 1 victim".
         public const int RequiredVictimCount = 1;
 
+        // Errors that block the solution rules. If the level has one of them,
+        // the solution is not checked at all. An error blocks if:
+        // 1) the solution rules read this data, and the data is broken
+        //    (for example, two victims: we can not find "the victim's room"), or
+        // 2) with this error a correct solution can not exist at all
+        //    (for example, a row without a free cell), so solution errors are only noise.
+        // Other errors (no room name, a bad object id...) do not block: they do not change
+        // the answer, so they must not hide real solution errors.
+        // When you add a new error code, decide on purpose if it goes here or not.
+        private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
+            new HashSet<LevelErrorCode>
+            {
+                LevelErrorCode.GridNotSquare,
+                LevelErrorCode.CellHasNoRoom,
+                LevelErrorCode.TooFewRooms,
+                LevelErrorCode.RowHasNoFreeCell,
+                LevelErrorCode.ColumnHasNoFreeCell,
+                LevelErrorCode.ObjectsOverlap,
+                LevelErrorCode.WrongCharacterCount,
+                LevelErrorCode.WrongVictimCount,
+                LevelErrorCode.DuplicateCharacterId
+            };
+
         // How to add a new rule: write a new private static method with the same
         // parameters as ValidateConnectivity and call it here.
+        // A rule about the solution goes inside the "if" at the end.
         public LevelValidationResult Validate(LevelData level)
         {
             if (level == null)
@@ -79,6 +104,13 @@ namespace Crimedoku.Domain.Level
             ValidateVictimCount(level, errors);
 
             ValidateCharacterIdsAreUnique(level, errors);
+
+            // Solution rules go last, after all map and character rules have added
+            // their errors. Only then can we see if a blocking error was found.
+            // If the check were at the top, the list would still be empty
+            // and the solution would always be checked.
+            if (IsReadyForSolutionCheck(errors))
+                ValidateEveryCharacterHasCell(level, errors);
 
             return new LevelValidationResult(errors);
         }
@@ -388,6 +420,18 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule: every character has a cell in the solution.
+        // The answer must place all N characters, one in each row and column.
+        // One error for each character without a cell, so the designer sees all of them.
+        private static void ValidateEveryCharacterHasCell(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!level.Solution.TryGetPosition(character.Id, out _))
+                    errors.Add(LevelValidationError.CharacterNotInSolution(character.Id));
+            }
+        }
+
         // Is an area (the cells of a room or of an object) one connected piece?
         // BFS (breadth-first search), like a flood fill in a paint program:
         // start from one cell of the area and "flood" into neighbour cells of the same area.
@@ -429,6 +473,13 @@ namespace Crimedoku.Domain.Level
         private static bool IsObjectInsideGrid(GridData grid, MapObject mapObject)
         {
             return mapObject.Positions.All(position => grid.IsInside(position));
+        }
+
+        // True if no blocking error was found (see BlockingErrorCodes).
+        // Call it only after all map and character rules.
+        private static bool IsReadyForSolutionCheck(List<LevelValidationError> errors)
+        {
+            return !errors.Any(error => BlockingErrorCodes.Contains(error.Code));
         }
     }
 }
