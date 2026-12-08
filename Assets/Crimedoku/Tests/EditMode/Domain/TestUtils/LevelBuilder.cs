@@ -19,6 +19,11 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// does not get errors about characters.
     /// Room names: if a test does not call WithRoomInfos, every room of the grid gets
     /// a name ("room.1", "room.2"...). So a test about rooms does not get errors about names.
+    /// Solution: if a test does not call WithSolution, the solution is empty.
+    /// Unlike characters and names, a correct solution can not be made automatically:
+    /// many test levels are broken on purpose and have no correct solution at all.
+    /// LevelValidator checks the solution only when the map has no blocking errors,
+    /// so tests with such errors do not get errors about the solution.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -39,6 +44,10 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // null means: WithRoomInfos was not called, Build() gives every room a name.
         // An empty array means: the test wants a level without any room names.
         private RoomInfo[] _roomInfos;
+
+        // Cell of each character in the solution, filled by WithSolution.
+        // Empty = an empty solution (see the summary of the class).
+        private readonly Dictionary<int, GridPosition> _solution = new Dictionary<int, GridPosition>();
 
         // Objects in the order of WithObject and WithBlockedCell calls.
         // Empty list = a level without objects.
@@ -123,6 +132,21 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        // Sets the solution: each entry is "character id, x, y".
+        // Example: WithSolution((1, 0, 0), (2, 1, 2), (3, 2, 1)).
+        // Like WithCharacters, a new call replaces the old solution, it does not add to it.
+        // A repeated character id throws: Solution can not keep two cells for one character,
+        // so such a test is a mistake in the test itself.
+        public LevelBuilder WithSolution(params (int characterId, int x, int y)[] entries)
+        {
+            _solution.Clear();
+
+            foreach ((int characterId, int x, int y) in entries)
+                _solution.Add(characterId, new GridPosition(x, y));
+
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -142,7 +166,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
             // After the background room is painted: it needs a name too.
             RoomInfo[] roomInfos = _roomInfos ?? CreateDefaultRoomInfos();
 
-            return new LevelData(new GridData(_cells), characters, _objects, roomInfos);
+            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, new Solution(_solution));
         }
 
         // One name for every room id in the grid: "room.1", "room.2"...

@@ -10,14 +10,16 @@ namespace Crimedoku.Domain.Level
 {
     /// <summary>
     /// A level: the grid, the rooms on it, the room names, the objects (furniture)
-    /// and the characters who must stand on it.
+    /// the characters who must stand on it and the correct answer (Solution).
     /// The grid is the only source of truth. A room is simply "all cells with
     /// the same RoomId", so LevelData builds the rooms from the grid itself.
     /// Because of this, the grid and the rooms can never disagree with each other.
     /// Room names (RoomInfo) are stored separately from RoomData: RoomData is built
     /// from the grid and knows only cells, the names come from the level data.
-    /// LevelData does not check game rules (for example, "N characters for an N x N grid") -
-    /// that is the job of LevelValidator.
+    /// The Solution is the cell of every character, made by the level designer.
+    /// It is not where the player has put the characters - that is PlacementState.
+    /// LevelData does not check game rules (for example, "N characters for an N x N grid"
+    /// or "one character in each row of the solution") - that is the job of LevelValidator.
     /// </summary>
     public sealed class LevelData
     {
@@ -44,16 +46,21 @@ namespace Crimedoku.Domain.Level
         /// <summary>Room names in the same order as they were given.</summary>
         public IReadOnlyList<RoomInfo> RoomInfos { get; }
 
+        /// <summary>The correct answer of the level: the cell of every character.</summary>
+        public Solution Solution { get; }
+
         // A wrong number of characters, a wrong number of victims or a repeated id
         // is a mistake of the level designer, so LevelValidator reports it.
         // Bad objects (outside the grid, on top of each other...) are reported by LevelValidator too.
         // Same for room names: a room without a name or two names for one room.
-        // A null list or a null item is a bug in the code, so we throw here.
+        // Same for the solution: a character without a cell, two characters in one row...
+        // A null list, a null item or a null solution is a bug in the code, so we throw here.
         public LevelData(
             GridData grid,
             IReadOnlyList<CharacterData> characters,
             IReadOnlyList<MapObject> objects,
-            IReadOnlyList<RoomInfo> roomInfos)
+            IReadOnlyList<RoomInfo> roomInfos,
+            Solution solution)
         {
             if (grid == null)
                 throw new ArgumentNullException(nameof(grid));
@@ -76,6 +83,9 @@ namespace Crimedoku.Domain.Level
             if (roomInfos.Any(roomInfo => roomInfo == null))
                 throw new ArgumentException("Room infos cannot contain null elements.", nameof(roomInfos));
 
+            if (solution == null)
+                throw new ArgumentNullException(nameof(solution));
+
             Grid = grid;
 
             // We copy the list, like GridData copies its cells: if the caller changes
@@ -91,6 +101,10 @@ namespace Crimedoku.Domain.Level
 
             RoomInfos = Array.AsReadOnly(roomInfos.ToArray());
             _roomInfosById = BuildRoomInfosById(RoomInfos);
+
+            // No copy here, unlike the lists above: Solution can not be changed
+            // after it is created, so nobody can change our level through it.
+            Solution = solution;
         }
 
         // "Try" pattern: if the room exists, returns true and puts it into "room".
