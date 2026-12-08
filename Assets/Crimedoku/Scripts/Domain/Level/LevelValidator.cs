@@ -174,7 +174,7 @@ namespace Crimedoku.Domain.Level
         {
             foreach (RoomData room in level.Rooms)
             {
-                if (!IsRoomConnected(room))
+                if (!IsConnected(room.Positions))
                     errors.Add(LevelValidationError.RoomDisconnected(room.RoomId));
             }
         }
@@ -322,13 +322,18 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Is an area (the cells of a room or of an object) one connected piece?
         // BFS (breadth-first search), like a flood fill in a paint program:
-        // start from one cell of the room and "flood" into neighbour cells of the same room.
-        // If the flood reached every cell, the room is connected.
-        // If some cells were not reached, the room is split into parts.
-        private static bool IsRoomConnected(RoomData room)
+        // start from one cell of the area and "flood" into neighbour cells of the same area.
+        // If the flood reached every cell, the area is connected.
+        // If some cells were not reached, the area is split into parts.
+        // The list must not be empty: RoomData and MapObject never have zero cells.
+        private static bool IsConnected(IReadOnlyList<GridPosition> positions)
         {
-            GridPosition startPosition = room.Positions.First();
+            // All cells of the area. Contains() on a HashSet is fast, and duplicates are removed,
+            // so the result is right for any list, not only for lists without duplicates.
+            HashSet<GridPosition> area = new HashSet<GridPosition>(positions);
+            GridPosition startPosition = positions[0];
 
             // Cells we already reached. Prevents visiting the same cell twice.
             HashSet<GridPosition> visited = new HashSet<GridPosition>();
@@ -346,12 +351,12 @@ namespace Crimedoku.Domain.Level
 
                     // visited.Add returns false if the cell was already there,
                     // so every cell goes into the queue only once.
-                    if (room.Contains(next) && visited.Add(next))
+                    if (area.Contains(next) && visited.Add(next))
                         queue.Enqueue(next);
                 }
             }
 
-            return visited.Count == room.Positions.Count;
+            return visited.Count == area.Count;
         }
 
         // True if ALL cells of the object are inside the grid. One cell outside is enough for false.
