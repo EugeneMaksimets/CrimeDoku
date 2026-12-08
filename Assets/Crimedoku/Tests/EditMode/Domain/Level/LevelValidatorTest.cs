@@ -1713,6 +1713,92 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
         }
 
+        // ---------- Solution: inside the grid ----------
+        // Most tests move only character 3 (room 1). The victim and character 2
+        // stay alone in room 2, so the other solution rules have nothing to report.
+
+        [Test]
+        public void Validate_SolutionCellRightOfGrid_ReturnsOutsideError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 3, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(3, 2)));
+        }
+
+        [Test]
+        public void Validate_SolutionCellWithNegativeX_ReturnsOutsideError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, -1, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(-1, 2)));
+        }
+
+        // y = 3 is above the top row of a 3 x 3 grid (North).
+        [Test]
+        public void Validate_SolutionCellAboveGrid_ReturnsOutsideError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 3))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(0, 3)));
+        }
+
+        // One error for each character outside the grid.
+        // Character 2 leaves the victim's room too. Characters outside the grid are
+        // skipped by the other rules, so the victim's room rule (step 3.6) may report
+        // that the victim is alone - decide it there.
+        [Test]
+        public void Validate_TwoCharactersOutsideGrid_ReturnsErrorForEach()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 5, 1), (3, 3, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertHasError(result, LevelValidationError.SolutionOutsideGrid(2, new GridPosition(5, 1)));
+            AssertHasError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(3, 2)));
+        }
+
+        // An unknown character outside the grid is reported only once, as unknown.
+        [Test]
+        public void Validate_UnknownCharacterOutsideGrid_ReturnsOnlyUnknownError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2), (99, 5, 5))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

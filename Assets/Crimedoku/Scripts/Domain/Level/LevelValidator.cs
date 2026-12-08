@@ -113,6 +113,7 @@ namespace Crimedoku.Domain.Level
             {
                 ValidateEveryCharacterHasCell(level, errors);
                 ValidateSolutionHasOnlyKnownCharacters(level, errors);
+                ValidateSolutionInsideGrid(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -453,6 +454,26 @@ namespace Crimedoku.Domain.Level
             {
                 if (!characterIds.Contains(characterId))
                     errors.Add(LevelValidationError.SolutionUnknownCharacter(characterId));
+            }
+        }
+
+        // Rule: every character of the solution stands inside the grid.
+        // This is the first rule about cells. The next ones (Blocked, rows and columns,
+        // the victim's room) skip cells outside the grid: they are already reported here,
+        // and Grid.GetCell throws outside the grid. Like the object rules after ObjectOutsideGrid.
+        private static void ValidateSolutionInsideGrid(LevelData level, List<LevelValidationError> errors)
+        {
+            // We go through the characters, not through the solution, so unknown
+            // characters are skipped by themselves (they are already reported
+            // as SolutionUnknownCharacter).
+            foreach (CharacterData character in level.Characters)
+            {
+                // No cell: already reported as CharacterNotInSolution.
+                if (!level.Solution.TryGetPosition(character.Id, out GridPosition position))
+                    continue;
+
+                if (!level.Grid.IsInside(position))
+                    errors.Add(LevelValidationError.SolutionOutsideGrid(character.Id, position));
             }
         }
 

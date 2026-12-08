@@ -157,6 +157,31 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.IsNull(error.Column);
         }
 
+        [Test]
+        public void SolutionOutsideGrid_SetsCodeCharacterIdAndPosition()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SolutionOutsideGrid(5, new GridPosition(3, 2));
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SolutionOutsideGrid, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.AreEqual(new GridPosition(3, 2), error.Position);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+        }
+
+        // The same character on two different cells gives two different errors.
+        [Test]
+        public void SolutionOutsideGrid_DifferentPositions_AreNotEqual()
+        {
+            // Act & Assert
+            Assert.AreNotEqual(
+                LevelValidationError.SolutionOutsideGrid(3, new GridPosition(3, 2)),
+                LevelValidationError.SolutionOutsideGrid(3, new GridPosition(4, 2)));
+        }
+
         // Same id, different code: the two solution errors must not be equal,
         // or a test could pass with the wrong error.
         [Test]
