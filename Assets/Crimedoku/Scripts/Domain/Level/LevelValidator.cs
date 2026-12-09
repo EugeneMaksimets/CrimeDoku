@@ -115,6 +115,8 @@ namespace Crimedoku.Domain.Level
                 ValidateSolutionHasOnlyKnownCharacters(level, errors);
                 ValidateSolutionInsideGrid(level, errors);
                 ValidateSolutionOnFreeCells(level, errors);
+                ValidateSolutionOneCharacterPerRow(level, errors);
+                ValidateSolutionOneCharacterPerColumn(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -467,6 +469,8 @@ namespace Crimedoku.Domain.Level
             // We go through the characters, not through the solution, so unknown
             // characters are skipped by themselves (they are already reported
             // as SolutionUnknownCharacter).
+            // GetSolutionCellsOnGrid is not used here: this rule needs exactly
+            // the cells that it skips.
             foreach (CharacterData character in level.Characters)
             {
                 // No cell: already reported as CharacterNotInSolution.
@@ -483,23 +487,53 @@ namespace Crimedoku.Domain.Level
         // A sofa is fine: IsBlocked is false for objects you can stand on.
         private static void ValidateSolutionOnFreeCells(LevelData level, List<LevelValidationError> errors)
         {
-            // Through the characters, like ValidateSolutionInsideGrid:
-            // unknown characters are skipped by themselves.
-            foreach (CharacterData character in level.Characters)
+            // Only cells inside the grid: IsBlocked does not check the grid bounds,
+            // so a table outside the grid on the same cell would give a second, confusing error.
+            foreach ((CharacterData character, GridPosition position) in GetSolutionCellsOnGrid(level))
             {
-                // No cell: already reported as CharacterNotInSolution.
-                // Without this "continue" we would check the default cell (0, 0).
-                if (!level.Solution.TryGetPosition(character.Id, out GridPosition position))
-                    continue;
-
-                // Outside the grid: already reported as SolutionOutsideGrid.
-                // IsBlocked does not check the grid bounds, so a table outside the grid
-                // on the same cell would give a second, confusing error.
-                if (!level.Grid.IsInside(position))
-                    continue;
-
                 if (level.IsBlocked(position))
                     errors.Add(LevelValidationError.SolutionOnBlockedCell(character.Id, position));
+            }
+        }
+
+        // Rule: in the solution no row has more than one character.
+        // We check "not more than one", not "exactly one": with N characters on an N x N grid
+        // it is the same. An empty row means somebody has no cell or stands outside
+        // the grid, and that is already reported by other rules.
+        // One error for each bad row, not for each extra character: three characters
+        // in one row are still one problem.
+        // A character on a Blocked cell is counted: it still stands in a real row,
+        // and "two in one row" is a different problem from "on a table".
+        private static void ValidateSolutionOneCharacterPerRow(LevelData level, List<LevelValidationError> errors)
+        {
+            // All counted cells are inside the grid, so the row is always
+            // from 0 to Height - 1 and can be the index in the array.
+            int[] characterCountByRow = new int[level.Grid.Height];
+
+            foreach ((CharacterData _, GridPosition position) in GetSolutionCellsOnGrid(level))
+                characterCountByRow[position.Y]++;
+
+            // Going through the array gives the errors in the order of rows: 0, 1, 2...
+            for (int row = 0; row < characterCountByRow.Length; row++)
+            {
+                if (characterCountByRow[row] > 1)
+                    errors.Add(LevelValidationError.SolutionRowConflict(row));
+            }
+        }
+
+        // Rule: in the solution no column has more than one character.
+        // The same as ValidateSolutionOneCharacterPerRow, but with X instead of Y.
+        private static void ValidateSolutionOneCharacterPerColumn(LevelData level, List<LevelValidationError> errors)
+        {
+            int[] characterCountByColumn = new int[level.Grid.Width];
+
+            foreach ((CharacterData _, GridPosition position) in GetSolutionCellsOnGrid(level))
+                characterCountByColumn[position.X]++;
+
+            for (int column = 0; column < characterCountByColumn.Length; column++)
+            {
+                if (characterCountByColumn[column] > 1)
+                    errors.Add(LevelValidationError.SolutionColumnConflict(column));
             }
         }
 
@@ -551,6 +585,33 @@ namespace Crimedoku.Domain.Level
         private static bool IsReadyForSolutionCheck(List<LevelValidationError> errors)
         {
             return !errors.Any(error => BlockingErrorCodes.Contains(error.Code));
+        }
+
+        // The characters of the solution that really stand on the grid, with their cells.
+        // Most solution rules need exactly this list, so the "who do we skip" logic
+        // lives in one place, and all these rules skip the same characters:
+        // - unknown characters: we go through level.Characters, so they are not in the loop
+        //   (already reported as SolutionUnknownCharacter);
+        // - characters without a cell (already reported as CharacterNotInSolution);
+        // - characters outside the grid (already reported as SolutionOutsideGrid).
+        //   Grid.GetCell throws outside the grid, so the rules can use any cell from this list.
+        // The order is the order of level.Characters.
+        private static List<(CharacterData character, GridPosition position)> GetSolutionCellsOnGrid(LevelData level)
+        {
+            List<(CharacterData character, GridPosition position)> cells = new List<(CharacterData character, GridPosition position)>();
+
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!level.Solution.TryGetPosition(character.Id, out GridPosition position))
+                    continue;
+
+                if (!level.Grid.IsInside(position))
+                    continue;
+
+                cells.Add((character, position));
+            }
+
+            return cells;
         }
     }
 }

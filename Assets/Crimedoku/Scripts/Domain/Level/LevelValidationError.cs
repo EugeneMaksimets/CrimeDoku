@@ -192,6 +192,16 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.SolutionOnBlockedCell, characterId: characterId, position: position);
         }
 
+        public static LevelValidationError SolutionRowConflict(int row)
+        {
+            return new LevelValidationError(LevelErrorCode.SolutionRowConflict, row: row);
+        }
+
+        public static LevelValidationError SolutionColumnConflict(int column)
+        {
+            return new LevelValidationError(LevelErrorCode.SolutionColumnConflict, column: column);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -225,6 +235,8 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.SolutionUnknownCharacter => $"Solution has unknown character {CharacterId}.",
                 LevelErrorCode.SolutionOutsideGrid => $"Character {CharacterId} is outside the grid at {Position}.",
                 LevelErrorCode.SolutionOnBlockedCell => $"Character {CharacterId} is on a blocked cell {Position}.",
+                LevelErrorCode.SolutionRowConflict => $"Row {Row} has more than one character in the solution.",
+                LevelErrorCode.SolutionColumnConflict => $"Column {Column} has more than one character in the solution.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

@@ -207,6 +207,44 @@ namespace Crimedoku.Tests.Domain.Level
                 LevelValidationError.SolutionOutsideGrid(3, new GridPosition(0, 2)));
         }
 
+        [Test]
+        public void SolutionRowConflict_SetsCodeAndRow()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SolutionRowConflict(1);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SolutionRowConflict, error.Code);
+            Assert.AreEqual(1, error.Row);
+            Assert.IsNull(error.Column);
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.Position);
+        }
+
+        [Test]
+        public void SolutionColumnConflict_SetsCodeAndColumn()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SolutionColumnConflict(1);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SolutionColumnConflict, error.Code);
+            Assert.AreEqual(1, error.Column);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.Position);
+        }
+
+        // Row 1 and column 1 are different places, so the errors must not be equal.
+        [Test]
+        public void SolutionRowConflict_AndSolutionColumnConflict_AreNotEqual()
+        {
+            // Act & Assert
+            Assert.AreNotEqual(
+                LevelValidationError.SolutionRowConflict(1),
+                LevelValidationError.SolutionColumnConflict(1));
+        }
+
         // Same id, different code: the two solution errors must not be equal,
         // or a test could pass with the wrong error.
         [Test]

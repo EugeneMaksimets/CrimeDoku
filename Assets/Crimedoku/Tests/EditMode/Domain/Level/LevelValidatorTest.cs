@@ -1893,6 +1893,133 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
         }
 
+        // ---------- Solution: one character per row and column ----------
+        // In every test the victim (1) and character 2 stay alone in room 2,
+        // so only the row and column rules can find a problem.
+
+        [Test]
+        public void Validate_TwoCharactersInOneRow_ReturnsRowError()
+        {
+            // Arrange: character 3 moves to row 1, where character 2 already is.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionRowConflict(1));
+        }
+
+        [Test]
+        public void Validate_TwoCharactersInOneColumn_ReturnsColumnError()
+        {
+            // Arrange: character 2 moves to column 1, where the victim already is.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 1, 1), (3, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionColumnConflict(1));
+        }
+
+        // Two characters on one cell are in the same row AND the same column.
+        // There is no separate rule for it (see the decision log): these two errors are enough.
+        [Test]
+        public void Validate_TwoCharactersOnOneCell_ReturnsRowAndColumnErrors()
+        {
+            // Arrange: character 2 stands on the cell of the victim.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 1, 0), (3, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.SolutionRowConflict(0));
+            AssertHasError(result, LevelValidationError.SolutionColumnConflict(1));
+        }
+
+        // Three characters in one row are still one problem, so one error.
+        //     y=2   .  .  .
+        //     y=1  [3][1][2]
+        //     y=0   .  .  .
+        [Test]
+        public void Validate_ThreeCharactersInOneRow_ReturnsOneError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 1), (2, 2, 1), (3, 0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionRowConflict(1));
+        }
+
+        // The error must name the row, not the number of characters in it.
+        // Three characters in row 0: with the bug "count instead of row" the error
+        // would say row 3, and a 3 x 3 grid has no row 3 at all.
+        [Test]
+        public void Validate_RowConflict_ReturnsRowNumberNotCount()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 0), (3, 0, 0))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionRowConflict(0));
+        }
+
+        // Character 3 is outside the grid, but "in row 1" with character 2.
+        // It is already reported as outside, so it is not counted in the row.
+        [Test]
+        public void Validate_CharacterOutsideGridInBusyRow_ReturnsOnlyOutsideError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 5, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(5, 1)));
+        }
+
+        // A character on a table is still counted in its row: "on a table" and
+        // "two in one row" are two different problems.
+        [Test]
+        public void Validate_CharacterOnTableInBusyRow_ReturnsBlockedAndRowErrors()
+        {
+            // Arrange: character 3 moves to (0, 1) and stands on a table there.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 1))
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 1)));
+            AssertHasError(result, LevelValidationError.SolutionRowConflict(1));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

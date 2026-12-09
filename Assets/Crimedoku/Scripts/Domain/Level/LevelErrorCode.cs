@@ -30,6 +30,8 @@ namespace Crimedoku.Domain.Level
         CharacterNotInSolution,
         SolutionUnknownCharacter,
         SolutionOutsideGrid,
-        SolutionOnBlockedCell
+        SolutionOnBlockedCell,
+        SolutionRowConflict,
+        SolutionColumnConflict
     }
 }
