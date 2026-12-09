@@ -29,6 +29,7 @@ namespace Crimedoku.Domain.Level
         DuplicateRoomInfo,
         CharacterNotInSolution,
         SolutionUnknownCharacter,
-        SolutionOutsideGrid
+        SolutionOutsideGrid,
+        SolutionOnBlockedCell
     }
 }

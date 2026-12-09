@@ -114,6 +114,7 @@ namespace Crimedoku.Domain.Level
                 ValidateEveryCharacterHasCell(level, errors);
                 ValidateSolutionHasOnlyKnownCharacters(level, errors);
                 ValidateSolutionInsideGrid(level, errors);
+                ValidateSolutionOnFreeCells(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -474,6 +475,31 @@ namespace Crimedoku.Domain.Level
 
                 if (!level.Grid.IsInside(position))
                     errors.Add(LevelValidationError.SolutionOutsideGrid(character.Id, position));
+            }
+        }
+
+        // Rule: no character of the solution stands on a Blocked cell (a table, a wardrobe...).
+        // The player can not put a character there, so such a level can never be solved.
+        // A sofa is fine: IsBlocked is false for objects you can stand on.
+        private static void ValidateSolutionOnFreeCells(LevelData level, List<LevelValidationError> errors)
+        {
+            // Through the characters, like ValidateSolutionInsideGrid:
+            // unknown characters are skipped by themselves.
+            foreach (CharacterData character in level.Characters)
+            {
+                // No cell: already reported as CharacterNotInSolution.
+                // Without this "continue" we would check the default cell (0, 0).
+                if (!level.Solution.TryGetPosition(character.Id, out GridPosition position))
+                    continue;
+
+                // Outside the grid: already reported as SolutionOutsideGrid.
+                // IsBlocked does not check the grid bounds, so a table outside the grid
+                // on the same cell would give a second, confusing error.
+                if (!level.Grid.IsInside(position))
+                    continue;
+
+                if (level.IsBlocked(position))
+                    errors.Add(LevelValidationError.SolutionOnBlockedCell(character.Id, position));
             }
         }
 

@@ -182,6 +182,31 @@ namespace Crimedoku.Tests.Domain.Level
                 LevelValidationError.SolutionOutsideGrid(3, new GridPosition(4, 2)));
         }
 
+        [Test]
+        public void SolutionOnBlockedCell_SetsCodeCharacterIdAndPosition()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SolutionOnBlockedCell(5, new GridPosition(0, 2));
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SolutionOnBlockedCell, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.AreEqual(new GridPosition(0, 2), error.Position);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+        }
+
+        // Same character and cell, different code: "outside" and "on a table" are different errors.
+        [Test]
+        public void SolutionOnBlockedCell_AndSolutionOutsideGrid_AreNotEqual()
+        {
+            // Act & Assert
+            Assert.AreNotEqual(
+                LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 2)),
+                LevelValidationError.SolutionOutsideGrid(3, new GridPosition(0, 2)));
+        }
+
         // Same id, different code: the two solution errors must not be equal,
         // or a test could pass with the wrong error.
         [Test]

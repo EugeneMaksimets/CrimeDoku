@@ -1799,6 +1799,100 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
         }
 
+        // ---------- Solution: not on Blocked cells ----------
+        // The tables stand under characters of CorrectSolution. After each table every row,
+        // column and room still has a free cell, so no blocking error stops the solution rules.
+
+        [Test]
+        public void Validate_CharacterOnTable_ReturnsBlockedError()
+        {
+            // Arrange: a table under character 3.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 2))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 2)));
+        }
+
+        [Test]
+        public void Validate_TwoCharactersOnTables_ReturnsErrorForEach()
+        {
+            // Arrange: tables under character 2 (room 2) and character 3 (room 1).
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(2, (2, 1))
+                .WithBlockedCell(1, (0, 2))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(2, new GridPosition(2, 1)));
+            AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 2)));
+        }
+
+        // A character can sit on a sofa: an object on the cell is not always an error.
+        [Test]
+        public void Validate_CharacterOnSofa_ReturnsValidResult()
+        {
+            // Arrange: a sofa under character 3.
+            LevelData level = CreateSolvedLevel()
+                .WithObject(1, TestObjectTypes.Sofa, (0, 2))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        // A table and character 3 on the same cell outside the grid.
+        // IsBlocked does not check the grid bounds, so the rule must skip this cell itself.
+        // Each problem gives one error: the object is outside, the character is outside.
+        [Test]
+        public void Validate_CharacterOnTableOutsideGrid_ReturnsOnlyOutsideErrors()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithObject(50, TestObjectTypes.Table, (3, 2))
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 3, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(50));
+            AssertHasError(result, LevelValidationError.SolutionOutsideGrid(3, new GridPosition(3, 2)));
+        }
+
+        // An unknown character on a table is reported only once, as unknown.
+        [Test]
+        public void Validate_UnknownCharacterOnTable_ReturnsOnlyUnknownError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(2, (2, 2))
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2), (99, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionUnknownCharacter(99));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".
