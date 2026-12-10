@@ -30,6 +30,10 @@ namespace Crimedoku.Domain.Checking
             // Found once and given to every rule, so all rules count the same characters.
             List<(CharacterData character, GridPosition position)> placedCharacters = GetPlacedCharacters(level, positions);
 
+            // Found in one place for the victim's rule and for IsSolved, so they never disagree.
+            // A character outside the grid is not in placedCharacters, so it is "not placed".
+            bool allPlaced = placedCharacters.Count == level.Characters.Count;
+
             // Order of violations: all rows first (0, 1, 2...), then all columns,
             // then clues (in the order of level.Clues), then the victim's room.
             // The UI and the tests rely on this order.
@@ -50,9 +54,9 @@ namespace Crimedoku.Domain.Checking
                 violations);
 
             List<ClueStatus> clueStatuses = EvaluateClues(level, positions, violations);
-            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, placedCharacters, violations);
+            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, placedCharacters, allPlaced, violations);
 
-            return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus);
+            return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus, allPlaced);
         }
 
         // Rule: the victim is alone with the killer, so the victim's room has exactly
@@ -71,6 +75,7 @@ namespace Crimedoku.Domain.Checking
         private static ClueStatus EvaluateVictimRoom(
             LevelData level,
             List<(CharacterData character, GridPosition position)> placedCharacters,
+            bool allPlaced,
             List<SolutionViolation> violations)
         {
             CharacterData victim = null;
@@ -99,8 +104,6 @@ namespace Crimedoku.Domain.Checking
                 if (level.Grid.GetCell(position).RoomId == victimRoomId)
                     idsInRoom.Add(character.Id);
             }
-
-            bool allPlaced = placedCharacters.Count == level.Characters.Count;
 
             // This check is first: "too many" is final even when somebody is in the hand.
             if (idsInRoom.Count > LevelValidator.VictimRoomCharacterCount)

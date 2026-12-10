@@ -670,6 +670,106 @@ namespace Crimedoku.Tests.Domain.Checking
             Assert.AreEqual(SolutionViolationCode.ClueViolated, result.Violations[last - 1].Code);
         }
 
+        // ---------- IsSolved ----------
+        // The rule itself is tested in SolutionCheckResultTests.
+        // These tests check that SolutionChecker gives the right data to the result.
+
+        [Test]
+        public void Check_CorrectFullPlacement_IsSolved()
+        {
+            // Arrange
+            // The 4x4 victim map. Victim 1 and character 2 in the kitchen,
+            // 3 and 4 in the living room, every row and column has one character.
+            // y=3   . . . 4
+            // y=2   . . 3 .
+            // y=1   . 2 . .
+            // y=0   1 . . .
+            LevelData level = CreateVictimLevel();
+            PlacementState state = CreateCorrectPlacement(level);
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.IsTrue(result.AllCharactersPlaced);
+            Assert.IsTrue(result.IsSolved);
+        }
+
+        [Test]
+        public void Check_OneCharacterInHand_NotSolved()
+        {
+            // Arrange
+            LevelData level = CreateVictimLevel();
+            PlacementState state = CreateCorrectPlacement(level);
+            state.ReturnToHand(4);
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.IsFalse(result.AllCharactersPlaced);
+            Assert.IsFalse(result.IsSolved);
+        }
+
+        [Test]
+        public void Check_CharacterOutsideGrid_NotAllPlaced()
+        {
+            // Arrange
+            // Outside the grid is not "on the grid", so it can not count as placed.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = CreateCorrectPlacement(level);
+            state.Place(4, new GridPosition(9, 9));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.IsFalse(result.AllCharactersPlaced);
+            Assert.IsFalse(result.IsSolved);
+        }
+
+        [Test]
+        public void Check_CorrectFullPlacementWithUnknownClue_NotSolved()
+        {
+            // Arrange
+            // Everybody is placed and nothing is broken, but one clue still says Unknown
+            // (a bug in the clue). The safe answer is "not solved".
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3))
+                .WithBackgroundRoom(LivingRoom)
+                .WithClue(new FakeClue(2, "clue.a", ClueStatus.Satisfied))
+                .WithClue(new FakeClue(3, "clue.b", ClueStatus.Unknown))
+                .Build();
+            PlacementState state = CreateCorrectPlacement(level);
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(0, result.Violations.Count);
+            Assert.IsFalse(result.IsSolved);
+        }
+
+        [Test]
+        public void Check_FullPlacementWithoutVictim_NotSolved()
+        {
+            // Arrange
+            // A level without a victim (a level mistake): no violations,
+            // but the victim's rule is Unknown, so the level must not count as solved.
+            LevelData level = new LevelBuilder(4, 4)
+                .WithBackgroundRoom(LivingRoom)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3, 4))
+                .Build();
+            PlacementState state = CreateCorrectPlacement(level);
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(0, result.Violations.Count);
+            Assert.IsFalse(result.IsSolved);
+        }
+
         // ---------- Helpers ----------
         // A 3x3 level with one room and characters 1, 2, 3, all suspects.
         // No victim on purpose: with one room, everybody placed is in the victim's room,
@@ -689,6 +789,17 @@ namespace Crimedoku.Tests.Domain.Checking
                 .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3))
                 .WithBackgroundRoom(LivingRoom)
                 .Build();
+        }
+
+        // The correct placement for the 4x4 victim map (see Check_CorrectFullPlacement_IsSolved).
+        private static PlacementState CreateCorrectPlacement(LevelData level)
+        {
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(2, 2));
+            state.Place(4, new GridPosition(3, 3));
+            return state;
         }
 
         // The first violation with this code, or null if there is none.
