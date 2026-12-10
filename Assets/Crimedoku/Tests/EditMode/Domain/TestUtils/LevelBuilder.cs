@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
@@ -24,6 +25,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// many test levels are broken on purpose and have no correct solution at all.
     /// LevelValidator checks the solution only when the map has no blocking errors,
     /// so tests with such errors do not get errors about the solution.
+    /// Clues: if a test does not call WithClue, the level has no clues.
+    /// LevelValidator does not check clues yet, so this gives no errors today.
+    /// When the rule "every suspect has a clue" comes, this default will need to change.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -52,6 +56,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // Objects in the order of WithObject and WithBlockedCell calls.
         // Empty list = a level without objects.
         private readonly List<MapObject> _objects = new List<MapObject>();
+
+        // Clues in the order of WithClue calls. Empty list = a level without clues.
+        private readonly List<Clue> _clues = new List<Clue>();
 
         // Ids for the tables from WithBlockedCell start from 1000,
         // so they never repeat the ids that a test gives in WithObject.
@@ -147,6 +154,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        // Adds one clue, like WithObject adds one object (it does not replace the old ones),
+        // so a test can write .WithClue(a).WithClue(b).
+        public LevelBuilder WithClue(Clue clue)
+        {
+            _clues.Add(clue);
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -166,7 +181,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
             // After the background room is painted: it needs a name too.
             RoomInfo[] roomInfos = _roomInfos ?? CreateDefaultRoomInfos();
 
-            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, new Solution(_solution));
+            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, _clues, new Solution(_solution));
         }
 
         // One name for every room id in the grid: "room.1", "room.2"...

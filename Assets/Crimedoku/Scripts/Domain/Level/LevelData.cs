@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
@@ -46,6 +47,13 @@ namespace Crimedoku.Domain.Level
         /// <summary>Room names in the same order as they were given.</summary>
         public IReadOnlyList<RoomInfo> RoomInfos { get; }
 
+        /// <summary>Clues of all characters in the same order as they were given.</summary>
+        // One list for the whole level, not a list inside each CharacterData:
+        // the generator adds and removes clues here without making new characters,
+        // and LevelValidator can check all clues in one place.
+        // To show the clues of one character, filter by Clue.CharacterId.
+        public IReadOnlyList<Clue> Clues { get; }
+
         /// <summary>The correct answer of the level: the cell of every character.</summary>
         public Solution Solution { get; }
 
@@ -54,12 +62,15 @@ namespace Crimedoku.Domain.Level
         // Bad objects (outside the grid, on top of each other...) are reported by LevelValidator too.
         // Same for room names: a room without a name or two names for one room.
         // Same for the solution: a character without a cell, two characters in one row...
+        // Same for clues: a clue about an unknown character, a clue of the victim,
+        // a room or an object type that is not on the map - LevelValidator will report them.
         // A null list, a null item or a null solution is a bug in the code, so we throw here.
         public LevelData(
             GridData grid,
             IReadOnlyList<CharacterData> characters,
             IReadOnlyList<MapObject> objects,
             IReadOnlyList<RoomInfo> roomInfos,
+            IReadOnlyList<Clue> clues,
             Solution solution)
         {
             if (grid == null)
@@ -83,6 +94,12 @@ namespace Crimedoku.Domain.Level
             if (roomInfos.Any(roomInfo => roomInfo == null))
                 throw new ArgumentException("Room infos cannot contain null elements.", nameof(roomInfos));
 
+            if (clues == null)
+                throw new ArgumentNullException(nameof(clues));
+
+            if (clues.Any(clue => clue == null))
+                throw new ArgumentException("Clues cannot contain null elements.", nameof(clues));
+
             if (solution == null)
                 throw new ArgumentNullException(nameof(solution));
 
@@ -101,6 +118,10 @@ namespace Crimedoku.Domain.Level
 
             RoomInfos = Array.AsReadOnly(roomInfos.ToArray());
             _roomInfosById = BuildRoomInfosById(RoomInfos);
+
+            // We copy the list, but not the clues in it: a Clue can not be changed
+            // after it is created (like Solution below).
+            Clues = Array.AsReadOnly(clues.ToArray());
 
             // No copy here, unlike the lists above: Solution can not be changed
             // after it is created, so nobody can change our level through it.
