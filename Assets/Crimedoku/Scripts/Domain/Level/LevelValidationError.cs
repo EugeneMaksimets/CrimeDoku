@@ -207,6 +207,11 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.VictimNotAloneWithKiller, roomId: roomId, characterCount: characterCount);
         }
 
+        public static LevelValidationError DuplicateCharacterName(int characterId)
+        {
+            return new LevelValidationError(LevelErrorCode.DuplicateCharacterName, characterId: characterId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -243,6 +248,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.SolutionRowConflict => $"Row {Row} has more than one character in the solution.",
                 LevelErrorCode.SolutionColumnConflict => $"Column {Column} has more than one character in the solution.",
                 LevelErrorCode.VictimNotAloneWithKiller => $"The victim's room {RoomId} has {CharacterCount} characters in the solution, expected {LevelValidator.VictimRoomCharacterCount}.",
+                LevelErrorCode.DuplicateCharacterName => $"Character {CharacterId} has a name that is already used.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

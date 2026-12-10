@@ -42,8 +42,8 @@ namespace Crimedoku.Domain.Level
         //    (for example, two victims: we can not find "the victim's room"), or
         // 2) with this error a correct solution can not exist at all
         //    (for example, a row without a free cell), so solution errors are only noise.
-        // Other errors (no room name, a bad object id...) do not block: they do not change
-        // the answer, so they must not hide real solution errors.
+        // Other errors (no room name, a bad object id, two characters with the same name...)
+        // do not block: they do not change the answer, so they must not hide real solution errors.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -109,6 +109,8 @@ namespace Crimedoku.Domain.Level
             ValidateVictimCount(level, errors);
 
             ValidateCharacterIdsAreUnique(level, errors);
+
+            ValidateCharacterNamesAreUnique(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -591,6 +593,26 @@ namespace Crimedoku.Domain.Level
 
             if (characterCountInRoom != VictimRoomCharacterCount)
                 errors.Add(LevelValidationError.VictimNotAloneWithKiller(victimRoomId, characterCountInRoom));
+        }
+
+        // Rule: two characters can not have the same name key.
+        // Clues name other characters ("next to Anna"). With two Annas the player
+        // can not know which one the clue means.
+        // One error for each character whose name was already used by an earlier character,
+        // with the id of that later character: the level designer sees exactly
+        // whom to rename (three Annas -> two errors). The first one keeps the name.
+        // Keys are compared exactly (case matters): they are technical ids,
+        // not the text the player reads.
+        // Not a blocking error: the solution rules do not read names.
+        private static void ValidateCharacterNamesAreUnique(LevelData level, List<LevelValidationError> errors)
+        {
+            HashSet<string> seenNames = new HashSet<string>();
+
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!seenNames.Add(character.NameKey))
+                    errors.Add(LevelValidationError.DuplicateCharacterName(character.Id));
+            }
         }
 
         // Is an area (the cells of a room or of an object) one connected piece?

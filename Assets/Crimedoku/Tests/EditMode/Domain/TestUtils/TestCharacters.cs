@@ -9,23 +9,36 @@ namespace Crimedoku.Tests.Domain.TestUtils
     ///     PlacementState state = TestCharacters.CreateState(1, 2, 3);
     /// Most tests care only about the character id, so the biography key and
     /// the role are always the same valid values.
+    /// The name key is made from the id ("name.1", "name.2"...): LevelValidator reports
+    /// two characters with the same name, so different ids must give different names.
     /// </summary>
     internal static class TestCharacters
     {
         // Any valid values work here. Tests that check the biography or the role
         // should create CharacterData themselves, so the value is easy to see in the test.
-        private const string DefaultNameKey = "nameKey";
+        private const string NameKeyPrefix = "name.";
         private const string DefaultBiographyKey = "bio";
         private const CharacterRole DefaultRole = CharacterRole.Suspect;
 
         public static CharacterData Create(int id)
         {
-            return new CharacterData(id, DefaultNameKey, DefaultBiographyKey, DefaultRole);
+            return Create(id, NameKeyPrefix + id);
+        }
+
+        // For tests about names: the name is given, so it is easy to see in the test.
+        public static CharacterData Create(int id, string nameKey)
+        {
+            return new CharacterData(id, nameKey, DefaultBiographyKey, DefaultRole);
         }
 
         public static CharacterData CreateVictim(int id)
         {
-            return new CharacterData(id, DefaultNameKey, DefaultBiographyKey, CharacterRole.Victim);
+            return CreateVictim(id, NameKeyPrefix + id);
+        }
+
+        public static CharacterData CreateVictim(int id, string nameKey)
+        {
+            return new CharacterData(id, nameKey, DefaultBiographyKey, CharacterRole.Victim);
         }
 
         // A correct set of characters for a level: ids 1..count,

@@ -377,6 +377,37 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void DuplicateCharacterName_SetsCodeAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateCharacterName(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateCharacterName, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.CharacterCount);
+        }
+
+        [Test]
+        public void DuplicateCharacterName_DifferentIds_AreNotEqual()
+        {
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateCharacterName(1),
+                LevelValidationError.DuplicateCharacterName(2));
+        }
+
+        [Test]
+        public void DuplicateCharacterName_AndDuplicateCharacterId_SameId_AreNotEqual()
+        {
+            // Same CharacterId, different problems: the code must be part of Equals.
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateCharacterName(5),
+                LevelValidationError.DuplicateCharacterId(5));
+        }
+
+        [Test]
         public void DuplicateRoomInfo_SetsCodeAndRoomId()
         {
             // Act
@@ -559,6 +590,14 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Character id 5 is used more than once.",
                 LevelValidationError.DuplicateCharacterId(5).ToString());
+        }
+
+        [Test]
+        public void ToString_DuplicateCharacterName_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Character 5 has a name that is already used.",
+                LevelValidationError.DuplicateCharacterName(5).ToString());
         }
 
         [Test]
