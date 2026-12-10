@@ -32,6 +32,7 @@ namespace Crimedoku.Domain.Level
         SolutionOutsideGrid,
         SolutionOnBlockedCell,
         SolutionRowConflict,
-        SolutionColumnConflict
+        SolutionColumnConflict,
+        VictimNotAloneWithKiller
     }
 }

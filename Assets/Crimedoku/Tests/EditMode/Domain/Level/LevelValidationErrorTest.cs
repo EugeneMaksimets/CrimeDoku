@@ -245,6 +245,32 @@ namespace Crimedoku.Tests.Domain.Level
                 LevelValidationError.SolutionColumnConflict(1));
         }
 
+        [Test]
+        public void VictimNotAloneWithKiller_SetsCodeRoomIdAndCharacterCount()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.VictimNotAloneWithKiller(2, 3);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.VictimNotAloneWithKiller, error.Code);
+            Assert.AreEqual(2, error.RoomId);
+            Assert.AreEqual(3, error.CharacterCount);
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.Position);
+            Assert.IsNull(error.Row);
+            Assert.IsNull(error.Column);
+        }
+
+        // "Alone" (1) and "three people" (3) in the same room are different problems.
+        [Test]
+        public void VictimNotAloneWithKiller_DifferentCounts_AreNotEqual()
+        {
+            // Act & Assert
+            Assert.AreNotEqual(
+                LevelValidationError.VictimNotAloneWithKiller(2, 1),
+                LevelValidationError.VictimNotAloneWithKiller(2, 3));
+        }
+
         // Same id, different code: the two solution errors must not be equal,
         // or a test could pass with the wrong error.
         [Test]

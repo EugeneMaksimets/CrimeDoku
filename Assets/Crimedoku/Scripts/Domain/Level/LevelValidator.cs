@@ -31,6 +31,11 @@ namespace Crimedoku.Domain.Level
         // it follows from "N characters", "N >= 3" and "exactly 1 victim".
         public const int RequiredVictimCount = 1;
 
+        // The killer is the only character who is alone with the victim.
+        // So in the solution the victim's room has exactly 2 characters: the victim and the killer.
+        // With 1 there is no killer, with 3 or more it is not clear who the killer is.
+        public const int VictimRoomCharacterCount = 2;
+
         // Errors that block the solution rules. If the level has one of them,
         // the solution is not checked at all. An error blocks if:
         // 1) the solution rules read this data, and the data is broken
@@ -117,6 +122,7 @@ namespace Crimedoku.Domain.Level
                 ValidateSolutionOnFreeCells(level, errors);
                 ValidateSolutionOneCharacterPerRow(level, errors);
                 ValidateSolutionOneCharacterPerColumn(level, errors);
+                ValidateVictimAloneWithKiller(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -535,6 +541,56 @@ namespace Crimedoku.Domain.Level
                 if (characterCountByColumn[column] > 1)
                     errors.Add(LevelValidationError.SolutionColumnConflict(column));
             }
+        }
+
+        // Rule: in the solution the victim is alone with the killer:
+        // the victim's room has exactly VictimRoomCharacterCount characters.
+        // Only characters on the grid are counted (see GetSolutionCellsOnGrid).
+        // A character on a table is counted: it still stands in this room.
+        // If another character is outside the grid, the victim can be alone on the grid -
+        // then we report it too: the rule says what it sees on the grid,
+        // and the designer sees that one error comes from the other.
+        private static void ValidateVictimAloneWithKiller(LevelData level, List<LevelValidationError> errors)
+        {
+            List<(CharacterData character, GridPosition position)> solutionCells =
+                GetSolutionCellsOnGrid(level);
+
+            // There is exactly one victim here: WrongVictimCount is a blocking error.
+            CharacterData victim = null;
+            GridPosition victimPosition = default;
+
+            foreach ((CharacterData character, GridPosition position) in solutionCells)
+            {
+                if (character.Role != CharacterRole.Victim)
+                    continue;
+
+                victim = character;
+                victimPosition = position;
+                break;
+            }
+
+            // The victim is not in the list: no cell or outside the grid.
+            // That is already reported, and the victim has no room to check.
+            if (victim == null)
+                return;
+
+            // Every cell has a room here: CellHasNoRoom is a blocking error.
+            GridCell victimCell = level.Grid.GetCell(victimPosition);
+            int victimRoomId = victimCell.RoomId;
+
+            // The victim is counted too, so a correct room gives 2, not 1.
+            int characterCountInRoom = 0;
+
+            foreach ((CharacterData _, GridPosition position) in solutionCells)
+            {
+                GridCell cell = level.Grid.GetCell(position);
+
+                if (cell.RoomId == victimRoomId)
+                    characterCountInRoom++;
+            }
+
+            if (characterCountInRoom != VictimRoomCharacterCount)
+                errors.Add(LevelValidationError.VictimNotAloneWithKiller(victimRoomId, characterCountInRoom));
         }
 
         // Is an area (the cells of a room or of an object) one connected piece?

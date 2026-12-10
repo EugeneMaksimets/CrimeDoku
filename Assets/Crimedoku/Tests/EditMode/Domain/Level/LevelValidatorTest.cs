@@ -1674,20 +1674,20 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         // One error for each unknown id, not one error for the whole solution.
+        // Character 2 stays with the victim, so the victim's room rule has nothing to report.
         [Test]
         public void Validate_TwoUnknownIds_ReturnsErrorForEachId()
         {
-            // Arrange: 5 instead of 2 and 4 instead of 3.
+            // Arrange: 4 instead of 3, and an extra entry 5.
             LevelData level = CreateSolvedLevel()
-                .WithSolution((1, 1, 0), (5, 2, 1), (4, 0, 2))
+                .WithSolution((1, 1, 0), (2, 2, 1), (4, 0, 2), (5, 2, 2))
                 .Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.AreEqual(4, result.Errors.Count, "Expected 4 errors, got:\n" + string.Join("\n", result.Errors));
-            AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
+            Assert.AreEqual(3, result.Errors.Count, "Expected 3 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
             AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(4));
             AssertHasError(result, LevelValidationError.SolutionUnknownCharacter(5));
@@ -2018,6 +2018,121 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 1)));
             AssertHasError(result, LevelValidationError.SolutionRowConflict(1));
+        }
+
+        // ---------- Solution: the victim is alone with the killer ----------
+        // On CreateSolvedLevel the victim can not be alone without a row or column conflict,
+        // so the first two tests use their own small maps.
+
+        // Three rooms, one for each column: every character is alone in its room.
+        //     y=2  [3] .  .
+        //     y=1   .  . [2]
+        //     y=0   . [1] .
+        //         r1  r2  r3
+        [Test]
+        public void Validate_VictimAloneInRoom_ReturnsVictimError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0), (0, 1), (0, 2))
+                .WithRoom(2, (1, 0), (1, 1), (1, 2))
+                .WithRoom(3, (2, 0), (2, 1), (2, 2))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.VictimNotAloneWithKiller(2, 1));
+        }
+
+        // Room 1 is only the corner cell (0, 0), nobody stands there.
+        // All three characters are in room 2, so the killer is not clear.
+        [Test]
+        public void Validate_ThreeCharactersInVictimRoom_ReturnsVictimError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (0, 0))
+                .WithBackgroundRoom(2)
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.VictimNotAloneWithKiller(2, 3));
+        }
+
+        // The victim stands on a table, but is still in room 2 with character 2.
+        // Only the table is a problem.
+        [Test]
+        public void Validate_VictimOnTableWithKiller_ReturnsOnlyBlockedError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(2, (1, 0))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOnBlockedCell(1, new GridPosition(1, 0)));
+        }
+
+        // The victim is outside the grid: it has no room, so this rule has nothing to check.
+        [Test]
+        public void Validate_VictimOutsideGrid_ReturnsOnlyOutsideError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 5, 0), (2, 2, 1), (3, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SolutionOutsideGrid(1, new GridPosition(5, 0)));
+        }
+
+        [Test]
+        public void Validate_VictimWithoutCell_ReturnsOnlyMissingError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((2, 2, 1), (3, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.CharacterNotInSolution(1));
+        }
+
+        // Character 2 is outside the grid, so on the grid the victim is alone in room 2.
+        // Decision: the rule reports it too - it says what it sees on the grid,
+        // and the designer sees that this error comes from the other one.
+        [Test]
+        public void Validate_KillerOutsideGrid_ReturnsOutsideAndVictimErrors()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 5, 1), (3, 0, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.SolutionOutsideGrid(2, new GridPosition(5, 1)));
+            AssertHasError(result, LevelValidationError.VictimNotAloneWithKiller(2, 1));
         }
 
         // ---------- Helpers ----------

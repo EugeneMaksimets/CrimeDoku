@@ -202,6 +202,11 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.SolutionColumnConflict, column: column);
         }
 
+        public static LevelValidationError VictimNotAloneWithKiller(int roomId, int characterCount)
+        {
+            return new LevelValidationError(LevelErrorCode.VictimNotAloneWithKiller, roomId: roomId, characterCount: characterCount);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -237,6 +242,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.SolutionOnBlockedCell => $"Character {CharacterId} is on a blocked cell {Position}.",
                 LevelErrorCode.SolutionRowConflict => $"Row {Row} has more than one character in the solution.",
                 LevelErrorCode.SolutionColumnConflict => $"Column {Column} has more than one character in the solution.",
+                LevelErrorCode.VictimNotAloneWithKiller => $"The victim's room {RoomId} has {CharacterCount} characters in the solution, expected {LevelValidator.VictimRoomCharacterCount}.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
