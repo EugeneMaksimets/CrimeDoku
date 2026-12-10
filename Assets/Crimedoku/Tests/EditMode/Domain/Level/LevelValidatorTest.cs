@@ -567,7 +567,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_GridSizeInRange_ReturnsValidResult(int size)
         {
             // Arrange
-            LevelData level = CreateLShapeLevel(size).Build();
+            LevelData level = TestLevels.CreateLShapeLevel(size).Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
@@ -581,7 +581,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_GridSizeOutOfRange_ReturnsSizeError(int size)
         {
             // Arrange
-            LevelData level = CreateLShapeLevel(size).Build();
+            LevelData level = TestLevels.CreateLShapeLevel(size).Build();
 
             // Act
             LevelValidationResult result = _validator.Validate(level);
@@ -920,7 +920,7 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // The rule must not stop after the first repeated name.
-            LevelData level = CreateLShapeLevel(4)
+            LevelData level = TestLevels.CreateLShapeLevel(4)
                 .WithCharacters(
                     TestCharacters.CreateVictim(1, "name.anna"),
                     TestCharacters.Create(2, "name.boris"),
@@ -2326,26 +2326,6 @@ namespace Crimedoku.Tests.Domain.Level
             return new LevelBuilder(size, size)
                 .WithRoom(2, (0, 0))
                 .WithBackgroundRoom(1);
-        }
-
-        // A correct level of any size, with a correct solution. For tests where the size changes.
-        // Room 2 is the L (0, 0), (1, 0), (0, 1); room 1 is the rest.
-        // The victim (1) and character 2 are alone in room 2 on (1, 0) and (0, 1).
-        // All other characters stand on the diagonal: (2, 2), (3, 3)...
-        // So rows and columns are all different. It works for size 2 too.
-        private static LevelBuilder CreateLShapeLevel(int size)
-        {
-            (int characterId, int x, int y)[] solution = new (int, int, int)[size];
-            solution[0] = (1, 1, 0);
-            solution[1] = (2, 0, 1);
-
-            for (int i = 2; i < size; i++)
-                solution[i] = (i + 1, i, i);
-
-            return new LevelBuilder(size, size)
-                .WithRoom(2, (0, 0), (1, 0), (0, 1))
-                .WithBackgroundRoom(1)
-                .WithSolution(solution);
         }
 
         private static void AssertValid(LevelValidationResult result)
