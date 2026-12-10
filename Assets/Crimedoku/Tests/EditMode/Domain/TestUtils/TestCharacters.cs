@@ -14,17 +14,18 @@ namespace Crimedoku.Tests.Domain.TestUtils
     {
         // Any valid values work here. Tests that check the biography or the role
         // should create CharacterData themselves, so the value is easy to see in the test.
+        private const string DefaultNameKey = "nameKey";
         private const string DefaultBiographyKey = "bio";
         private const CharacterRole DefaultRole = CharacterRole.Suspect;
 
         public static CharacterData Create(int id)
         {
-            return new CharacterData(id, DefaultBiographyKey, DefaultRole);
+            return new CharacterData(id, DefaultNameKey, DefaultBiographyKey, DefaultRole);
         }
 
         public static CharacterData CreateVictim(int id)
         {
-            return new CharacterData(id, DefaultBiographyKey, CharacterRole.Victim);
+            return new CharacterData(id, DefaultNameKey, DefaultBiographyKey, CharacterRole.Victim);
         }
 
         // A correct set of characters for a level: ids 1..count,

@@ -12,16 +12,22 @@ namespace Crimedoku.Domain.Character
         // so later 0 can mean "no character here".
         public int Id { get; }
 
+        // A key, like BiographyKey. Clues use it to name other characters ("next to Anna").
+        public string NameKey { get; }
+
         // This is a key, not the text itself. The text depends on the player's language,
         // so the game finds it by this key later. The domain does not know about languages.
         public string BiographyKey { get; }
 
         public CharacterRole Role { get; }
 
-        public CharacterData(int id, string biographyKey, CharacterRole role)
+        public CharacterData(int id, string nameKey, string biographyKey, CharacterRole role)
         {
             if (id <= 0)
                 throw new ArgumentOutOfRangeException(nameof(id), "Character id must be positive");
+
+            if (string.IsNullOrWhiteSpace(nameKey))
+                throw new ArgumentException("Name key cannot be empty", nameof(nameKey));
 
             if (string.IsNullOrWhiteSpace(biographyKey))
                 throw new ArgumentException("Biography key cannot be empty", nameof(biographyKey));
@@ -32,6 +38,7 @@ namespace Crimedoku.Domain.Character
                 throw new ArgumentOutOfRangeException(nameof(role), "Character must have a real role");
 
             Id = id;
+            NameKey = nameKey;
             BiographyKey = biographyKey;
             Role = role;
         }

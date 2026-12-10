@@ -13,7 +13,7 @@ namespace Crimedoku.Tests.Domain.Character
         public void Constructor_ValidId_StoresId(int id)
         {
             // Arrange & Act
-            CharacterData character = new CharacterData(id, "bio", CharacterRole.Suspect);
+            CharacterData character = new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect);
 
             // Assert
             Assert.AreEqual(id, character.Id);
@@ -26,10 +26,23 @@ namespace Crimedoku.Tests.Domain.Character
             string bioKey = "bio";
 
             // Act
-            CharacterData character = new CharacterData(1, bioKey, CharacterRole.Suspect);
+            CharacterData character = new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect);
 
             // Assert
             Assert.AreEqual(bioKey, character.BiographyKey);
+        }
+
+        [Test]
+        public void Constructor_ValidNameKey_StoresBiographyKey()
+        {
+            // Arrange
+            string nameKey = "nameKey";
+
+            // Act
+            CharacterData character = new CharacterData(1, nameKey, "bio", CharacterRole.Suspect);
+
+            // Assert
+            Assert.AreEqual(nameKey, character.NameKey);
         }
 
         [TestCase(CharacterRole.Suspect)]
@@ -37,7 +50,7 @@ namespace Crimedoku.Tests.Domain.Character
         public void Constructor_ValidRole_StoresRole(CharacterRole role)
         {
             // Arrange & Act
-            CharacterData character = new CharacterData(1, "bio", role);
+            CharacterData character = new CharacterData(1, "nameKey", "bio", role);
 
             // Assert
             Assert.AreEqual(role, character.Role);
@@ -50,7 +63,7 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new CharacterData(id, "bio", CharacterRole.Suspect));
+                () => new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect));
 
             // Assert
             Assert.AreEqual("id", exception.ParamName);
@@ -63,7 +76,7 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new CharacterData(1, bioKey, CharacterRole.Suspect));
+                () => new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect));
 
             // Assert
             // Checks that message and param name are not swapped in the constructor.
@@ -77,10 +90,23 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new CharacterData(1, "bio", role));
+                () => new CharacterData(1, "nameKey", "bio", role));
 
             // Assert
             Assert.AreEqual("role", exception.ParamName);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase(" ")]
+        public void Constructor_InvalidNameKey_ThrowsArgumentException(string nameKey)
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(
+                () => new CharacterData(1, nameKey, "bio", CharacterRole.Suspect));
+
+            // Assert
+            Assert.AreEqual("nameKey", exception.ParamName);
         }
     }
 }
