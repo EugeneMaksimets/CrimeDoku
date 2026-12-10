@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Level;
 
 namespace Crimedoku.Domain.Placement
 {
@@ -17,25 +18,22 @@ namespace Crimedoku.Domain.Placement
         private readonly Dictionary<GridPosition, int> _characterIdByPosition;
         private readonly Dictionary<int, GridPosition> _positionByCharacterId;
 
-        public PlacementState(IReadOnlyCollection<CharacterData> characters)
+        public PlacementState(LevelData level)
         {
-            if (characters == null)
-                throw new ArgumentNullException(nameof(characters), "Characters cannot be null");
+            if (level == null)
+                throw new ArgumentNullException(nameof(level), "Level cannot be null");
 
-            if (characters.Count == 0)
-                throw new ArgumentException("Characters cannot be empty", nameof(characters));
+            if (level.Characters.Count == 0)
+                throw new ArgumentException("Characters cannot be empty", nameof(level));
 
             _characterIdByPosition = new Dictionary<GridPosition, int>();
             _positionByCharacterId = new Dictionary<int, GridPosition>();
             _characterIds = new HashSet<int>();
 
-            foreach (CharacterData character in characters)
+            foreach (CharacterData character in level.Characters)
             {
-                if (character == null)
-                    throw new ArgumentException("Characters collection cannot contain null elements.", nameof(characters));
-
                 if (!_characterIds.Add(character.Id))
-                    throw new ArgumentException($"Character id {character.Id} duplicated", nameof(characters));
+                    throw new ArgumentException($"Character id {character.Id} duplicated", nameof(level));
             }
         }
 

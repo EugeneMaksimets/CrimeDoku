@@ -1,4 +1,5 @@
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Placement;
 
 namespace Crimedoku.Tests.Domain.TestUtils
@@ -68,9 +69,15 @@ namespace Crimedoku.Tests.Domain.TestUtils
         }
 
         // A new state where all these characters are in the hand.
+        // PlacementState takes characters only from a level, so we build a small level
+        // with these characters. The grid is 1x1: the state does not look at the grid.
         public static PlacementState CreateState(params int[] ids)
         {
-            return new PlacementState(CreateMany(ids));
+            LevelData level = new LevelBuilder(1, 1)
+                .WithCharacters(CreateMany(ids))
+                .Build();
+
+            return new PlacementState(level);
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Placement;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
@@ -41,7 +42,24 @@ namespace Crimedoku.Tests.Domain.Placement
         }
 
         [Test]
-        public void Constructor_NullCharacters_ThrowsArgumentNullException()
+        public void Constructor_CharactersFromLevel_KnowsOnlyThem()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithCharacters(TestCharacters.CreateMany(5, 7))
+                .Build();
+
+            // Act
+            PlacementState placement = new PlacementState(level);
+
+            // Assert
+            Assert.IsTrue(placement.HasCharacter(5));
+            Assert.IsTrue(placement.HasCharacter(7));
+            Assert.IsFalse(placement.HasCharacter(1));
+        }
+
+        [Test]
+        public void Constructor_NullLevel_ThrowsArgumentNullException()
         {
             // Act & Assert
             Assert.Throws<ArgumentNullException>(
@@ -49,39 +67,29 @@ namespace Crimedoku.Tests.Domain.Placement
         }
 
         [Test]
-        public void Constructor_CharactersContainNull_ThrowsArgumentException()
+        public void Constructor_LevelWithoutCharacters_ThrowsArgumentException()
         {
             // Arrange
-            CharacterData[] characters = new CharacterData[3];
-            characters[0] = TestCharacters.Create(1);
-            characters[1] = null;
-            characters[2] = TestCharacters.Create(3);
+            LevelData level = new LevelBuilder(1, 1)
+                .WithCharacters()
+                .Build();
 
             // Act & Assert
             Assert.Throws<ArgumentException>(
-                () => new PlacementState(characters));
-        }
-
-        [Test]
-        public void Constructor_EmptyCharacters_ThrowsArgumentException()
-        {
-            // Arrange
-            CharacterData[] characters = new CharacterData[0];
-
-            // Act & Assert
-            Assert.Throws<ArgumentException>(
-                () => new PlacementState(characters));
+                () => new PlacementState(level));
         }
 
         [Test]
         public void Constructor_DuplicateIds_ThrowsArgumentException()
         {
             // Arrange
-            CharacterData[] characters = TestCharacters.CreateMany(1, 2, 1);
+            LevelData level = new LevelBuilder(3, 3)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 1))
+                .Build();
 
             // Act & Assert
             Assert.Throws<ArgumentException>(
-                () => new PlacementState(characters));
+                () => new PlacementState(level));
         }
 
         // ---------- IsInHand ----------

@@ -170,12 +170,13 @@ namespace Crimedoku.Tests.Domain.Placement
         public void Place_CellWithSofa_PlacesCharacter()
         {
             // Arrange
-            PlacementState state = TestCharacters.CreateState(1, 2);
             LevelData level = new LevelBuilder(3, 3)
+                .WithCharacters(TestCharacters.CreateMany(1, 2))
                 .WithObject(1, TestObjectTypes.Sofa, (1, 1))
                 .WithBackgroundRoom(100)
                 .Build();
 
+            PlacementState state = new PlacementState(level);
             PlacementService service = new PlacementService(level, state);
             GridPosition position = new GridPosition(1, 1);
 
@@ -218,20 +219,29 @@ namespace Crimedoku.Tests.Domain.Placement
         }
 
         // ---------- Helpers ----------
+        // The state is built from the same level that the service gets,
+        // like in the real game. Characters are given here (ids 1 and 2),
+        // so the tests do not depend on the default characters of LevelBuilder.
         private PlacementService CreateService(out PlacementState state)
         {
-            state = TestCharacters.CreateState(1, 2);
-            LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+            LevelData level = new LevelBuilder(3, 3)
+                .WithCharacters(TestCharacters.CreateMany(1, 2))
+                .WithBackgroundRoom(1)
+                .Build();
+
+            state = new PlacementState(level);
             return new PlacementService(level, state);
         }
 
         private PlacementService CreateServiceWithBlockedCell(out PlacementState state)
         {
-            state = TestCharacters.CreateState(1, 2);
             LevelData level = new LevelBuilder(3, 3)
+                .WithCharacters(TestCharacters.CreateMany(1, 2))
                 .WithBackgroundRoom(1)
                 .WithBlockedCell(1, (1, 1))
                 .Build();
+
+            state = new PlacementState(level);
             return new PlacementService(level, state);
         }
     }
