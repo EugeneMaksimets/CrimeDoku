@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
@@ -31,7 +30,8 @@ namespace Crimedoku.Domain.Checking
             // Found once and given to every rule, so all rules count the same characters.
             List<(int characterId, GridPosition position)> placedCharacters = GetPlacedCharacters(level, positions);
 
-            // Order of violations: all rows first (0, 1, 2...), then all columns.
+            // Order of violations: all rows first (0, 1, 2...), then all columns,
+            // then clues (in the order of level.Clues).
             // The UI and the tests rely on this order.
             List<SolutionViolation> violations = new List<SolutionViolation>();
 
@@ -49,14 +49,42 @@ namespace Crimedoku.Domain.Checking
                 SolutionViolation.ColumnConflict,
                 violations);
 
-            // Temporary clues are not checked yet, so every clue is Unknown.
-            // One status for each clue already now, so "index i = clue i" is always true.
-            IEnumerable<ClueStatus> clueStatuses = Enumerable.Repeat(ClueStatus.Unknown, level.Clues.Count);
+            List<ClueStatus> clueStatuses = EvaluateClues(level, positions, violations);
 
-            // Temporary the victim's room rule is not checked yet.
+            // Temporary: the victim's room rule is not checked yet.
             ClueStatus victimRoomStatus = ClueStatus.Unknown;
 
             return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus);
+        }
+
+        // Rule: every clue is true for the placement.
+        // Returns the status of every clue and adds a violation for every false clue.
+        // - The status is added for every clue, so index i of the list is clue i.
+        // - Only Violated is a violation. Unknown is not: the character
+        //   may still be in the hand, so we can not say yet.
+        // - We do not stop at the first false clue: the result is always full.
+        // Each clue knows its own rule (Clue.Evaluate), so a new kind of clue
+        // does not need any change here.
+        private static List<ClueStatus> EvaluateClues(
+            LevelData level,
+            ICharacterPositions positions,
+            List<SolutionViolation> violations)
+        {
+            List<ClueStatus> clueStatuses = new List<ClueStatus>(level.Clues.Count);
+
+            // "for" and not "foreach": the violation needs the index of the clue,
+            // so the UI can find the clue card.
+            for (int clueIndex = 0; clueIndex < level.Clues.Count; clueIndex++)
+            {
+                Clue clue = level.Clues[clueIndex];
+                ClueStatus status = clue.Evaluate(level, positions);
+                clueStatuses.Add(status);
+
+                if (status == ClueStatus.Violated)
+                    violations.Add(SolutionViolation.ClueViolated(clueIndex, clue.CharacterId));
+            }
+
+            return clueStatuses;
         }
 
         // Rule: no row (or column) has more than one character.
