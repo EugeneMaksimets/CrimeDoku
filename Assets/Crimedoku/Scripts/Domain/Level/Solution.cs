@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 
 namespace Crimedoku.Domain.Level
@@ -12,7 +13,7 @@ namespace Crimedoku.Domain.Level
     /// Solution never changes and is part of the level data. LevelValidator checks it,
     /// and later clues are made from it (a clue must be true for the solution).
     /// </summary>
-    public sealed class Solution
+    public sealed class Solution : ICharacterPositions
     {
         // Our own copy of the input. The key is the character id, so one character
         // can never have two cells: the type of the data does not allow it.

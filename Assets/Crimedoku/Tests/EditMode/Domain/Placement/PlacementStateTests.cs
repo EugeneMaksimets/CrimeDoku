@@ -4,7 +4,6 @@ using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Placement;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
-using NUnit.Framework.Internal;
 
 namespace Crimedoku.Tests.Domain.Placement
 {
@@ -410,7 +409,42 @@ namespace Crimedoku.Tests.Domain.Placement
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
         }
 
+        // ---------- As ICharacterPositions ----------
+
+        // Clues will see the player's placement only through ICharacterPositions.
+        // "In the hand" must give false, the same as "not in the solution" for Solution.
+
+        [Test]
+        public void TryGetPosition_ViaInterface_PlacedCharacter_ReturnsTrueAndPosition()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            placement.Place(2, new GridPosition(1, 2));
+            ICharacterPositions positions = placement;
+
+            // Act
+            bool found = positions.TryGetPosition(2, out GridPosition position);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreEqual(new GridPosition(1, 2), position);
+        }
+
+        [Test]
+        public void TryGetPosition_ViaInterface_CharacterInHand_ReturnsFalse()
+        {
+            // Arrange
+            ICharacterPositions positions = TestCharacters.CreateState(1, 2, 3);
+
+            // Act
+            bool found = positions.TryGetPosition(1, out _);
+
+            // Assert
+            Assert.IsFalse(found);
+        }
+
         // ---------- HasCharacter ----------
+
         [Test]
         public void HasCharacter_KnownId_ReturnsTrue()
         {

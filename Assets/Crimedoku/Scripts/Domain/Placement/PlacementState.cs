@@ -10,7 +10,7 @@ namespace Crimedoku.Domain.Placement
     /// Rule: one cell can have only one character.
     /// It does not check game rules (blocked cells, grid borders) - PlacementService does it.
     /// </summary>
-    public sealed class PlacementState
+    public sealed class PlacementState : ICharacterPositions
     {
         private readonly HashSet<int> _characterIds;
 
@@ -47,6 +47,9 @@ namespace Crimedoku.Domain.Placement
             return _characterIdByPosition.TryGetValue(position, out characterId);
         }
 
+        // Part of ICharacterPositions: false means "in the hand".
+        // Unlike IsInHand, it does not throw for an unknown id - it returns false,
+        // like Solution does, so readers of the interface see the same behaviour.
         public bool TryGetPosition(int characterId, out GridPosition position)
         {
             return _positionByCharacterId.TryGetValue(characterId, out position);

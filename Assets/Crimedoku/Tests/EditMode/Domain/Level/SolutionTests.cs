@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using NUnit.Framework;
@@ -65,6 +66,38 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act
             bool found = solution.TryGetPosition(7, out _);
+
+            // Assert
+            Assert.IsFalse(found);
+        }
+
+        // ---------- As ICharacterPositions ----------
+
+        // Clues will see the solution only through ICharacterPositions.
+        // These tests check the same answers through the interface.
+
+        [Test]
+        public void TryGetPosition_ViaInterface_CharacterInSolution_ReturnsTrueAndPosition()
+        {
+            // Arrange
+            ICharacterPositions positions = CreateSolution((1, 0, 0), (2, 2, 1));
+
+            // Act
+            bool found = positions.TryGetPosition(2, out GridPosition position);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreEqual(new GridPosition(2, 1), position);
+        }
+
+        [Test]
+        public void TryGetPosition_ViaInterface_CharacterNotInSolution_ReturnsFalse()
+        {
+            // Arrange
+            ICharacterPositions positions = CreateSolution((1, 0, 0));
+
+            // Act
+            bool found = positions.TryGetPosition(7, out _);
 
             // Assert
             Assert.IsFalse(found);
