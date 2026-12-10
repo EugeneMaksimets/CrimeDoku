@@ -12,7 +12,10 @@ namespace Crimedoku.Tests.Domain.Checking
     /// <summary>
     /// The tests use the real way of the game: a level from LevelBuilder,
     /// a PlacementState made from it, and characters placed with Place.
-    /// The default 3x3 level has characters 1, 2 and 3 (see LevelBuilder).
+    /// Tests about rows, columns and clues use levels without a victim (see CreateLevel),
+    /// so the victim's rule does not add violations there.
+    /// Tests about the victim's room use the default characters of LevelBuilder:
+    /// character 1 is the victim.
     /// </summary>
     [TestFixture]
     public class SolutionCheckerTests
@@ -129,7 +132,10 @@ namespace Crimedoku.Tests.Domain.Checking
             // 4x4 level, characters 1..4.
             // y = 2  3 4 . .
             // y = 0  . . 1 2
-            LevelData level = new LevelBuilder(4, 4).WithBackgroundRoom(1).Build();
+            LevelData level = new LevelBuilder(4, 4)
+                .WithBackgroundRoom(1)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3, 4))
+                .Build();
             PlacementState state = new PlacementState(level);
             state.Place(3, new GridPosition(0, 2));
             state.Place(4, new GridPosition(1, 2));
@@ -223,6 +229,7 @@ namespace Crimedoku.Tests.Domain.Checking
             // Check takes ICharacterPositions, so the solution of the level works too.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBackgroundRoom(1)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3))
                 .WithSolution((1, 0, 0), (2, 1, 0), (3, 2, 2))
                 .Build();
 
@@ -441,14 +448,262 @@ namespace Crimedoku.Tests.Domain.Checking
             Assert.AreEqual(0, result.Violations.Count);
         }
 
-        // ---------- Helpers ----------
-        // A valid 3x3 level with one room and the default characters 1, 2, 3.
-        private static LevelData CreateLevel()
+        // ---------- Victim's room ----------
+        // These tests use a 4x4 map (y = 0 at the bottom):
+        //     y=3   K K L L
+        //     y=2   K K L L
+        //     y=1   K K L L
+        //     y=0   K K L L
+        //          x=0 1 2 3
+        // K = kitchen (room 2), L = living room (room 1).
+        // Characters 1..4, character 1 is the victim (the default of LevelBuilder).
+        // Some placements also have row or column conflicts, so the tests look for
+        // the victim's violation by its code, not by its index.
+
+        [Test]
+        public void Check_NobodyPlaced_VictimRoomUnknown()
         {
-            return new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+            // Arrange
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Unknown, result.VictimRoomStatus);
         }
 
-        // The kitchen map from the comment above, with one clue:
+        [Test]
+        public void Check_VictimInHand_VictimRoomUnknown()
+        {
+            // Arrange
+            // Three others in the kitchen, but without the victim the rule says nothing.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(2, new GridPosition(0, 0));
+            state.Place(3, new GridPosition(1, 1));
+            state.Place(4, new GridPosition(0, 2));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Unknown, result.VictimRoomStatus);
+            Assert.IsNull(FindViolation(result, SolutionViolationCode.TooManyInVictimRoom));
+        }
+
+        [Test]
+        public void Check_VictimWithOneOtherSomebodyInHand_VictimRoomUnknown()
+        {
+            // Arrange
+            // Two in the kitchen is right now, but 3 and 4 can still come.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Unknown, result.VictimRoomStatus);
+        }
+
+        [Test]
+        public void Check_VictimWithOneOtherEverybodyPlaced_VictimRoomSatisfied()
+        {
+            // Arrange
+            // y=3   . . . 4
+            // y=2   . . 3 .
+            // y=1   . 2 . .
+            // y=0   1 . . .
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(2, 2));
+            state.Place(4, new GridPosition(3, 3));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Satisfied, result.VictimRoomStatus);
+            Assert.AreEqual(0, result.Violations.Count);
+        }
+
+        [Test]
+        public void Check_ThreeInVictimRoom_ReturnsTooManyInVictimRoom()
+        {
+            // Arrange
+            // Character 4 is still in the hand, but "too many" is final at once:
+            // characters only come from the hand, nobody leaves the room.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(0, 2));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Violated, result.VictimRoomStatus);
+            SolutionViolation violation = FindViolation(result, SolutionViolationCode.TooManyInVictimRoom);
+            Assert.IsNotNull(violation);
+            Assert.AreEqual(Kitchen, violation.RoomId);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, violation.CharacterIds);
+        }
+
+        [Test]
+        public void Check_VictimAloneEverybodyPlaced_ReturnsVictimAlone()
+        {
+            // Arrange
+            // Nobody can come to the kitchen anymore.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(2, 1));
+            state.Place(3, new GridPosition(3, 2));
+            state.Place(4, new GridPosition(2, 3));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Violated, result.VictimRoomStatus);
+            SolutionViolation violation = FindViolation(result, SolutionViolationCode.VictimAlone);
+            Assert.IsNotNull(violation);
+            Assert.AreEqual(Kitchen, violation.RoomId);
+            CollectionAssert.AreEqual(new[] { 1 }, violation.CharacterIds);
+        }
+
+        [Test]
+        public void Check_VictimAloneSomebodyInHand_VictimRoomUnknown()
+        {
+            // Arrange
+            // Character 4 is in the hand and can still come to the kitchen.
+            LevelData level = CreateVictimLevel();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(2, 1));
+            state.Place(3, new GridPosition(3, 2));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Unknown, result.VictimRoomStatus);
+            Assert.IsNull(FindViolation(result, SolutionViolationCode.VictimAlone));
+        }
+
+        [Test]
+        public void Check_CharacterOnBlockedCellInVictimRoom_IsCounted()
+        {
+            // Arrange
+            // A table at (1, 2) in the kitchen. PlacementState does not check Blocked
+            // (PlacementService does), so we can put character 3 on it here.
+            // It still stands in the kitchen, like LevelValidator counts it.
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 3))
+                .WithBlockedCell(Kitchen, (1, 2))
+                .WithBackgroundRoom(LivingRoom)
+                .Build();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(1, 2));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Violated, result.VictimRoomStatus);
+            Assert.IsNotNull(FindViolation(result, SolutionViolationCode.TooManyInVictimRoom));
+        }
+
+        [Test]
+        public void Check_LevelWithoutVictim_VictimRoomUnknown()
+        {
+            // Arrange
+            // A level mistake (LevelValidator reports it), so the checker must not throw.
+            LevelData level = new LevelBuilder(4, 4)
+                .WithBackgroundRoom(LivingRoom)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3, 4))
+                .Build();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(2, 2));
+            state.Place(4, new GridPosition(3, 3));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Unknown, result.VictimRoomStatus);
+            Assert.AreEqual(0, result.Violations.Count);
+        }
+
+        [Test]
+        public void Check_ViolatedClueAndTooManyInVictimRoom_ClueComesFirst()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3))
+                .WithBackgroundRoom(LivingRoom)
+                .WithClue(new FakeClue(4, "clue.a", ClueStatus.Violated))
+                .Build();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(0, 2));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            // The victim's room is the last rule, so its violation is the last one.
+            int last = result.Violations.Count - 1;
+            Assert.AreEqual(SolutionViolationCode.TooManyInVictimRoom, result.Violations[last].Code);
+            Assert.AreEqual(SolutionViolationCode.ClueViolated, result.Violations[last - 1].Code);
+        }
+
+        // ---------- Helpers ----------
+        // A 3x3 level with one room and characters 1, 2, 3, all suspects.
+        // No victim on purpose: with one room, everybody placed is in the victim's room,
+        // and the victim's rule would add violations to tests about rows and columns.
+        private static LevelData CreateLevel()
+        {
+            return new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3))
+                .Build();
+        }
+
+        // The 4x4 map from the "Victim's room" comment: the kitchen is x = 0 and x = 1.
+        private static LevelData CreateVictimLevel()
+        {
+            return new LevelBuilder(4, 4)
+                .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3))
+                .WithBackgroundRoom(LivingRoom)
+                .Build();
+        }
+
+        // The first violation with this code, or null if there is none.
+        private static SolutionViolation FindViolation(SolutionCheckResult result, SolutionViolationCode code)
+        {
+            foreach (SolutionViolation violation in result.Violations)
+            {
+                if (violation.Code == code)
+                    return violation;
+            }
+
+            return null;
+        }
+
+        // The 3x3 kitchen map from the "a real clue" comment, with one clue:
         // "character 2 was in the kitchen".
         private static LevelData CreateKitchenLevel()
         {

@@ -17,6 +17,9 @@ namespace Crimedoku.Domain.Checking
         // A conflict needs at least two people: one person can not conflict with himself.
         private const int MinConflictCharacterCount = 2;
 
+        // A violation about one person: the owner of a false clue, or the victim alone.
+        private const int MinSingleCharacterCount = 1;
+
         public SolutionViolationCode Code { get; }
 
         // The characters to highlight. Sorted by id, so the UI and the tests
@@ -52,7 +55,7 @@ namespace Crimedoku.Domain.Checking
 
             // A wrong number of characters is a bug in the code that found the violation
             // (SolutionChecker), not a mistake of the player, so we throw.
-            int expectedMinCount = code == SolutionViolationCode.ClueViolated ? 1 : MinConflictCharacterCount;
+            int expectedMinCount = GetMinCharacterCount(code);
             if (ids.Length < expectedMinCount)
             {
                 throw new ArgumentException(
@@ -100,6 +103,28 @@ namespace Crimedoku.Domain.Checking
         public static SolutionViolation TooManyInVictimRoom(int roomId, IEnumerable<int> characterIds)
         {
             return new SolutionViolation(SolutionViolationCode.TooManyInVictimRoom, characterIds, roomId: roomId);
+        }
+
+        // Only the victim: nobody else is in the room, so there is nobody else to highlight.
+        public static SolutionViolation VictimAlone(int roomId, int victimId)
+        {
+            return new SolutionViolation(SolutionViolationCode.VictimAlone, new[] { victimId }, roomId: roomId);
+        }
+
+        // How many characters a violation of this kind must have at least.
+        // ClueViolated and VictimAlone are about one person, all others are conflicts
+        // between several people.
+        private static int GetMinCharacterCount(SolutionViolationCode code)
+        {
+            switch (code)
+            {
+                case SolutionViolationCode.ClueViolated:
+                case SolutionViolationCode.VictimAlone:
+                    return MinSingleCharacterCount;
+
+                default:
+                    return MinConflictCharacterCount;
+            }
         }
     }
 }

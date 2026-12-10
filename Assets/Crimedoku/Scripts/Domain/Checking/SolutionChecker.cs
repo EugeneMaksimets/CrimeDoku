@@ -28,10 +28,10 @@ namespace Crimedoku.Domain.Checking
                 throw new ArgumentNullException(nameof(positions), "Positions cannot be null");
 
             // Found once and given to every rule, so all rules count the same characters.
-            List<(int characterId, GridPosition position)> placedCharacters = GetPlacedCharacters(level, positions);
+            List<(CharacterData character, GridPosition position)> placedCharacters = GetPlacedCharacters(level, positions);
 
             // Order of violations: all rows first (0, 1, 2...), then all columns,
-            // then clues (in the order of level.Clues).
+            // then clues (in the order of level.Clues), then the victim's room.
             // The UI and the tests rely on this order.
             List<SolutionViolation> violations = new List<SolutionViolation>();
 
@@ -50,11 +50,73 @@ namespace Crimedoku.Domain.Checking
                 violations);
 
             List<ClueStatus> clueStatuses = EvaluateClues(level, positions, violations);
-
-            // Temporary: the victim's room rule is not checked yet.
-            ClueStatus victimRoomStatus = ClueStatus.Unknown;
+            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, placedCharacters, violations);
 
             return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus);
+        }
+
+        // Rule: the victim is alone with the killer, so the victim's room has exactly
+        // LevelValidator.VictimRoomCharacterCount people (the victim too).
+        // The same constant as in LevelValidator, so the level and the game never disagree.
+        // Like a clue, the answer is final only when characters placed later can not change it.
+        // Characters only come from the hand, nobody leaves a room:
+        // - the victim is in the hand -> Unknown;
+        // - 3 or more in the room -> Violated at once (nobody can leave);
+        // - somebody is still in the hand -> Unknown (somebody can still come);
+        // - exactly 2 and everybody placed -> Satisfied;
+        // - the victim alone and everybody placed -> Violated (nobody can come).
+        // A level without a victim or with two victims is a mistake of the level designer
+        // (LevelValidator reports it). We do not throw here: no victim gives Unknown,
+        // with two victims we take the first one, like LevelValidator.
+        private static ClueStatus EvaluateVictimRoom(
+            LevelData level,
+            List<(CharacterData character, GridPosition position)> placedCharacters,
+            List<SolutionViolation> violations)
+        {
+            CharacterData victim = null;
+
+            // This value is never used: if the victim is not found, we return before.
+            int victimRoomId = GridCell.NoRoom;
+
+            foreach ((CharacterData character, GridPosition position) in placedCharacters)
+            {
+                if (character.Role == CharacterRole.Victim)
+                {
+                    victim = character;
+                    victimRoomId = level.Grid.GetCell(position).RoomId;
+                    break;
+                }
+            }
+
+            if (victim == null)
+                return ClueStatus.Unknown;
+
+            // A character on a Blocked cell is counted: it still stands in this room
+            // (LevelValidator counts it the same way).
+            List<int> idsInRoom = new List<int>();
+            foreach ((CharacterData character, GridPosition position) in placedCharacters)
+            {
+                if (level.Grid.GetCell(position).RoomId == victimRoomId)
+                    idsInRoom.Add(character.Id);
+            }
+
+            bool allPlaced = placedCharacters.Count == level.Characters.Count;
+
+            // This check is first: "too many" is final even when somebody is in the hand.
+            if (idsInRoom.Count > LevelValidator.VictimRoomCharacterCount)
+            {
+                violations.Add(SolutionViolation.TooManyInVictimRoom(victimRoomId, idsInRoom));
+                return ClueStatus.Violated;
+            }
+
+            if (!allPlaced)
+                return ClueStatus.Unknown;
+
+            if (idsInRoom.Count == LevelValidator.VictimRoomCharacterCount)
+                return ClueStatus.Satisfied;
+
+            violations.Add(SolutionViolation.VictimAlone(victimRoomId, victim.Id));
+            return ClueStatus.Violated;
         }
 
         // Rule: every clue is true for the placement.
@@ -96,7 +158,7 @@ namespace Crimedoku.Domain.Checking
         // three characters in one row are still one problem, like in LevelValidator.
         private static void AddLineConflicts(
             int lineCount,
-            List<(int characterId, GridPosition position)> placedCharacters,
+            List<(CharacterData character, GridPosition position)> placedCharacters,
             Func<GridPosition, int> getLine,
             Func<int, IEnumerable<int>, SolutionViolation> createViolation,
             List<SolutionViolation> violations)
@@ -108,8 +170,8 @@ namespace Crimedoku.Domain.Checking
             for (int line = 0; line < lineCount; line++)
                 idsByLine[line] = new List<int>();
 
-            foreach ((int characterId, GridPosition position) in placedCharacters)
-                idsByLine[getLine(position)].Add(characterId);
+            foreach ((CharacterData character, GridPosition position) in placedCharacters)
+                idsByLine[getLine(position)].Add(character.Id);
 
             // Going through the array gives the violations in the order of lines: 0, 1, 2...
             for (int line = 0; line < lineCount; line++)
@@ -126,12 +188,12 @@ namespace Crimedoku.Domain.Checking
         //   but the positions can come from somewhere else (a Solution with a mistake),
         //   so we skip them like LevelValidator does, instead of throwing.
         //   Then the rules can use any cell from this list as an array index.
-        private static List<(int characterId, GridPosition position)> GetPlacedCharacters(
+        private static List<(CharacterData character, GridPosition position)> GetPlacedCharacters(
             LevelData level,
             ICharacterPositions positions)
         {
-            List<(int characterId, GridPosition position)> placedCharacters =
-                new List<(int characterId, GridPosition position)>();
+            List<(CharacterData character, GridPosition position)> placedCharacters =
+                new List<(CharacterData character, GridPosition position)>();
 
             foreach (CharacterData character in level.Characters)
             {
@@ -141,7 +203,7 @@ namespace Crimedoku.Domain.Checking
                 if (!level.Grid.IsInside(position))
                     continue;
 
-                placedCharacters.Add((character.Id, position));
+                placedCharacters.Add((character, position));
             }
 
             return placedCharacters;

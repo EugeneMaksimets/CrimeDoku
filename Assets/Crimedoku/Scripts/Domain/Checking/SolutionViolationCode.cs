@@ -19,6 +19,10 @@ namespace Crimedoku.Domain.Checking
 
         // Three or more people are in the victim's room:
         // the victim must be alone with the killer.
-        TooManyInVictimRoom
+        TooManyInVictimRoom,
+
+        // The victim is alone in the room and every character is placed:
+        // nobody can come to the room anymore, so the killer is missing.
+        VictimAlone
     }
 }

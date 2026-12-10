@@ -69,6 +69,22 @@ namespace Crimedoku.Tests.Domain.Checking
             Assert.IsNull(violation.ClueIndex);
         }
 
+        [Test]
+        public void VictimAlone_ValidArgs_SetsCodeRoomAndOneId()
+        {
+            // Act
+            // One character is allowed here, unlike the conflicts.
+            SolutionViolation violation = SolutionViolation.VictimAlone(2, 1);
+
+            // Assert
+            Assert.AreEqual(SolutionViolationCode.VictimAlone, violation.Code);
+            Assert.AreEqual(2, violation.RoomId);
+            CollectionAssert.AreEqual(new[] { 1 }, violation.CharacterIds);
+            Assert.IsNull(violation.Row);
+            Assert.IsNull(violation.Column);
+            Assert.IsNull(violation.ClueIndex);
+        }
+
         // ---------- CharacterIds ----------
         [Test]
         public void RowConflict_UnsortedIds_ReturnsSortedIds()
