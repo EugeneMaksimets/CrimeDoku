@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Clues;
+using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Level;
+
+namespace Crimedoku.Domain.Checking
+{
+    /// <summary>
+    /// Checks the player's placement against the rules of the solution:
+    /// rows, columns, clues and the victim's room.
+    /// It does not check the level itself (that is LevelValidator) and it does not
+    /// forbid any move: the player may make mistakes, the UI only highlights them.
+    /// It always returns the full result. How much of it the player sees
+    /// depends on the level difficulty and is decided by the UI.
+    /// It takes ICharacterPositions, not PlacementState, so it also works
+    /// with the Solution of the level and later with the solver.
+    /// </summary>
+    public static class SolutionChecker
+    {
+        public static SolutionCheckResult Check(LevelData level, ICharacterPositions positions)
+        {
+            if (level == null)
+                throw new ArgumentNullException(nameof(level), "Level cannot be null");
+
+            if (positions == null)
+                throw new ArgumentNullException(nameof(positions), "Positions cannot be null");
+
+            // Found once and given to every rule, so all rules count the same characters.
+            List<(int characterId, GridPosition position)> placedCharacters = GetPlacedCharacters(level, positions);
+
+            // Order of violations: all rows first (0, 1, 2...), then all columns.
+            // The UI and the tests rely on this order.
+            List<SolutionViolation> violations = new List<SolutionViolation>();
+
+            AddLineConflicts(
+                level.Grid.Height,
+                placedCharacters,
+                position => position.Y,
+                SolutionViolation.RowConflict,
+                violations);
+
+            AddLineConflicts(
+                level.Grid.Width,
+                placedCharacters,
+                position => position.X,
+                SolutionViolation.ColumnConflict,
+                violations);
+
+            // Temporary clues are not checked yet, so every clue is Unknown.
+            // One status for each clue already now, so "index i = clue i" is always true.
+            IEnumerable<ClueStatus> clueStatuses = Enumerable.Repeat(ClueStatus.Unknown, level.Clues.Count);
+
+            // Temporary the victim's room rule is not checked yet.
+            ClueStatus victimRoomStatus = ClueStatus.Unknown;
+
+            return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus);
+        }
+
+        // Rule: no row (or column) has more than one character.
+        // Rows and columns use the same code, only two things are different,
+        // so the caller gives them:
+        // - getLine: which line a cell is in (Y for a row, X for a column);
+        // - createViolation: which violation to make (RowConflict or ColumnConflict).
+        // One violation for each bad line, not for each extra character:
+        // three characters in one row are still one problem, like in LevelValidator.
+        private static void AddLineConflicts(
+            int lineCount,
+            List<(int characterId, GridPosition position)> placedCharacters,
+            Func<GridPosition, int> getLine,
+            Func<int, IEnumerable<int>, SolutionViolation> createViolation,
+            List<SolutionViolation> violations)
+        {
+            // All placed cells are inside the grid (see GetPlacedCharacters),
+            // so the line is always from 0 to lineCount - 1 and can be the index.
+            // new List<int>[n] is an array of nulls, so we create each list here.
+            List<int>[] idsByLine = new List<int>[lineCount];
+            for (int line = 0; line < lineCount; line++)
+                idsByLine[line] = new List<int>();
+
+            foreach ((int characterId, GridPosition position) in placedCharacters)
+                idsByLine[getLine(position)].Add(characterId);
+
+            // Going through the array gives the violations in the order of lines: 0, 1, 2...
+            for (int line = 0; line < lineCount; line++)
+            {
+                if (idsByLine[line].Count > 1)
+                    violations.Add(createViolation(line, idsByLine[line]));
+            }
+        }
+
+        // The characters that stand on the grid, with their cells,
+        // in the order of level.Characters. We skip:
+        // - characters in the hand (TryGetPosition returns false);
+        // - characters outside the grid. PlacementService never allows it,
+        //   but the positions can come from somewhere else (a Solution with a mistake),
+        //   so we skip them like LevelValidator does, instead of throwing.
+        //   Then the rules can use any cell from this list as an array index.
+        private static List<(int characterId, GridPosition position)> GetPlacedCharacters(
+            LevelData level,
+            ICharacterPositions positions)
+        {
+            List<(int characterId, GridPosition position)> placedCharacters =
+                new List<(int characterId, GridPosition position)>();
+
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!positions.TryGetPosition(character.Id, out GridPosition position))
+                    continue;
+
+                if (!level.Grid.IsInside(position))
+                    continue;
+
+                placedCharacters.Add((character.Id, position));
+            }
+
+            return placedCharacters;
+        }
+    }
+}
