@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Marks;
@@ -214,7 +215,207 @@ namespace Crimedoku.Tests.Domain.Marks
             Assert.IsTrue(marks.IsMarked(FreeCell));
         }
 
+        // ---------- SetMarked (drag) ----------
+        [Test]
+        public void SetMarked_NullPositions_ThrowsArgumentNullException()
+        {
+            // Arrange
+            MarkService service = CreateService(out _, out _);
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(
+                () => service.SetMarked(null, true));
+        }
+
+        [Test]
+        public void SetMarked_RowOfFreeCells_MarksAllInFingerOrder()
+        {
+            // Arrange
+            // The finger goes from right to left: the list keeps this order, it is not sorted.
+            MarkService service = CreateService(out _, out CellMarks marks);
+            GridPosition[] path = { Cell(2, 0), Cell(1, 0), Cell(0, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(path, changed);
+            Assert.AreEqual(3, marks.Count);
+        }
+
+        [Test]
+        public void SetMarked_PathOverTable_SkipsTable()
+        {
+            // Arrange
+            MarkService service = CreateService(out _, out CellMarks marks);
+            GridPosition[] path = { Cell(1, 0), TableCell, Cell(1, 2) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(1, 0), Cell(1, 2) }, changed);
+            Assert.IsFalse(marks.IsMarked(TableCell));
+        }
+
+        [Test]
+        public void SetMarked_PathOverCharacter_SkipsCharacter()
+        {
+            // Arrange
+            MarkService service = CreateService(out PlacementState placement, out CellMarks marks);
+            placement.Place(1, Cell(0, 0));
+            GridPosition[] path = { Cell(0, 0), Cell(1, 0), Cell(2, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(1, 0), Cell(2, 0) }, changed);
+            Assert.IsFalse(marks.IsMarked(Cell(0, 0)));
+        }
+
+        [Test]
+        public void SetMarked_PathOverSofa_MarksSofa()
+        {
+            // Arrange
+            // A character can stand on a sofa, so it is not Blocked.
+            MarkService service = CreateService(out _, out CellMarks marks);
+            GridPosition[] path = { Cell(1, 2), SofaCell };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(path, changed);
+            Assert.IsTrue(marks.IsMarked(SofaCell));
+        }
+
+        [Test]
+        public void SetMarked_PathGoesOutsideGrid_SkipsOutsideCells()
+        {
+            // Arrange
+            // The finger can leave the grid at the end of the line.
+            MarkService service = CreateService(out _, out CellMarks marks);
+            GridPosition[] path = { Cell(2, 0), Cell(3, 0), Cell(4, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(2, 0) }, changed);
+            Assert.AreEqual(1, marks.Count);
+            Assert.IsFalse(marks.IsMarked(Cell(3, 0)));
+        }
+
+        [Test]
+        public void SetMarked_CellAlreadyMarked_NotInChangedList()
+        {
+            // Arrange
+            // Undo must not remove this mark: it was there before the drag.
+            MarkService service = CreateService(out _, out CellMarks marks);
+            marks.Mark(Cell(1, 0));
+            GridPosition[] path = { Cell(0, 0), Cell(1, 0), Cell(2, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(0, 0), Cell(2, 0) }, changed);
+            Assert.AreEqual(3, marks.Count);
+        }
+
+        [Test]
+        public void SetMarked_SameCellTwice_InChangedListOnce()
+        {
+            // Arrange
+            // The finger goes back over a cell it already passed.
+            MarkService service = CreateService(out _, out _);
+            GridPosition[] path = { Cell(0, 0), Cell(1, 0), Cell(0, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(0, 0), Cell(1, 0) }, changed);
+        }
+
+        [Test]
+        public void SetMarked_EmptyPath_ChangesNothing()
+        {
+            // Arrange
+            MarkService service = CreateService(out _, out CellMarks marks);
+            marks.Mark(Cell(0, 0));
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(new GridPosition[0], false);
+
+            // Assert
+            Assert.AreEqual(0, changed.Count);
+            Assert.IsTrue(marks.IsMarked(Cell(0, 0)));
+        }
+
+        // ---------- SetMarked: removing ----------
+        [Test]
+        public void SetMarked_RemoveRow_RemovesOnlyMarkedCells()
+        {
+            // Arrange
+            // y = 0  X . X   (X = a mark before the drag)
+            MarkService service = CreateService(out _, out CellMarks marks);
+            marks.Mark(Cell(0, 0));
+            marks.Mark(Cell(2, 0));
+            marks.Mark(Cell(0, 2));
+            GridPosition[] path = { Cell(0, 0), Cell(1, 0), Cell(2, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, false);
+
+            // Assert
+            // (1, 0) had no mark, so it did not change. The mark out of the path stays.
+            CollectionAssert.AreEqual(new[] { Cell(0, 0), Cell(2, 0) }, changed);
+            Assert.AreEqual(1, marks.Count);
+            Assert.IsTrue(marks.IsMarked(Cell(0, 2)));
+        }
+
+        [Test]
+        public void SetMarked_RemoveMarkUnderCharacter_Removes()
+        {
+            // Arrange
+            // A mark can always be removed, also by a drag.
+            MarkService service = CreateService(out PlacementState placement, out CellMarks marks);
+            marks.Mark(Cell(0, 0));
+            placement.Place(1, Cell(0, 0));
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(new[] { Cell(0, 0) }, false);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Cell(0, 0) }, changed);
+            Assert.IsFalse(marks.IsMarked(Cell(0, 0)));
+        }
+
+        [Test]
+        public void SetMarked_RemovePathOutsideGrid_NoErrorNothingChanged()
+        {
+            // Arrange
+            MarkService service = CreateService(out _, out CellMarks marks);
+            marks.Mark(Cell(2, 0));
+            GridPosition[] path = { Cell(3, 0), Cell(-1, 0) };
+
+            // Act
+            IReadOnlyList<GridPosition> changed = service.SetMarked(path, false);
+
+            // Assert
+            Assert.AreEqual(0, changed.Count);
+            Assert.AreEqual(1, marks.Count);
+        }
+
         // ---------- Helpers ----------
+        // Short name for the long "new GridPosition(x, y)" in paths.
+        private static GridPosition Cell(int x, int y)
+        {
+            return new GridPosition(x, y);
+        }
+
         // The map from the class comment.
         private static LevelData CreateLevel()
         {

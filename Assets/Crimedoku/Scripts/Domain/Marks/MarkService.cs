@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Placement;
@@ -45,6 +46,7 @@ namespace Crimedoku.Domain.Marks
         // 2. Removing comes before the rules: a mark can always be removed.
         //    Else a mark under a character could never be removed.
         // 3. The rules (furniture, a character) are only for putting a new mark.
+        //    They are in GetPutProblem, shared with SetMarked.
         // A wrong tap changes nothing.
         public MarkResult Toggle(GridPosition position)
         {
@@ -57,14 +59,71 @@ namespace Crimedoku.Domain.Marks
                 return MarkResult.Unmarked;
             }
 
+            MarkResult? problem = GetPutProblem(position);
+            if (problem != null)
+                return problem.Value;
+
+            _marks.Mark(position);
+            return MarkResult.Marked;
+        }
+
+        // A drag of the finger over several cells. The UI chooses the mode by the first cell:
+        // it was empty -> the drag puts marks (marked = true), it was marked -> it removes them.
+        // Cells where a mark can not be put (outside the grid, a table, a character)
+        // are skipped without an error: if the line just stopped at a table,
+        // the player would not understand what happened.
+        // Returns only the cells that really changed, in the order of the finger
+        // (not sorted, unlike CellMarks.GetMarkedPositions: the UI can animate the marks
+        // one by one along the line). Undo needs this list too: it must not touch
+        // cells that were already marked before the drag.
+        // A cell that the finger passes twice is in the list once:
+        // the second Mark (or Unmark) returns false.
+        public IReadOnlyList<GridPosition> SetMarked(IEnumerable<GridPosition> positions, bool marked)
+        {
+            if (positions == null)
+                throw new ArgumentNullException(nameof(positions));
+
+            List<GridPosition> changed = new List<GridPosition>();
+
+            foreach (GridPosition position in positions)
+            {
+                if (marked)
+                {
+                    if (GetPutProblem(position) != null)
+                        continue;
+
+                    if (_marks.Mark(position))
+                        changed.Add(position);
+                }
+                else
+                {
+                    // No rules here: a mark can always be removed, even under a character.
+                    // Outside the grid is not checked either: MarkService never puts
+                    // a mark there, so Unmark just returns false and nothing changes.
+                    if (_marks.Unmark(position))
+                        changed.Add(position);
+                }
+            }
+
+            return changed;
+        }
+
+        // The rules for putting a new mark, shared by Toggle and SetMarked,
+        // so the two can never disagree. Returns the problem, or null if a mark is allowed.
+        // Removing a mark has no rules, so it is not here.
+        // Outside the grid is first: IsBlocked does not check the bounds.
+        private MarkResult? GetPutProblem(GridPosition position)
+        {
+            if (!_level.Grid.IsInside(position))
+                return MarkResult.OutsideGrid;
+
             if (_level.IsBlocked(position))
                 return MarkResult.BlockedCell;
 
             if (_placementState.TryGetCharacterAt(position, out _))
                 return MarkResult.OccupiedCell;
 
-            _marks.Mark(position);
-            return MarkResult.Marked;
+            return null;
         }
     }
 }
