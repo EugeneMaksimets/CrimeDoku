@@ -11,7 +11,7 @@ namespace Crimedoku.Domain.Clues
     /// in room X still satisfies this clue. "Can not stand on a table" is a different
     /// rule, and other code reports it.
     /// </summary>
-    public sealed class InRoomClue : Clue
+    public sealed class InRoomClue : Clue, IRoomClue
     {
         // The room the character must be in.
         public int RoomId { get; }

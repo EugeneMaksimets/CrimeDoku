@@ -2585,6 +2585,145 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
         }
 
+        // ---------- Clues: a named room is on the map ----------
+        // CreateSolvedLevel has rooms 1 and 2.
+
+        [Test]
+        public void Validate_CluesAboutKnownRooms_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room", 2))
+                .WithClue(new NotInRoomClue(3, "clue.not_room", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_InRoomClueUnknownRoom_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_NotInRoomClueUnknownRoom_ReturnsError()
+        {
+            // Arrange
+            // The second class with IRoomClue: the rule must work for it too.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotInRoomClue(2, "clue.not_attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_UnknownRoomNotFirstClue_ReturnsItsIndex()
+        {
+            // Arrange
+            // The bad clue is the third one: catches "the index is always 0" bugs.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room", 2))
+                .WithClue(new AloneInRoomClue(3, "clue.alone"))
+                .WithClue(new InRoomClue(3, "clue.attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(2, 9));
+        }
+
+        [Test]
+        public void Validate_TwoCluesWithUnknownRooms_ReturnsErrorForEach()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .WithClue(new NotInRoomClue(3, "clue.not_cellar", 8))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+            AssertHasError(result, LevelValidationError.ClueUnknownRoom(1, 8));
+        }
+
+        [Test]
+        public void Validate_RoomWithNameButNoCells_ReturnsClueUnknownRoom()
+        {
+            // Arrange
+            // Room 9 has a name (RoomInfo), but no cells on the grid.
+            // The player can not stand in it, so for the clue it does not exist.
+            LevelData level = CreateSolvedLevel()
+                .WithRoomInfos(
+                    new RoomInfo(1, "room.1"),
+                    new RoomInfo(2, "room.2"),
+                    new RoomInfo(9, "room.attic"))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.RoomInfoWithoutRoom(9));
+            AssertHasError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_UnknownRoomAndBlockingError_ReturnsBothErrors()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // It stops only the solution rules, not the clue rules.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(4, 3));
+            AssertHasError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

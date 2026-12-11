@@ -231,6 +231,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ClueUnknownCharacter, clueIndex: clueIndex, characterId: characterId);
         }
 
+        // A clue names a room that has no cells on the map. RoomId is the missing room.
+        public static LevelValidationError ClueUnknownRoom(int clueIndex, int roomId)
+        {
+            return new LevelValidationError(LevelErrorCode.ClueUnknownRoom, clueIndex: clueIndex, roomId: roomId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -270,6 +276,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.DuplicateCharacterName => $"Character {CharacterId} has a name that is already used.",
                 LevelErrorCode.ClueAboutVictim => $"Clue {ClueIndex} points at the victim as the other character.",
                 LevelErrorCode.ClueUnknownCharacter => $"Clue {ClueIndex} uses character {CharacterId}, but the level has no such character.",
+                LevelErrorCode.ClueUnknownRoom => $"Clue {ClueIndex} uses room {RoomId}, but the level has no such room.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

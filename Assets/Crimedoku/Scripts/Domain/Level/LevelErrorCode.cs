@@ -36,6 +36,7 @@ namespace Crimedoku.Domain.Level
         VictimNotAloneWithKiller,
         DuplicateCharacterName,
         ClueAboutVictim,
-        ClueUnknownCharacter
+        ClueUnknownCharacter,
+        ClueUnknownRoom
     }
 }

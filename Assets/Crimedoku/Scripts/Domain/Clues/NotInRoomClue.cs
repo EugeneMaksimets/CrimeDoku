@@ -12,7 +12,7 @@ namespace Crimedoku.Domain.Clues
     /// A Blocked cell (a table) belongs to its room too, so a character on a table
     /// in room X is in room X, and this clue is false.
     /// </summary>
-    public sealed class NotInRoomClue : Clue
+    public sealed class NotInRoomClue : Clue, IRoomClue
     {
         // The room the character must NOT be in.
         public int RoomId { get; }
