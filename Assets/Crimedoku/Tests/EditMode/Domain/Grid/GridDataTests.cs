@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Crimedoku.Domain.Grid;
 using System;
+using System.Collections.Generic;
 
 namespace Crimedoku.Tests.Domain.Grid
 {
@@ -175,5 +176,148 @@ namespace Crimedoku.Tests.Domain.Grid
             });
         }
 
+        // Map for the GetNeighboursInSameRoom tests (y = 0 is the bottom row, North is up):
+        //
+        //   y=2 | 1 1 2 |
+        //   y=1 | 1 1 2 |
+        //   y=0 | 1 1 2 |
+        //         x=0 1 2
+        //
+        // Room 1 is the two left columns, room 2 is the right column.
+        private static GridData CreateTwoRoomGrid()
+        {
+            GridCell[,] cells = new GridCell[3, 3];
+            for (int x = 0; x < 3; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                    cells[x, y] = new GridCell(x < 2 ? 1 : 2);
+            }
+
+            return new GridData(cells);
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_AllNeighboursInSameRoom_ReturnsFourInDirectionOrder()
+        {
+            // Arrange
+            // One room on the whole 3x3 map, the cell is in the center.
+            GridCell[,] cells = new GridCell[3, 3];
+            for (int x = 0; x < 3; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                    cells[x, y] = new GridCell(1);
+            }
+
+            GridData data = new GridData(cells);
+
+            // Act
+            IReadOnlyList<GridPosition> result = data.GetNeighboursInSameRoom(new GridPosition(1, 1));
+
+            // Assert
+            // Same order as Directions.All: North, South, East, West.
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    new GridPosition(1, 2),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 1),
+                    new GridPosition(0, 1)
+                },
+                result);
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_CornerCell_SkipsCellsOutsideGrid()
+        {
+            // Arrange
+            GridData data = CreateTwoRoomGrid();
+
+            // Act
+            // (0, 0) is the South-West corner: no cell to the South and to the West.
+            IReadOnlyList<GridPosition> result = data.GetNeighboursInSameRoom(new GridPosition(0, 0));
+
+            // Assert
+            CollectionAssert.AreEquivalent(
+                new[] { new GridPosition(0, 1), new GridPosition(1, 0) },
+                result);
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_NeighbourBehindWall_IsNotReturned()
+        {
+            // Arrange
+            GridData data = CreateTwoRoomGrid();
+
+            // Act
+            // (1, 1) is in room 1, its East neighbour (2, 1) is in room 2.
+            IReadOnlyList<GridPosition> result = data.GetNeighboursInSameRoom(new GridPosition(1, 1));
+
+            // Assert
+            CollectionAssert.DoesNotContain(result, new GridPosition(2, 1));
+            Assert.AreEqual(3, result.Count);
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_DiagonalCellInSameRoom_IsNotReturned()
+        {
+            // Arrange
+            GridData data = CreateTwoRoomGrid();
+
+            // Act
+            // (0, 1) is in room 1, and its diagonal cells (1, 0) and (1, 2) are in room 1 too.
+            IReadOnlyList<GridPosition> result = data.GetNeighboursInSameRoom(new GridPosition(0, 1));
+
+            // Assert
+            CollectionAssert.DoesNotContain(result, new GridPosition(1, 0));
+            CollectionAssert.DoesNotContain(result, new GridPosition(1, 2));
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_AllNeighboursInOtherRooms_ReturnsEmpty()
+        {
+            // Arrange
+            //   y=1 | 1 2 |
+            //   y=0 | 3 1 |
+            // (0, 0) is room 3, all its neighbours are in other rooms.
+            GridCell[,] cells = new GridCell[2, 2];
+            cells[0, 0] = new GridCell(3);
+            cells[1, 0] = new GridCell(1);
+            cells[0, 1] = new GridCell(1);
+            cells[1, 1] = new GridCell(2);
+            GridData data = new GridData(cells);
+
+            // Act
+            IReadOnlyList<GridPosition> result = data.GetNeighboursInSameRoom(new GridPosition(0, 0));
+
+            // Assert
+            Assert.IsEmpty(result);
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_PositionOutsideGrid_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            GridData data = CreateTwoRoomGrid();
+
+            // Act && Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+            {
+                data.GetNeighboursInSameRoom(new GridPosition(3, 0));
+            });
+        }
+
+        [Test]
+        public void GetNeighboursInSameRoom_CellWithoutRoom_ThrowsArgumentException()
+        {
+            // Arrange
+            // new GridCell[,] is filled with NoRoom cells.
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act && Assert
+            Assert.Throws<ArgumentException>(() =>
+            {
+                data.GetNeighboursInSameRoom(new GridPosition(1, 1));
+            });
+        }
     }
 }
