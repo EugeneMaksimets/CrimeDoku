@@ -304,6 +304,70 @@ namespace Crimedoku.Tests.Domain.Placement
             Assert.IsFalse(placement.IsInHand(2));
         }
 
+        // ---------- ReturnAllToHand ----------
+
+        [Test]
+        public void ReturnAllToHand_PlacedCharacters_AllInHand()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            placement.Place(1, new GridPosition(0, 0));
+            placement.Place(2, new GridPosition(1, 1));
+
+            // Act
+            placement.ReturnAllToHand();
+
+            // Assert
+            Assert.AreEqual(0, placement.PlacedCount);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, placement.GetCharactersInHand());
+        }
+
+        [Test]
+        public void ReturnAllToHand_PlacedCharacters_CellsBecomeFree()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            placement.Place(1, new GridPosition(0, 0));
+            placement.Place(2, new GridPosition(1, 1));
+
+            // Act
+            placement.ReturnAllToHand();
+
+            // Assert
+            // Both dictionaries must be cleared: the cell side is checked here.
+            Assert.IsFalse(placement.TryGetCharacterAt(new GridPosition(0, 0), out _));
+            Assert.IsFalse(placement.TryGetCharacterAt(new GridPosition(1, 1), out _));
+        }
+
+        [Test]
+        public void ReturnAllToHand_NewState_DoesNotThrow()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+
+            // Act & Assert
+            Assert.DoesNotThrow(() => placement.ReturnAllToHand());
+            Assert.AreEqual(0, placement.PlacedCount);
+        }
+
+        [Test]
+        public void ReturnAllToHand_ThenPlace_FreedCellCanBeUsed()
+        {
+            // Arrange
+            PlacementState placement = TestCharacters.CreateState(1, 2, 3);
+            placement.Place(1, new GridPosition(0, 0));
+            placement.ReturnAllToHand();
+
+            // Act
+            // Another character on the old cell of character 1: it must not throw "occupied".
+            placement.Place(2, new GridPosition(0, 0));
+
+            // Assert
+            Assert.IsTrue(placement.TryGetCharacterAt(new GridPosition(0, 0), out int id));
+            Assert.AreEqual(2, id);
+            Assert.IsTrue(placement.IsInHand(1));
+        }
+
         // ---------- PlacedCount ----------
         [Test]
         public void PlacedCount_NewState_ReturnsZero()

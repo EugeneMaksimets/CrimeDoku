@@ -109,6 +109,14 @@ namespace Crimedoku.Domain.Placement
             ClearPosition(characterId);
         }
 
+        // Used by Restart and by undo (BoardSnapshot.RestoreTo).
+        // Both dictionaries are cleared together, so they always agree.
+        public void ReturnAllToHand()
+        {
+            _characterIdByPosition.Clear();
+            _positionByCharacterId.Clear();
+        }
+
         // An unknown id is a bug in the calling code, not a normal game situation,
         // so we throw instead of returning false.
         private void EnsureKnown(int characterId)
