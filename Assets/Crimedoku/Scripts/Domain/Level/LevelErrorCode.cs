@@ -35,6 +35,7 @@ namespace Crimedoku.Domain.Level
         SolutionColumnConflict,
         VictimNotAloneWithKiller,
         DuplicateCharacterName,
-        ClueAboutVictim
+        ClueAboutVictim,
+        ClueUnknownCharacter
     }
 }

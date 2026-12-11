@@ -44,7 +44,7 @@ namespace Crimedoku.Domain.Level
         // 2) with this error a correct solution can not exist at all
         //    (for example, a row without a free cell), so solution errors are only noise.
         // Other errors (no room name, a bad object id, two characters with the same name,
-        // a clue about the victim...) do not block: they do not change the answer, so they must not hide real solution errors.
+        // a clue about the victim or about an unknown character...) do not block: they do not change the answer, so they must not hide real solution errors.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -115,6 +115,8 @@ namespace Crimedoku.Domain.Level
 
             // Clue rules. They are not solution rules, so they run even with blocking errors.
             ValidateCluesDoNotPointAtVictim(level, errors);
+
+            ValidateClueCharactersExists(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -642,6 +644,33 @@ namespace Crimedoku.Domain.Level
                         break;
                     }
                 }
+            }
+        }
+
+        // Every character a clue names must be in the level: the owner of the clue
+        // and, for clues like "in one room with Boris", the other character too.
+        // A typo in the level file or a character removed by the generator can break this.
+        // One error per missing id, so a clue with two unknown ids gives two errors
+        // with the same ClueIndex.
+        private static void ValidateClueCharactersExists(LevelData level, List<LevelValidationError> errors)
+        {
+            // All ids once, so each check below is fast.
+            HashSet<int> characterIds = new HashSet<int>(level.Characters.Select(character => character.Id));
+
+            for (int i = 0; i < level.Clues.Count; i++)
+            {
+                // Every clue has an owner, so this check is for all clue types.
+                int characterId = level.Clues[i].CharacterId;
+                if (!characterIds.Contains(characterId))
+                    errors.Add(LevelValidationError.ClueUnknownCharacter(i, characterId));
+
+                // Only some clues name one more character.
+                if (level.Clues[i] is not IOtherCharacterClue otherCharacterClue)
+                    continue;
+
+                int otherCharacterId = otherCharacterClue.OtherCharacterId;
+                if (!characterIds.Contains(otherCharacterId))
+                    errors.Add(LevelValidationError.ClueUnknownCharacter(i, otherCharacterId));
             }
         }
 

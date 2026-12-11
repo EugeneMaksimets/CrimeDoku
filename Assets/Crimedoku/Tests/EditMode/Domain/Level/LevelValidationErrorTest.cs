@@ -816,5 +816,56 @@ namespace Crimedoku.Tests.Domain.Level
             StringAssert.Contains("7", text);
             StringAssert.DoesNotContain("Unknown error", text);
         }
+
+        [Test]
+        public void ClueUnknownCharacter_SetsCodeClueIndexAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ClueUnknownCharacter(2, 99);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ClueUnknownCharacter, error.Code);
+            Assert.AreEqual(2, error.ClueIndex);
+            Assert.AreEqual(99, error.CharacterId);
+            Assert.IsNull(error.ObjectId);
+        }
+
+        [Test]
+        public void ClueUnknownCharacter_DifferentClueIndexes_AreNotEqual()
+        {
+            Assert.AreNotEqual(
+                LevelValidationError.ClueUnknownCharacter(0, 99),
+                LevelValidationError.ClueUnknownCharacter(1, 99));
+        }
+
+        [Test]
+        public void ClueUnknownCharacter_DifferentCharacterIds_AreNotEqual()
+        {
+            // One clue with two unknown ids gives two errors: they must be different.
+            Assert.AreNotEqual(
+                LevelValidationError.ClueUnknownCharacter(0, 98),
+                LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
+        public void ClueUnknownCharacter_AndClueAboutVictim_SameClueIndex_AreNotEqual()
+        {
+            // Same clue, different problems: the code must be part of Equals.
+            Assert.AreNotEqual(
+                LevelValidationError.ClueUnknownCharacter(0, 1),
+                LevelValidationError.ClueAboutVictim(0));
+        }
+
+        [Test]
+        public void ClueUnknownCharacter_ToString_ContainsClueIndexAndCharacterId()
+        {
+            // Act
+            string text = LevelValidationError.ClueUnknownCharacter(7, 99).ToString();
+
+            // Assert
+            StringAssert.Contains("7", text);
+            StringAssert.Contains("99", text);
+            StringAssert.DoesNotContain("Unknown error", text);
+        }
     }
 }

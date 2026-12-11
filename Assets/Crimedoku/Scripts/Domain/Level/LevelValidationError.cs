@@ -224,6 +224,13 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ClueAboutVictim, clueIndex: clueIndex);
         }
 
+        // A clue names a character that is not in level.Characters
+        // (the owner of the clue or the other character). CharacterId is the missing id.
+        public static LevelValidationError ClueUnknownCharacter(int clueIndex, int characterId)
+        {
+            return new LevelValidationError(LevelErrorCode.ClueUnknownCharacter, clueIndex: clueIndex, characterId: characterId);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -262,6 +269,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.VictimNotAloneWithKiller => $"The victim's room {RoomId} has {CharacterCount} characters in the solution, expected {LevelValidator.VictimRoomCharacterCount}.",
                 LevelErrorCode.DuplicateCharacterName => $"Character {CharacterId} has a name that is already used.",
                 LevelErrorCode.ClueAboutVictim => $"Clue {ClueIndex} points at the victim as the other character.",
+                LevelErrorCode.ClueUnknownCharacter => $"Clue {ClueIndex} uses character {CharacterId}, but the level has no such character.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

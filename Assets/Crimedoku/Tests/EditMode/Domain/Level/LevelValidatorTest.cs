@@ -2408,11 +2408,11 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
-        public void Validate_ClueAboutUnknownCharacter_NoClueAboutVictimError()
+        public void Validate_ClueAboutUnknownCharacter_OnlyUnknownCharacterError()
         {
             // Arrange
-            // Character 99 is not in the level. That is a different problem
-            // (a future rule), so this rule must stay quiet.
+            // Character 99 is not in the level. That is reported by ClueUnknownCharacter,
+            // so the victim rule must stay quiet: one problem, one error.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
                 .WithClue(new SameRoomAsClue(2, "clue.with_nobody", 99))
@@ -2422,9 +2422,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.IsFalse(
-                result.Errors.Any(error => error.Code == LevelErrorCode.ClueAboutVictim),
-                "Expected no ClueAboutVictim error, got:\n" + string.Join("\n", result.Errors));
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
         }
 
         [Test]
@@ -2469,6 +2467,122 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.ClueAboutVictim(0));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // ---------- Clues: every named character is in the level ----------
+
+        [Test]
+        public void Validate_CluesAboutKnownCharacters_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room", 2))
+                .WithClue(new SameRoomAsClue(3, "clue.with_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_UnknownOwner_ReturnsError()
+        {
+            // Arrange
+            // A clue about character 99, but the level has only 1, 2 and 3.
+            // Every clue has an owner, so this works for any clue type, not only IOtherCharacterClue.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(99, "clue.room", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
+        public void Validate_UnknownOwnerOfOtherCharacterClue_ReturnsError()
+        {
+            // Arrange
+            // The other character (2) is fine, only the owner is unknown.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new SameRoomAsClue(99, "clue.with_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
+        public void Validate_OwnerAndOtherCharacterUnknown_ReturnsTwoErrors()
+        {
+            // Arrange
+            // One error per missing id: both have the same ClueIndex.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new SameRoomAsClue(98, "clue.with_nobody", 99))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ClueUnknownCharacter(0, 98));
+            AssertHasError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
+        public void Validate_UnknownCharacterNotFirstClue_ReturnsItsIndex()
+        {
+            // Arrange
+            // The bad clue is the third one: catches "the index is always 0" bugs.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room", 2))
+                .WithClue(new SameRoomAsClue(3, "clue.with_2", 2))
+                .WithClue(new InRoomClue(99, "clue.room", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(2, 99));
+        }
+
+        [Test]
+        public void Validate_UnknownCharacterAndBlockingError_ReturnsBothErrors()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // It stops only the solution rules, not the clue rules.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new InRoomClue(99, "clue.room", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(4, 3));
+            AssertHasError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
         }
 
         // ---------- Helpers ----------
