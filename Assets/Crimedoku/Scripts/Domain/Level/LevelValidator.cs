@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
@@ -42,8 +43,8 @@ namespace Crimedoku.Domain.Level
         //    (for example, two victims: we can not find "the victim's room"), or
         // 2) with this error a correct solution can not exist at all
         //    (for example, a row without a free cell), so solution errors are only noise.
-        // Other errors (no room name, a bad object id, two characters with the same name...)
-        // do not block: they do not change the answer, so they must not hide real solution errors.
+        // Other errors (no room name, a bad object id, two characters with the same name,
+        // a clue about the victim...) do not block: they do not change the answer, so they must not hide real solution errors.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -111,6 +112,9 @@ namespace Crimedoku.Domain.Level
             ValidateCharacterIdsAreUnique(level, errors);
 
             ValidateCharacterNamesAreUnique(level, errors);
+
+            // Clue rules. They are not solution rules, so they run even with blocking errors.
+            ValidateCluesDoNotPointAtVictim(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -612,6 +616,32 @@ namespace Crimedoku.Domain.Level
             {
                 if (!seenNames.Add(character.NameKey))
                     errors.Add(LevelValidationError.DuplicateCharacterName(character.Id));
+            }
+        }
+
+        // Rule 30: a clue can not name the victim as the other character
+        // ("in one room with the victim"). The player must find the victim's room alone.
+        // One error per bad clue, with its index in level.Clues.
+        // An other character that is not in the level is skipped: it is a different problem.
+        // "The victim has a clue" (the owner is the victim) is rule 17, not this one.
+        private static void ValidateCluesDoNotPointAtVictim(LevelData level, List<LevelValidationError> errors)
+        {
+            // "for", not "foreach": we need the index for the error.
+            for (int i = 0; i < level.Clues.Count; i++)
+            {
+                // Only clues with another character can point at the victim.
+                if (level.Clues[i] is not IOtherCharacterClue otherCharacterClue)
+                    continue;
+
+                int otherId = otherCharacterClue.OtherCharacterId;
+                foreach (CharacterData character in level.Characters)
+                {
+                    if (character.Id == otherId && character.Role == CharacterRole.Victim)
+                    {
+                        errors.Add(LevelValidationError.ClueAboutVictim(i));
+                        break;
+                    }
+                }
             }
         }
 

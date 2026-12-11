@@ -13,7 +13,7 @@ namespace Crimedoku.Domain.Clues
     /// Characters placed later from the hand can not move them,
     /// so both Satisfied and Violated are final.
     /// </summary>
-    public sealed class SameRoomAsClue : Clue
+    public sealed class SameRoomAsClue : Clue, IOtherCharacterClue
     {
         // The id of the other character, not its name: the name can change,
         // and the UI takes it by id (one source of truth).

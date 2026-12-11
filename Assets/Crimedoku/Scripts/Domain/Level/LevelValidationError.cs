@@ -29,6 +29,10 @@ namespace Crimedoku.Domain.Level
         public int? CharacterId { get; }
         public int? ObjectId { get; }
 
+        // The index of the clue in level.Clues. Clues have no id, so the editor
+        // finds the clue by its place in the list.
+        public int? ClueIndex { get; }
+
         // Private, so nobody can create an error with a wrong set of fields.
         // Use the factory methods instead.
         // Every field except the code is null by default, so a factory names
@@ -46,7 +50,8 @@ namespace Crimedoku.Domain.Level
             int? expectedCharacterCount = null,
             int? victimCount = null,
             int? characterId = null,
-            int? objectId = null)
+            int? objectId = null,
+            int? clueIndex = null)
         {
             Code = code;
             Position = position;
@@ -61,6 +66,7 @@ namespace Crimedoku.Domain.Level
             VictimCount = victimCount;
             CharacterId = characterId;
             ObjectId = objectId;
+            ClueIndex = clueIndex;
         }
 
         public static LevelValidationError GridNotSquare(int width, int height)
@@ -212,6 +218,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.DuplicateCharacterName, characterId: characterId);
         }
 
+        // A clue says "with the victim" or "south of the victim" (Game Concept, rule 30).
+        public static LevelValidationError ClueAboutVictim(int clueIndex)
+        {
+            return new LevelValidationError(LevelErrorCode.ClueAboutVictim, clueIndex: clueIndex);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -249,6 +261,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.SolutionColumnConflict => $"Column {Column} has more than one character in the solution.",
                 LevelErrorCode.VictimNotAloneWithKiller => $"The victim's room {RoomId} has {CharacterCount} characters in the solution, expected {LevelValidator.VictimRoomCharacterCount}.",
                 LevelErrorCode.DuplicateCharacterName => $"Character {CharacterId} has a name that is already used.",
+                LevelErrorCode.ClueAboutVictim => $"Clue {ClueIndex} points at the victim as the other character.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
@@ -270,7 +283,8 @@ namespace Crimedoku.Domain.Level
                 && ExpectedCharacterCount == other.ExpectedCharacterCount
                 && VictimCount == other.VictimCount
                 && CharacterId == other.CharacterId
-                && ObjectId == other.ObjectId;
+                && ObjectId == other.ObjectId
+                && ClueIndex == other.ClueIndex;
         }
 
         public override bool Equals(object obj)
@@ -297,6 +311,7 @@ namespace Crimedoku.Domain.Level
             hash.Add(VictimCount);
             hash.Add(CharacterId);
             hash.Add(ObjectId);
+            hash.Add(ClueIndex);
             return hash.ToHashCode();
         }
 
