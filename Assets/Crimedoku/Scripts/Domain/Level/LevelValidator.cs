@@ -44,7 +44,8 @@ namespace Crimedoku.Domain.Level
         // 2) with this error a correct solution can not exist at all
         //    (for example, a row without a free cell), so solution errors are only noise.
         // Other errors (no room name, a bad object id, two characters with the same name,
-        // a clue about the victim, an unknown character, room or object type...) do not block: they do not change the answer, so they must not hide real solution errors.
+        // a clue about the victim, an unknown character, room or object type,
+        // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -121,6 +122,8 @@ namespace Crimedoku.Domain.Level
             ValidateClueRoomExists(level, errors);
 
             ValidateClueObjectTypeExists(level, errors);
+
+            ValidateOnObjectCluesCanStandOn(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -714,6 +717,31 @@ namespace Crimedoku.Domain.Level
 
                 if (!objectTypeIds.Contains(objectTypeClue.ObjectTypeId))
                     errors.Add(LevelValidationError.ClueUnknownObjectType(i));
+            }
+        }
+
+        // "Sat on the table" can never be true: nobody can stand on a table.
+        // "Stood next to the table" is fine, so this rule is only for OnObjectClue.
+        // Here we check the exact class, not IObjectTypeClue: the rule is about
+        // the meaning "stands ON the object", not about "the clue has an object type".
+        private static void ValidateOnObjectCluesCanStandOn(LevelData level, List<LevelValidationError> errors)
+        {
+            for (int i = 0; i < level.Clues.Count; i++)
+            {
+                if (level.Clues[i] is not OnObjectClue onObjectClue)
+                    continue;
+
+                // CanStandOn belongs to the type, so the first object of this type is enough.
+                MapObject mapObject = level.Objects.FirstOrDefault(
+                    obj => obj.Type.Id == onObjectClue.ObjectTypeId);
+
+                // No object of this type on the map: ClueUnknownObjectType already
+                // reports it. One problem, one error.
+                if (mapObject == null)
+                    continue;
+
+                if (!mapObject.Type.CanStandOn)
+                    errors.Add(LevelValidationError.ClueOnBlockedObject(i));
             }
         }
 
