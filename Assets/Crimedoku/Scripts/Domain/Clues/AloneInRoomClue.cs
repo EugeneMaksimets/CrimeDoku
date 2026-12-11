@@ -1,0 +1,62 @@
+using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Level;
+using Crimedoku.Domain.Room;
+
+namespace Crimedoku.Domain.Clues
+{
+    /// <summary>
+    /// Clue "the character was alone in the room", for example "spent the evening alone".
+    /// The clue does not name a room: it is the room where the character stands.
+    /// The victim counts as a person (decision 2026-12-11): alone with the victim is not alone.
+    /// The first clue that depends on other characters and on the hand, so the answer
+    /// is often Unknown. Characters are only added from the hand, nobody leaves a room:
+    /// - somebody else is in the room -> Violated at once, even if the hand is not empty;
+    /// - nobody else, but somebody is in the hand -> Unknown (they can still come);
+    /// - nobody else and everybody is placed -> Satisfied.
+    /// The counting is done by RoomHeadcount, shared with NotAloneInRoomClue.
+    /// </summary>
+    public sealed class AloneInRoomClue : Clue
+    {
+        // No own data: the character and the text key are enough.
+        public AloneInRoomClue(int characterId, string textKey) : base(characterId, textKey)
+        {
+        }
+
+        protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
+        {
+            // Not on the grid yet (in the hand, or not in the solution): we can not say.
+            if (!positions.TryGetPosition(CharacterId, out GridPosition characterPosition))
+                return ClueStatus.Unknown;
+
+            // Only a broken Solution can have these two cases (a mistake of the level designer).
+            // Broken data never makes a clue true. The checks are also needed for safety:
+            // GetCell throws outside the grid, and RoomHeadcount throws for room id 0.
+            if (!level.Grid.IsInside(characterPosition))
+                return ClueStatus.Violated;
+
+            GridCell cell = level.Grid.GetCell(characterPosition);
+            if (!cell.HasRoom)
+                return ClueStatus.Violated;
+
+            RoomHeadcount roomHeadcount = RoomHeadcount.Take(level, positions, cell.RoomId);
+
+            // This check is first: one more person in the room is final.
+            // Characters from the hand can only come in, nobody can leave.
+            // We look for a different id, not for "Count > 1": so the code does not
+            // depend on the character itself being in the list.
+            foreach (int id in roomHeadcount.CharacterIds)
+            {
+                if (id != CharacterId)
+                    return ClueStatus.Violated;
+            }
+
+            // Alone for now, but somebody from the hand can still come into the room.
+            if (roomHeadcount.AnyoneInHand)
+                return ClueStatus.Unknown;
+
+            // Alone, and nobody is left to come.
+            return ClueStatus.Satisfied;
+        }
+    }
+}
