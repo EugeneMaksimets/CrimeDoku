@@ -44,7 +44,7 @@ namespace Crimedoku.Domain.Level
         // 2) with this error a correct solution can not exist at all
         //    (for example, a row without a free cell), so solution errors are only noise.
         // Other errors (no room name, a bad object id, two characters with the same name,
-        // a clue about the victim, an unknown character or an unknown room...) do not block: they do not change the answer, so they must not hide real solution errors.
+        // a clue about the victim, an unknown character, room or object type...) do not block: they do not change the answer, so they must not hide real solution errors.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -119,6 +119,8 @@ namespace Crimedoku.Domain.Level
             ValidateClueCharactersExist(level, errors);
 
             ValidateClueRoomExists(level, errors);
+
+            ValidateClueObjectTypeExists(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -692,6 +694,26 @@ namespace Crimedoku.Domain.Level
 
                 if (!roomIds.Contains(roomClue.RoomId))
                     errors.Add(LevelValidationError.ClueUnknownRoom(i, roomClue.RoomId));
+            }
+        }
+
+        // An object type named by a clue ("sat on the sofa", "next to the stove")
+        // must be on the map: at least one object of this type.
+        // Otherwise the clue is always false, and the level has no correct answer.
+        // We compare type Ids, not MapObjectType objects, the same way the clues do.
+        private static void ValidateClueObjectTypeExists(LevelData level, List<LevelValidationError> errors)
+        {
+            // All type Ids of the map once, so each check below is fast.
+            HashSet<string> objectTypeIds = new HashSet<string>(level.Objects.Select(mapObject => mapObject.Type.Id));
+
+            for (int i = 0; i < level.Clues.Count; i++)
+            {
+                // Only clues that name an object type.
+                if (level.Clues[i] is not IObjectTypeClue objectTypeClue)
+                    continue;
+
+                if (!objectTypeIds.Contains(objectTypeClue.ObjectTypeId))
+                    errors.Add(LevelValidationError.ClueUnknownObjectType(i));
             }
         }
 

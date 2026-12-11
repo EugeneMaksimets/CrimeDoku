@@ -16,7 +16,7 @@ namespace Crimedoku.Domain.Clues
     /// for the player "sat on the sofa" and "sat next to the sofa" are different things.
     /// Another object of the same type next to the character does count.
     /// </summary>
-    public sealed class NextToObjectClue : Clue
+    public sealed class NextToObjectClue : Clue, IObjectTypeClue
     {
         // The Id of the object type, for example "stove" (MapObjectType.Id).
         // A string, not the MapObjectType object - the same reason as in OnObjectClue.

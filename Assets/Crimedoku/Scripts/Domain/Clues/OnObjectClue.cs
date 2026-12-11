@@ -12,7 +12,7 @@ namespace Crimedoku.Domain.Clues
     /// (a sofa can take two cells). The player sees only the type on the map,
     /// not which sofa it is, so a clue about one exact sofa would hide information.
     /// </summary>
-    public sealed class OnObjectClue : Clue
+    public sealed class OnObjectClue : Clue, IObjectTypeClue
     {
         // The Id of the object type, for example "sofa" (MapObjectType.Id).
         // A string, not the MapObjectType object: MapObjectType has no Equals, so "=="

@@ -908,5 +908,46 @@ namespace Crimedoku.Tests.Domain.Level
             StringAssert.Contains("9", text);
             StringAssert.DoesNotContain("Unknown error", text);
         }
+
+        [Test]
+        public void ClueUnknownObjectType_SetsCodeAndClueIndex()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ClueUnknownObjectType(2);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ClueUnknownObjectType, error.Code);
+            Assert.AreEqual(2, error.ClueIndex);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.RoomId);
+        }
+
+        [Test]
+        public void ClueUnknownObjectType_DifferentClueIndexes_AreNotEqual()
+        {
+            Assert.AreNotEqual(
+                LevelValidationError.ClueUnknownObjectType(0),
+                LevelValidationError.ClueUnknownObjectType(1));
+        }
+
+        [Test]
+        public void ClueUnknownObjectType_AndClueAboutVictim_SameClueIndex_AreNotEqual()
+        {
+            // Both errors have only ClueIndex: the code must be part of Equals.
+            Assert.AreNotEqual(
+                LevelValidationError.ClueUnknownObjectType(0),
+                LevelValidationError.ClueAboutVictim(0));
+        }
+
+        [Test]
+        public void ClueUnknownObjectType_ToString_ContainsClueIndex()
+        {
+            // Act
+            string text = LevelValidationError.ClueUnknownObjectType(7).ToString();
+
+            // Assert
+            StringAssert.Contains("7", text);
+            StringAssert.DoesNotContain("Unknown error", text);
+        }
     }
 }

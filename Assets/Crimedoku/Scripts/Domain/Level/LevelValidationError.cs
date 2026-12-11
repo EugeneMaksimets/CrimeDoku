@@ -237,6 +237,14 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ClueUnknownRoom, clueIndex: clueIndex, roomId: roomId);
         }
 
+        // A clue names an object type that no object on the map has.
+        // Only ClueIndex: the error has no field for a type id (a string), and it is not needed.
+        // A clue has only one type, so the editor takes it from the clue itself.
+        public static LevelValidationError ClueUnknownObjectType(int clueIndex)
+        {
+            return new LevelValidationError(LevelErrorCode.ClueUnknownObjectType, clueIndex: clueIndex);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -277,6 +285,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ClueAboutVictim => $"Clue {ClueIndex} points at the victim as the other character.",
                 LevelErrorCode.ClueUnknownCharacter => $"Clue {ClueIndex} uses character {CharacterId}, but the level has no such character.",
                 LevelErrorCode.ClueUnknownRoom => $"Clue {ClueIndex} uses room {RoomId}, but the level has no such room.",
+                LevelErrorCode.ClueUnknownObjectType => $"Clue {ClueIndex} uses an object type that no object on the map has.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

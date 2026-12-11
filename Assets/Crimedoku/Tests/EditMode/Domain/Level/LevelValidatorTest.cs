@@ -3,6 +3,7 @@ using System.Linq;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
@@ -2724,6 +2725,157 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.ClueUnknownRoom(0, 9));
         }
 
+        // ---------- Clues: a named object type is on the map ----------
+        // CreateLevelWithSofa adds one sofa to CreateSolvedLevel. There is no table.
+
+        [Test]
+        public void Validate_CluesAboutTypeOnMap_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
+                .WithClue(new NextToObjectClue(3, "clue.near_sofa", TestObjectTypes.Sofa.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_OnObjectClueUnknownType_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_rug", TestObjectTypes.Rug.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
+        [Test]
+        public void Validate_NextToObjectClueUnknownType_ReturnsError()
+        {
+            // Arrange
+            // The second class with IObjectTypeClue: the rule must work for it too.
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NextToObjectClue(2, "clue.near_table", TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
+        [Test]
+        public void Validate_ObjectTypeClueOnMapWithoutObjects_ReturnsError()
+        {
+            // Arrange
+            // CreateSolvedLevel has no objects at all.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
+        [Test]
+        public void Validate_SameTypeIdButOtherTypeObject_ReturnsValidResult()
+        {
+            // Arrange
+            // The map has a new MapObjectType with the same Id, not TestObjectTypes.Sofa.
+            // Like a level loaded from a file. Guards "compare the Ids, not the type objects".
+            LevelData level = CreateSolvedLevel()
+                .WithObject(1, new MapObjectType(TestObjectTypes.Sofa.Id, true), (1, 2))
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_UnknownObjectTypeNotFirstClue_ReturnsItsIndex()
+        {
+            // Arrange
+            // The bad clue is the third one: catches "the index is always 0" bugs.
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
+                .WithClue(new InRoomClue(3, "clue.room", 2))
+                .WithClue(new NextToObjectClue(3, "clue.near_rug", TestObjectTypes.Rug.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(2));
+        }
+
+        [Test]
+        public void Validate_TwoCluesWithUnknownTypes_ReturnsErrorForEach()
+        {
+            // Arrange
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_rug", TestObjectTypes.Rug.Id))
+                .WithClue(new NextToObjectClue(3, "clue.near_table", TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ClueUnknownObjectType(0));
+            AssertHasError(result, LevelValidationError.ClueUnknownObjectType(1));
+        }
+
+        [Test]
+        public void Validate_UnknownObjectTypeAndBlockingError_ReturnsBothErrors()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // It stops only the solution rules, not the clue rules.
+            LevelData level = CreateLevelWithSofa()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new OnObjectClue(2, "clue.on_rug", TestObjectTypes.Rug.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(4, 3));
+            AssertHasError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".
@@ -2749,6 +2901,14 @@ namespace Crimedoku.Tests.Domain.Level
             return new LevelBuilder(3, 3)
                 .WithRoom(1, (0, 0), (0, 1), (0, 2))
                 .WithBackgroundRoom(2);
+        }
+
+        // CreateSolvedLevel with one sofa on the free cell (1, 2) of room 2.
+        // Nobody stands there in CorrectSolution, so the sofa breaks no other rule.
+        private static LevelBuilder CreateLevelWithSofa()
+        {
+            return CreateSolvedLevel()
+                .WithObject(1, TestObjectTypes.Sofa, (1, 2));
         }
 
         // A correct map of size x size with 2 rooms, so a test about characters
