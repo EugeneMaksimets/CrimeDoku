@@ -3384,6 +3384,148 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.WrongCharacterCount(4, 3));
         }
 
+        // ---------- Rule 17 (first part): the victim owns no clue ----------
+        // The default cast of LevelBuilder: character 1 is the victim.
+
+        [Test]
+        public void Validate_CluesOfSuspects_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_VictimClueNotFirst_ReturnsItsIndex()
+        {
+            // Arrange
+            // The victim's clue is the second one: catches "the index is always 0" bugs.
+            // The clue is true (the victim is in room 2), so only the owner is wrong.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(1, "clue.victim_room_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.VictimHasClue(1));
+        }
+
+        [Test]
+        public void Validate_TwoVictimClues_ReturnsErrorForEach()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(1, "clue.victim_room_2", 2))
+                .WithClue(new MapEdgeClue(1, "clue.victim_edge"))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.VictimHasClue(0));
+            AssertHasError(result, LevelValidationError.VictimHasClue(1));
+        }
+
+        [Test]
+        public void Validate_FalseVictimClue_ReturnsOnlyVictimHasClue()
+        {
+            // Arrange
+            // The victim is in room 2, so "in room 1" is false too.
+            // Rule 19 skips a clue that already has an error: one problem, one error.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(1, "clue.victim_room_1", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.VictimHasClue(0));
+        }
+
+        [Test]
+        public void Validate_ClueOwnerUnknown_ReturnsOnlyUnknownCharacter()
+        {
+            // Arrange
+            // Character 99 is not in the level, so it is not the victim.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(99, "clue.room_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
+        public void Validate_VictimClueAndBlockingError_ReturnsBothErrors()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // It stops only the solution rules, not the clue rules.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new MapEdgeClue(1, "clue.victim_edge"))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(4, 3));
+            AssertHasError(result, LevelValidationError.VictimHasClue(0));
+        }
+
+        [Test]
+        public void Validate_ClueOfEachOfTwoVictims_ReturnsErrorForEach()
+        {
+            // Arrange
+            // A broken level with two victims (WrongVictimCount, a blocking error).
+            // The rule must check every victim, not only the first one.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.CreateVictim(2),
+                    TestCharacters.Create(3))
+                .WithClue(new MapEdgeClue(1, "clue.victim_1_edge"))
+                .WithClue(new MapEdgeClue(2, "clue.victim_2_edge"))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(3, result.Errors.Count, "Expected three errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongVictimCount(2));
+            AssertHasError(result, LevelValidationError.VictimHasClue(0));
+            AssertHasError(result, LevelValidationError.VictimHasClue(1));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

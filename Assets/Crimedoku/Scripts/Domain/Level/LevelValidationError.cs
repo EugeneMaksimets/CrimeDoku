@@ -260,6 +260,14 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ClueFalseForSolution, clueIndex: clueIndex);
         }
 
+        // Rule 17 (first part): the owner of a clue is the victim.
+        // The victim has no clue card: "was alone with the killer" is a fixed UI text.
+        // Only ClueIndex: the owner is in the clue itself.
+        public static LevelValidationError VictimHasClue(int clueIndex)
+        {
+            return new LevelValidationError(LevelErrorCode.VictimHasClue, clueIndex: clueIndex);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -303,6 +311,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ClueUnknownObjectType => $"Clue {ClueIndex} uses an object type that no object on the map has.",
                 LevelErrorCode.ClueOnBlockedObject => $"Clue {ClueIndex} puts a character on an object type nobody can stand on.",
                 LevelErrorCode.ClueFalseForSolution => $"Clue {ClueIndex} is false for the level solution.",
+                LevelErrorCode.VictimHasClue => $"Clue {ClueIndex} belongs to the victim, but the victim can not have clues.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

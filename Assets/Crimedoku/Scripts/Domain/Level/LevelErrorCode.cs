@@ -40,6 +40,7 @@ namespace Crimedoku.Domain.Level
         ClueUnknownRoom,
         ClueUnknownObjectType,
         ClueOnBlockedObject,
-        ClueFalseForSolution
+        ClueFalseForSolution,
+        VictimHasClue
     }
 }

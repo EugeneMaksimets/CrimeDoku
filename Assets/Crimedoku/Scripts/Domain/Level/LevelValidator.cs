@@ -46,6 +46,7 @@ namespace Crimedoku.Domain.Level
         // Other errors (no room name, a bad object id, two characters with the same name,
         // a clue about the victim, an unknown character, room or object type,
         // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
+        // VictimHasClue does not block: the victim's clue is just not used.
         // ClueFalseForSolution does not block either: it is found by the last solution rule,
         // so there is nothing after it to block.
         // When you add a new error code, decide on purpose if it goes here or not.
@@ -126,6 +127,8 @@ namespace Crimedoku.Domain.Level
             ValidateClueObjectTypeExists(level, errors);
 
             ValidateOnObjectCluesCanStandOn(level, errors);
+
+            ValidateVictimHasNoClues(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -786,6 +789,32 @@ namespace Crimedoku.Domain.Level
 
                 if (status == ClueStatus.Violated)
                     errors.Add(LevelValidationError.ClueFalseForSolution(clueIndex));
+            }
+        }
+
+        // Rule 17 (first part): the victim owns no clue.
+        // The victim has no clue card: "was alone with the killer" is a fixed UI text,
+        // and the victim's room is checked by its own rule (decision 2026-12-10).
+        // "A clue NAMES the victim as the other character" is rule 30, not this one.
+        // A clue rule, not a solution rule: it does not read the solution, so it runs
+        // even with blocking errors. Not a blocking error itself.
+        // It runs before rule 19, so a false clue of the victim gives only this error.
+        // An owner that is not in the level is not a victim, so it is skipped by itself
+        // (ClueUnknownCharacter reports it).
+        private static void ValidateVictimHasNoClues(LevelData level, List<LevelValidationError> errors)
+        {
+            // A set, not one id: with no victim or with two victims (WrongVictimCount,
+            // a broken level) the rule still checks every victim and does not throw.
+            HashSet<int> victimIds = new HashSet<int>(
+                level.Characters
+                    .Where(character => character.Role == CharacterRole.Victim)
+                    .Select(character => character.Id));
+
+            // "for", not "foreach": we need the index for the error.
+            for (int clueIndex = 0; clueIndex < level.Clues.Count; clueIndex++)
+            {
+                if (victimIds.Contains(level.Clues[clueIndex].CharacterId))
+                    errors.Add(LevelValidationError.VictimHasClue(clueIndex));
             }
         }
 
