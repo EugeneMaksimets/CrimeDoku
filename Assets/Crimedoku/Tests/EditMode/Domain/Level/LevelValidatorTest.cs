@@ -2470,6 +2470,41 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
         }
 
+        [Test]
+        public void Validate_DirectionClueAboutVictim_ReturnsError()
+        {
+            // Arrange
+            // "South of the victim": DirectionFromCharacterClue has IOtherCharacterClue,
+            // so rule 30 works for it without any change in the validator.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new DirectionFromCharacterClue(2, "clue.south_of_victim", 1, Direction.South))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueAboutVictim(0));
+        }
+
+        [Test]
+        public void Validate_DirectionClueAboutUnknownCharacter_ReturnsError()
+        {
+            // Arrange
+            // The same interface gives the "unknown character" rule for free.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new DirectionFromCharacterClue(2, "clue.south_of_nobody", 99, Direction.South))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
         // ---------- Clues: every named character is in the level ----------
 
         [Test]
