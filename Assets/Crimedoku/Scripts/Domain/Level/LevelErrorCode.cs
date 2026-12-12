@@ -39,6 +39,7 @@ namespace Crimedoku.Domain.Level
         ClueUnknownCharacter,
         ClueUnknownRoom,
         ClueUnknownObjectType,
-        ClueOnBlockedObject
+        ClueOnBlockedObject,
+        ClueFalseForSolution
     }
 }

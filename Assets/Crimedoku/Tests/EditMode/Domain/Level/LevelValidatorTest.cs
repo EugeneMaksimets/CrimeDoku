@@ -2301,9 +2301,11 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_ClueAboutSuspect_ReturnsValidResult()
         {
             // Arrange
+            // A NotSameRoomAsClue, so it is true for CorrectSolution (rule 19):
+            // character 2 is in room 2, character 3 in room 1.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new SameRoomAsClue(2, "clue.with_3", 3))
+                .WithClue(new NotSameRoomAsClue(2, "clue.not_with_3", 3))
                 .Build();
 
             // Act
@@ -2337,7 +2339,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
                 .WithClue(new InRoomClue(2, "clue.room", 2))
-                .WithClue(new SameRoomAsClue(3, "clue.with_2", 2))
+                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
                 .WithClue(new SameRoomAsClue(3, "clue.with_victim", 1))
                 .Build();
 
@@ -2548,7 +2550,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
                 .WithClue(new InRoomClue(2, "clue.room", 2))
-                .WithClue(new SameRoomAsClue(3, "clue.with_2", 2))
+                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
                 .Build();
 
             // Act
@@ -2620,7 +2622,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
                 .WithClue(new InRoomClue(2, "clue.room", 2))
-                .WithClue(new SameRoomAsClue(3, "clue.with_2", 2))
+                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
                 .WithClue(new InRoomClue(99, "clue.room", 1))
                 .Build();
 
@@ -2745,10 +2747,12 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // "In a corner of his room": RoomId is null, there is no room to check.
+            // Both are true for CorrectSolution (rule 19): 3 at (0, 2) is in a corner of room 1,
+            // 2 at (2, 1) has walls only in the East, so it is not in a corner.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new RoomCornerClue(2, "clue.any_corner"))
-                .WithClue(new NotRoomCornerClue(3, "clue.not_any_corner"))
+                .WithClue(new RoomCornerClue(3, "clue.any_corner"))
+                .WithClue(new NotRoomCornerClue(2, "clue.not_any_corner"))
                 .Build();
 
             // Act
@@ -2851,10 +2855,12 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_CluesAboutTypeOnMap_ReturnsValidResult()
         {
             // Arrange
+            // Both clues are true for this solution (rule 19): 2 is on the sofa,
+            // 3 is in room 1, behind the wall from the sofa.
             LevelData level = CreateLevelWithSofa()
-                .WithSolution(CorrectSolution)
+                .WithSolution(SolutionWithCharacter2OnSofa)
                 .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
-                .WithClue(new NextToObjectClue(3, "clue.near_sofa", TestObjectTypes.Sofa.Id))
+                .WithClue(new NotNextToObjectClue(3, "clue.not_near_sofa", TestObjectTypes.Sofa.Id))
                 .Build();
 
             // Act
@@ -2922,7 +2928,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Like a level loaded from a file. Guards "compare the Ids, not the type objects".
             LevelData level = CreateSolvedLevel()
                 .WithObject(1, new MapObjectType(TestObjectTypes.Sofa.Id, true), (1, 2))
-                .WithSolution(CorrectSolution)
+                .WithSolution(SolutionWithCharacter2OnSofa)
                 .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
                 .Build();
 
@@ -2939,9 +2945,9 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             // The bad clue is the third one: catches "the index is always 0" bugs.
             LevelData level = CreateLevelWithSofa()
-                .WithSolution(CorrectSolution)
+                .WithSolution(SolutionWithCharacter2OnSofa)
                 .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
-                .WithClue(new InRoomClue(3, "clue.room", 2))
+                .WithClue(new InRoomClue(3, "clue.room", 1))
                 .WithClue(new NextToObjectClue(3, "clue.near_rug", TestObjectTypes.Rug.Id))
                 .Build();
 
@@ -3003,7 +3009,7 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             LevelData level = CreateLevelWithSofaAndTable()
-                .WithSolution(CorrectSolution)
+                .WithSolution(SolutionWithCharacter2OnSofa)
                 .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
                 .Build();
 
@@ -3070,9 +3076,11 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // "Did not stand next to the table" is a normal clue, like "next to the table".
+            // About character 3: it is in room 1, far from the table, so the clue is true
+            // (rule 19). Character 2 stands right below the table.
             LevelData level = CreateLevelWithSofaAndTable()
                 .WithSolution(CorrectSolution)
-                .WithClue(new NotNextToObjectClue(2, "clue.not_near_table", TestObjectTypes.Table.Id))
+                .WithClue(new NotNextToObjectClue(3, "clue.not_near_table", TestObjectTypes.Table.Id))
                 .Build();
 
             // Act
@@ -3144,10 +3152,12 @@ namespace Crimedoku.Tests.Domain.Level
         {
             // Arrange
             // The bad clue is the third one: catches "the index is always 0" bugs.
+            // The first two clues are true for the solution (2 sits on the sofa,
+            // the table is its East neighbour), so they give no ClueFalseForSolution.
             LevelData level = CreateLevelWithSofaAndTable()
-                .WithSolution(CorrectSolution)
+                .WithSolution(SolutionWithCharacter2OnSofa)
                 .WithClue(new OnObjectClue(2, "clue.on_sofa", TestObjectTypes.Sofa.Id))
-                .WithClue(new NextToObjectClue(3, "clue.near_table", TestObjectTypes.Table.Id))
+                .WithClue(new NextToObjectClue(2, "clue.near_table", TestObjectTypes.Table.Id))
                 .WithClue(new OnObjectClue(3, "clue.on_table", TestObjectTypes.Table.Id))
                 .Build();
 
@@ -3201,6 +3211,179 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.ClueOnBlockedObject(0));
         }
 
+        // ---------- Rule 19: every clue is true for the solution ----------
+        // CorrectSolution: victim 1 at (1, 0) and 2 at (2, 1) in room 2, 3 at (0, 2) in room 1.
+
+        [Test]
+        public void Validate_CluesTrueForSolution_ReturnsValidResult()
+        {
+            // Arrange
+            // Three different kinds of clues, all true: the rule asks each clue itself.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
+                .WithClue(new MapCornerClue(3, "clue.map_corner"))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_FalseClueNotFirst_ReturnsItsIndex()
+        {
+            // Arrange
+            // Character 3 is in room 1, not in room 2. The false clue is the third one:
+            // catches "the index is always 0" bugs.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new MapCornerClue(3, "clue.map_corner"))
+                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueFalseForSolution(2));
+        }
+
+        [Test]
+        public void Validate_TwoFalseClues_ReturnsErrorForEach()
+        {
+            // Arrange
+            // We do not stop at the first false clue: the designer sees all of them.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .WithClue(new SameRoomAsClue(2, "clue.with_3", 3))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ClueFalseForSolution(0));
+            AssertHasError(result, LevelValidationError.ClueFalseForSolution(1));
+        }
+
+        [Test]
+        public void Validate_ClueWithUnknownRoom_ReturnsOnlyUnknownRoomError()
+        {
+            // Arrange
+            // "In room 9" is always false, but the real reason is "no room 9".
+            // One problem, one error: rule 19 skips a clue that already has an error.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_ClueWithUnknownObjectType_ReturnsOnlyUnknownTypeError()
+        {
+            // Arrange
+            // No rug on the map: "on the rug" is always false. Only the real reason is reported.
+            LevelData level = CreateLevelWithSofa()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_rug", TestObjectTypes.Rug.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
+        [Test]
+        public void Validate_OnTableClue_ReturnsOnlyBlockedObjectError()
+        {
+            // Arrange
+            // "On the table" is always false: ClueOnBlockedObject already says why.
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new OnObjectClue(2, "clue.on_table", TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueOnBlockedObject(0));
+        }
+
+        [Test]
+        public void Validate_FalseClueAboutVictim_ReturnsOnlyClueAboutVictimError()
+        {
+            // Arrange
+            // "3 in one room with the victim" is false too (3 is in room 1),
+            // but rule 30 already reports this clue.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new SameRoomAsClue(3, "clue.with_victim", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueAboutVictim(0));
+        }
+
+        [Test]
+        public void Validate_ClueOwnerNotInSolution_ReturnsOnlyCharacterNotInSolution()
+        {
+            // Arrange
+            // Character 3 has no cell, so its clue answers Unknown, not Violated.
+            // Unknown is not an error: CharacterNotInSolution already tells the reason.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution((1, 1, 0), (2, 2, 1))
+                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        [Test]
+        public void Validate_FalseClueAndBlockingError_ReturnsOnlyBlockingError()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // Rule 19 is a solution rule, so it does not run, and the false clue is not reported.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongCharacterCount(4, 3));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".
@@ -3212,6 +3395,21 @@ namespace Crimedoku.Tests.Domain.Level
             (1, 1, 0),
             (2, 2, 1),
             (3, 0, 2)
+        };
+
+        // Another correct answer for CreateSolvedLevel, for tests with
+        // CreateLevelWithSofa: character 2 sits on the sofa (1, 2).
+        // The victim 1 and character 2 are alone in room 2, character 3 is in room 1.
+        // Nobody stands on the table (2, 2) of CreateLevelWithSofaAndTable.
+        //     y=2   .  [2] T
+        //     y=1  [3]  .  .
+        //     y=0   .   . [1]
+        //          x=0 x=1 x=2
+        private static readonly (int characterId, int x, int y)[] SolutionWithCharacter2OnSofa =
+        {
+            (1, 2, 0),
+            (2, 1, 2),
+            (3, 0, 1)
         };
 
         // A correct 3 x 3 map: room 1 is the column x = 0, room 2 is the rest.

@@ -252,6 +252,14 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ClueOnBlockedObject, clueIndex: clueIndex);
         }
 
+        // Rule 19: a clue is false for the solution of the level designer.
+        // Then the level has no correct answer: an honest player would still see a red clue.
+        // Only ClueIndex: the clue itself says what is wrong.
+        public static LevelValidationError ClueFalseForSolution(int clueIndex)
+        {
+            return new LevelValidationError(LevelErrorCode.ClueFalseForSolution, clueIndex: clueIndex);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -294,6 +302,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ClueUnknownRoom => $"Clue {ClueIndex} uses room {RoomId}, but the level has no such room.",
                 LevelErrorCode.ClueUnknownObjectType => $"Clue {ClueIndex} uses an object type that no object on the map has.",
                 LevelErrorCode.ClueOnBlockedObject => $"Clue {ClueIndex} puts a character on an object type nobody can stand on.",
+                LevelErrorCode.ClueFalseForSolution => $"Clue {ClueIndex} is false for the level solution.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

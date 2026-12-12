@@ -46,6 +46,8 @@ namespace Crimedoku.Domain.Level
         // Other errors (no room name, a bad object id, two characters with the same name,
         // a clue about the victim, an unknown character, room or object type,
         // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
+        // ClueFalseForSolution does not block either: it is found by the last solution rule,
+        // so there is nothing after it to block.
         // When you add a new error code, decide on purpose if it goes here or not.
         private static readonly HashSet<LevelErrorCode> BlockingErrorCodes =
             new HashSet<LevelErrorCode>
@@ -138,6 +140,10 @@ namespace Crimedoku.Domain.Level
                 ValidateSolutionOneCharacterPerRow(level, errors);
                 ValidateSolutionOneCharacterPerColumn(level, errors);
                 ValidateVictimAloneWithKiller(level, errors);
+
+                // Last: it skips clues that already have an error,
+                // so all other clue errors must be in the list before it.
+                ValidateCluesTrueForSolution(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -754,6 +760,35 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule 19: every clue is true for the solution of the level designer.
+        // A false clue means the level has no correct answer: the player places everybody
+        // honestly, and the clue is still red.
+        // It is a solution rule: it reads level.Solution, so it runs only without
+        // blocking errors (with a broken map or two victims the answers are only noise).
+        // Only Violated is an error. Unknown on the full solution means the owner or
+        // the other character has no cell or is not in the level, and other rules
+        // already report that (CharacterNotInSolution, ClueUnknownCharacter).
+        // One problem, one error: a clue that already has an error is skipped.
+        // For example, "in room 9" with no room 9 is always false, but ClueUnknownRoom
+        // already tells the designer the real reason.
+        private static void ValidateCluesTrueForSolution(LevelData level, List<LevelValidationError> errors)
+        {
+            // "for", not "foreach": we need the index for the error.
+            for (int clueIndex = 0; clueIndex < level.Clues.Count; clueIndex++)
+            {
+                if (HasClueError(clueIndex, errors))
+                    continue;
+
+                Clue clue = level.Clues[clueIndex];
+
+                // Each clue knows its own rule, so a new kind of clue needs no change here.
+                ClueStatus status = clue.Evaluate(level, level.Solution);
+
+                if (status == ClueStatus.Violated)
+                    errors.Add(LevelValidationError.ClueFalseForSolution(clueIndex));
+            }
+        }
+
         // Is an area (the cells of a room or of an object) one connected piece?
         // BFS (breadth-first search), like a flood fill in a paint program:
         // start from one cell of the area and "flood" into neighbour cells of the same area.
@@ -795,6 +830,20 @@ namespace Crimedoku.Domain.Level
         private static bool IsObjectInsideGrid(GridData grid, MapObject mapObject)
         {
             return mapObject.Positions.All(position => grid.IsInside(position));
+        }
+
+        // True if some rule already reported a problem with this clue.
+        // Errors that are not about clues have ClueIndex null, and "null == 3" is false,
+        // so they never match.
+        private static bool HasClueError(int clueIndex, List<LevelValidationError> errors)
+        {
+            foreach (LevelValidationError error in errors)
+            {
+                if (error.ClueIndex == clueIndex)
+                    return true;
+            }
+
+            return false;
         }
 
         // True if no blocking error was found (see BlockingErrorCodes).
