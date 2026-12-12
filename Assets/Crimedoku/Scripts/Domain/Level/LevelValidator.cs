@@ -37,6 +37,13 @@ namespace Crimedoku.Domain.Level
         // With 1 there is no killer, with 3 or more it is not clear who the killer is.
         public const int VictimRoomCharacterCount = 2;
 
+        // Rule 17 (second part) and rule 29: how many clues one suspect owns.
+        // At least 1: without a clue the suspect's card is empty, the player has nothing to think about.
+        // At most 3: all clues of a suspect are joined into one sentence on the card,
+        // and more than 3 do not fit (decision 2026-12-10).
+        public const int MinCluesPerSuspect = 1;
+        public const int MaxCluesPerSuspect = 3;
+
         // Errors that block the solution rules. If the level has one of them,
         // the solution is not checked at all. An error blocks if:
         // 1) the solution rules read this data, and the data is broken
@@ -47,6 +54,7 @@ namespace Crimedoku.Domain.Level
         // a clue about the victim, an unknown character, room or object type,
         // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
         // VictimHasClue does not block: the victim's clue is just not used.
+        // SuspectClueCountOutOfRange does not block: the solution does not depend on it.
         // ClueFalseForSolution does not block either: it is found by the last solution rule,
         // so there is nothing after it to block.
         // When you add a new error code, decide on purpose if it goes here or not.
@@ -129,6 +137,8 @@ namespace Crimedoku.Domain.Level
             ValidateOnObjectCluesCanStandOn(level, errors);
 
             ValidateVictimHasNoClues(level, errors);
+
+            ValidateEverySuspectHasOneToThreeClues(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -815,6 +825,51 @@ namespace Crimedoku.Domain.Level
             {
                 if (victimIds.Contains(level.Clues[clueIndex].CharacterId))
                     errors.Add(LevelValidationError.VictimHasClue(clueIndex));
+            }
+        }
+
+        // Rule 17 (second part) and rule 29: every suspect owns from MinCluesPerSuspect
+        // to MaxCluesPerSuspect clues. One error per suspect, not per extra clue:
+        // four clues of Anna are one problem.
+        // The victim is not checked here: it must own no clues (ValidateVictimHasNoClues).
+        // A clue rule, not a solution rule: it does not read the solution, so it runs
+        // even with blocking errors.
+        private static void ValidateEverySuspectHasOneToThreeClues(LevelData level, List<LevelValidationError> errors)
+        {
+            // How many clues each character owns: one pass over the clues,
+            // then each suspect is one fast lookup. A character with no clues is not
+            // in the dictionary, TryGetValue then gives 0.
+            Dictionary<int, int> countCluesById = new Dictionary<int, int>();
+            foreach (Clue clue in level.Clues)
+            {
+                countCluesById.TryGetValue(clue.CharacterId, out int count);
+                countCluesById[clue.CharacterId] = ++count;
+            }
+
+            // Ids used by two or more characters (the same trick as in ValidateCharacterIdsAreUnique).
+            // A clue keeps only an id, so with a repeated id we can not say whose clue it is,
+            // and "how many clues has character 1" has no answer.
+            HashSet<int> seenIds = new HashSet<int>();
+            HashSet<int> repeatedIds = new HashSet<int>();
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!seenIds.Add(character.Id))
+                    repeatedIds.Add(character.Id);
+            }
+
+            foreach (CharacterData character in level.Characters)
+            {
+                if (character.Role != CharacterRole.Suspect)
+                    continue;
+
+                // Already reported as DuplicateCharacterId: one problem, one error.
+                if (repeatedIds.Contains(character.Id))
+                    continue;
+
+                countCluesById.TryGetValue(character.Id, out int clueCount);
+
+                if (clueCount < MinCluesPerSuspect || clueCount > MaxCluesPerSuspect)
+                    errors.Add(LevelValidationError.SuspectClueCountOutOfRange(character.Id, clueCount));
             }
         }
 

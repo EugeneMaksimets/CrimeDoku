@@ -271,7 +271,13 @@ namespace Crimedoku.Tests.Domain.Checking
         public void Check_NoClues_NoStatuses()
         {
             // Arrange
-            LevelData level = CreateLevel();
+            // WithoutDefaultClues: LevelBuilder adds an always-true clue for every
+            // suspect, and here we need a level with no clues at all.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithCharacters(TestCharacters.CreateMany(1, 2, 3))
+                .WithoutDefaultClues()
+                .Build();
             PlacementState state = new PlacementState(level);
 
             // Act

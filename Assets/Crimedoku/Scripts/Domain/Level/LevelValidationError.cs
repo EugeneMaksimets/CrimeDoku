@@ -29,6 +29,9 @@ namespace Crimedoku.Domain.Level
         public int? CharacterId { get; }
         public int? ObjectId { get; }
 
+        // How many clues a suspect owns (SuspectClueCountOutOfRange).
+        public int? ClueCount { get; }
+
         // The index of the clue in level.Clues. Clues have no id, so the editor
         // finds the clue by its place in the list.
         public int? ClueIndex { get; }
@@ -51,7 +54,8 @@ namespace Crimedoku.Domain.Level
             int? victimCount = null,
             int? characterId = null,
             int? objectId = null,
-            int? clueIndex = null)
+            int? clueIndex = null,
+            int? clueCount = null)
         {
             Code = code;
             Position = position;
@@ -67,6 +71,7 @@ namespace Crimedoku.Domain.Level
             CharacterId = characterId;
             ObjectId = objectId;
             ClueIndex = clueIndex;
+            ClueCount = clueCount;
         }
 
         public static LevelValidationError GridNotSquare(int width, int height)
@@ -268,6 +273,17 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.VictimHasClue, clueIndex: clueIndex);
         }
 
+        // Rule 17 (second part) and rule 29: a suspect owns too few or too many clues.
+        // CharacterId says whom to fix, ClueCount says how many clues there are now
+        // (0 = "add a clue", 4 = "remove one").
+        public static LevelValidationError SuspectClueCountOutOfRange(int characterId, int clueCount)
+        {
+            return new LevelValidationError(
+                LevelErrorCode.SuspectClueCountOutOfRange,
+                characterId: characterId,
+                clueCount: clueCount);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -312,6 +328,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ClueOnBlockedObject => $"Clue {ClueIndex} puts a character on an object type nobody can stand on.",
                 LevelErrorCode.ClueFalseForSolution => $"Clue {ClueIndex} is false for the level solution.",
                 LevelErrorCode.VictimHasClue => $"Clue {ClueIndex} belongs to the victim, but the victim can not have clues.",
+                LevelErrorCode.SuspectClueCountOutOfRange => $"Suspect {CharacterId} has {ClueCount} clues, but must have from {LevelValidator.MinCluesPerSuspect} to {LevelValidator.MaxCluesPerSuspect}.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };
@@ -334,7 +351,8 @@ namespace Crimedoku.Domain.Level
                 && VictimCount == other.VictimCount
                 && CharacterId == other.CharacterId
                 && ObjectId == other.ObjectId
-                && ClueIndex == other.ClueIndex;
+                && ClueIndex == other.ClueIndex
+                && ClueCount == other.ClueCount;
         }
 
         public override bool Equals(object obj)
@@ -362,6 +380,7 @@ namespace Crimedoku.Domain.Level
             hash.Add(CharacterId);
             hash.Add(ObjectId);
             hash.Add(ClueIndex);
+            hash.Add(ClueCount);
             return hash.ToHashCode();
         }
 

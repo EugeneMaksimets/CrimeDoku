@@ -3526,6 +3526,161 @@ namespace Crimedoku.Tests.Domain.Level
             AssertHasError(result, LevelValidationError.VictimHasClue(1));
         }
 
+        // ---------- Rules 17 and 29: every suspect owns 1 to 3 clues ----------
+        // WithoutDefaultClues: LevelBuilder would add a clue for every suspect.
+        // FakeClue is always Satisfied, so rule 19 stays quiet and only the count matters.
+        // The default cast: 1 is the victim, 2 and 3 are suspects.
+
+        [Test]
+        public void Validate_OneAndThreeCluesPerSuspect_ReturnsValidResult()
+        {
+            // Arrange
+            // Both limits: 1 (the minimum) and 3 (the maximum) are allowed.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithClue(new FakeClue(3, "clue.3b"))
+                .WithClue(new FakeClue(3, "clue.3c"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_SuspectWithoutClues_ReturnsError()
+        {
+            // Arrange
+            // Character 3 has no clue: an empty card.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SuspectClueCountOutOfRange(3, 0));
+        }
+
+        [Test]
+        public void Validate_SuspectWithFourClues_ReturnsOneError()
+        {
+            // Arrange
+            // Four clues are one problem, not one error per extra clue.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeClue(2, "clue.2b"))
+                .WithClue(new FakeClue(2, "clue.2c"))
+                .WithClue(new FakeClue(2, "clue.2d"))
+                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.SuspectClueCountOutOfRange(2, 4));
+        }
+
+        [Test]
+        public void Validate_TwoSuspectsWithoutClues_ReturnsErrorForEach()
+        {
+            // Arrange
+            // The rule must not stop at the first suspect.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.SuspectClueCountOutOfRange(2, 0));
+            AssertHasError(result, LevelValidationError.SuspectClueCountOutOfRange(3, 0));
+        }
+
+        [Test]
+        public void Validate_VictimClue_IsNotCountedForSuspects()
+        {
+            // Arrange
+            // The victim's clue is reported by its own rule. It is not counted for anybody:
+            // suspect 2 has 3 clues, and with the victim's clue a wrong count would be 4.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeClue(1, "clue.victim"))
+                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeClue(2, "clue.2b"))
+                .WithClue(new FakeClue(2, "clue.2c"))
+                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.VictimHasClue(0));
+        }
+
+        [Test]
+        public void Validate_SuspectWithoutCluesAndBlockingError_ReturnsBothErrors()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // It stops only the solution rules, not the clue rules.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.WrongCharacterCount(4, 3));
+            AssertHasError(result, LevelValidationError.SuspectClueCountOutOfRange(4, 0));
+        }
+
+        [Test]
+        public void Validate_RepeatedSuspectId_ReturnsOnlyDuplicateIdError()
+        {
+            // Arrange
+            // Two suspects with id 2 (a broken level): we can not say whose clue it is,
+            // so the count rule skips them. DuplicateCharacterId already reports the problem.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(2, "name.other"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateCharacterId(2));
+        }
+
         // ---------- Helpers ----------
 
         // The answer for CreateSolvedLevel: "character id, x, y".

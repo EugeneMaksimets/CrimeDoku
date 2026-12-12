@@ -41,6 +41,7 @@ namespace Crimedoku.Domain.Level
         ClueUnknownObjectType,
         ClueOnBlockedObject,
         ClueFalseForSolution,
-        VictimHasClue
+        VictimHasClue,
+        SuspectClueCountOutOfRange
     }
 }

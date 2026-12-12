@@ -1070,5 +1070,48 @@ namespace Crimedoku.Tests.Domain.Level
             StringAssert.Contains("7", text);
             StringAssert.DoesNotContain("Unknown error", text);
         }
+
+        [Test]
+        public void SuspectClueCountOutOfRange_SetsCodeCharacterAndCount()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.SuspectClueCountOutOfRange(3, 4);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.SuspectClueCountOutOfRange, error.Code);
+            Assert.AreEqual(3, error.CharacterId);
+            Assert.AreEqual(4, error.ClueCount);
+            Assert.IsNull(error.ClueIndex);
+        }
+
+        [Test]
+        public void SuspectClueCountOutOfRange_DifferentCounts_AreNotEqual()
+        {
+            // ClueCount is a new field: it must be part of Equals.
+            Assert.AreNotEqual(
+                LevelValidationError.SuspectClueCountOutOfRange(3, 0),
+                LevelValidationError.SuspectClueCountOutOfRange(3, 4));
+        }
+
+        [Test]
+        public void SuspectClueCountOutOfRange_SameValues_HaveSameHashCode()
+        {
+            // ClueCount is a new field: equal errors must have equal hash codes.
+            Assert.AreEqual(
+                LevelValidationError.SuspectClueCountOutOfRange(3, 4).GetHashCode(),
+                LevelValidationError.SuspectClueCountOutOfRange(3, 4).GetHashCode());
+        }
+
+        [Test]
+        public void SuspectClueCountOutOfRange_ToString_ContainsCharacterAndCount()
+        {
+            // Act
+            string text = LevelValidationError.SuspectClueCountOutOfRange(3, 4).ToString();
+
+            // Assert
+            StringAssert.Contains("3", text);
+            StringAssert.Contains("4", text);
+            StringAssert.DoesNotContain("Unknown error", text);
+        }
     }
 }

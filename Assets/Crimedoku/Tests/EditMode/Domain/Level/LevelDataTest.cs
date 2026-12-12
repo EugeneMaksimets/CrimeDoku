@@ -778,24 +778,98 @@ namespace Crimedoku.Tests.Domain.Level
             Clue second = new FakeClue(1, "clue.a");
 
             // Act
+            // WithoutDefaultClues: only the test's clues, so the list is easy to compare.
             LevelData level = new LevelBuilder(3, 3)
                 .WithBackgroundRoom(1)
                 .WithClue(first)
                 .WithClue(second)
+                .WithoutDefaultClues()
                 .Build();
 
             // Assert
             CollectionAssert.AreEqual(new[] { first, second }, level.Clues);
         }
 
+        // ---------- LevelBuilder: default clues ----------
+        // The default cast of a 3 x 3 level: 1 is the victim, 2 and 3 are suspects.
+
         [Test]
-        public void LevelBuilder_NoWithClue_LevelHasNoClues()
+        public void LevelBuilder_NoWithClue_EverySuspectGetsOneDefaultClue()
         {
             // Act
             LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
 
             // Assert
+            // Rule 17: every suspect needs a clue, the victim must have none.
+            CollectionAssert.AreEqual(new[] { 2, 3 }, level.Clues.Select(clue => clue.CharacterId));
+        }
+
+        [Test]
+        public void LevelBuilder_DefaultClue_IsAlwaysSatisfied()
+        {
+            // Arrange
+            // Nobody is placed: a real clue would say Unknown. The default one must be
+            // true for any positions, so rule 19 never reports it.
+            LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+
+            // Act
+            ClueStatus status = level.Clues[0].Evaluate(level, level.Solution);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Satisfied, status);
+        }
+
+        [Test]
+        public void LevelBuilder_SuspectWithTestClue_GetsNoDefaultClue()
+        {
+            // Arrange
+            Clue testClue = new FakeClue(2, "clue.test");
+
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithClue(testClue)
+                .Build();
+
+            // Assert
+            // The test's clue stays first (its index does not change), then the default
+            // clue of character 3 only.
+            Assert.AreEqual(2, level.Clues.Count);
+            Assert.AreSame(testClue, level.Clues[0]);
+            Assert.AreEqual(3, level.Clues[1].CharacterId);
+        }
+
+        [Test]
+        public void LevelBuilder_WithoutDefaultClues_LevelHasNoClues()
+        {
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithoutDefaultClues()
+                .Build();
+
+            // Assert
             Assert.AreEqual(0, level.Clues.Count);
+        }
+
+        [Test]
+        public void LevelBuilder_SuspectWithVictimId_GetsNoDefaultClue()
+        {
+            // Arrange
+            // A broken level: a suspect has the victim's id 1 (DuplicateCharacterId).
+            // A default clue for id 1 would belong to the victim and give a second error.
+
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(1, "name.other"),
+                    TestCharacters.Create(2))
+                .Build();
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2 }, level.Clues.Select(clue => clue.CharacterId));
         }
 
         // ---------- Helpers ----------

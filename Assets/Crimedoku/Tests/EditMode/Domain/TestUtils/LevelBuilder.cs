@@ -25,9 +25,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// many test levels are broken on purpose and have no correct solution at all.
     /// LevelValidator checks the solution only when the map has no blocking errors,
     /// so tests with such errors do not get errors about the solution.
-    /// Clues: if a test does not call WithClue, the level has no clues.
-    /// LevelValidator does not check clues yet, so this gives no errors today.
-    /// When the rule "every suspect has a clue" comes, this default will need to change.
+    /// Clues: every suspect that has no clue from the test gets one default clue,
+    /// a FakeClue that is always Satisfied. So a test about rooms does not get errors
+    /// from "every suspect has 1 to 3 clues" (rule 17), and the clue is true for any
+    /// solution (rule 19). FakeClue names no room, object or other character,
+    /// so no other clue rule sees it. Default clues come after the test's clues,
+    /// so the indexes of the test's clues do not change.
+    /// The victim never gets a default clue (it can not own clues).
+    /// Use WithoutDefaultClues to test the clue count rules themselves.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -56,6 +61,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // Objects in the order of WithObject and WithBlockedCell calls.
         // Empty list = a level without objects.
         private readonly List<MapObject> _objects = new List<MapObject>();
+
+        // false after WithoutDefaultClues: Build() then adds no default clues.
+        private bool _addDefaultClues = true;
 
         // Clues in the order of WithClue calls. Empty list = a level without clues.
         private readonly List<Clue> _clues = new List<Clue>();
@@ -162,6 +170,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        // Turns off the default clues (see the summary of the class).
+        // Then the level has only the clues of WithClue calls, maybe none at all.
+        public LevelBuilder WithoutDefaultClues()
+        {
+            _addDefaultClues = false;
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -181,7 +197,37 @@ namespace Crimedoku.Tests.Domain.TestUtils
             // After the background room is painted: it needs a name too.
             RoomInfo[] roomInfos = _roomInfos ?? CreateDefaultRoomInfos();
 
-            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, _clues, new Solution(_solution));
+            List<Clue> clues = _addDefaultClues ? AddDefaultClues(characters) : _clues;
+
+            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, clues, new Solution(_solution));
+        }
+
+        // The test's clues, then one always-true FakeClue for every suspect
+        // that has no clue yet (see the summary of the class).
+        // A new list: Build() can be called twice, and _clues must not grow.
+        private List<Clue> AddDefaultClues(CharacterData[] characters)
+        {
+            List<Clue> clues = new List<Clue>(_clues);
+
+            // Ids that already have a clue. The victim's ids are here from the start:
+            // in a broken level a suspect can have the victim's id (DuplicateCharacterId),
+            // and a default clue would then give a second, confusing error (VictimHasClue).
+            HashSet<int> skippedIds = new HashSet<int>(_clues.Select(clue => clue.CharacterId));
+            foreach (CharacterData character in characters)
+            {
+                if (character.Role == CharacterRole.Victim)
+                    skippedIds.Add(character.Id);
+            }
+
+            foreach (CharacterData character in characters)
+            {
+                // Add returns false for an id that is already in the set,
+                // so two suspects with one id (a broken level) get one clue, not two.
+                if (character.Role == CharacterRole.Suspect && skippedIds.Add(character.Id))
+                    clues.Add(new FakeClue(character.Id, "clue.default." + character.Id));
+            }
+
+            return clues;
         }
 
         // One name for every room id in the grid: "room.1", "room.2"...
