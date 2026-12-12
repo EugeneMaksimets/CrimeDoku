@@ -319,5 +319,114 @@ namespace Crimedoku.Tests.Domain.Grid
                 data.GetNeighboursInSameRoom(new GridPosition(1, 1));
             });
         }
+
+        // ---------- IsOnSide ----------
+        // A 3 x 3 grid: X = 0..2, Y = 0..2. Y = 0 is the South row, X = 0 is the West column.
+
+        [TestCase(1, 2, Direction.North)]
+        [TestCase(1, 0, Direction.South)]
+        [TestCase(2, 1, Direction.East)]
+        [TestCase(0, 1, Direction.West)]
+        public void IsOnSide_CellOnThatSide_ReturnsTrue(int x, int y, Direction side)
+        {
+            // Arrange
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            bool result = data.IsOnSide(new GridPosition(x, y), side);
+
+            // Assert
+            Assert.IsTrue(result);
+        }
+
+        [TestCase(Direction.North)]
+        [TestCase(Direction.South)]
+        [TestCase(Direction.East)]
+        public void IsOnSide_WestCellAndOtherSide_ReturnsFalse(Direction side)
+        {
+            // Arrange
+            // (0, 1) is on the West side only: the middle of the West column.
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            bool result = data.IsOnSide(new GridPosition(0, 1), side);
+
+            // Assert
+            Assert.IsFalse(result);
+        }
+
+        [TestCase(Direction.South, true)]
+        [TestCase(Direction.West, true)]
+        [TestCase(Direction.North, false)]
+        [TestCase(Direction.East, false)]
+        public void IsOnSide_SouthWestCorner_OnlySouthAndWest(Direction side, bool expected)
+        {
+            // Arrange
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            bool result = data.IsOnSide(new GridPosition(0, 0), side);
+
+            // Assert
+            Assert.AreEqual(expected, result);
+        }
+
+        [TestCase(Direction.North)]
+        [TestCase(Direction.South)]
+        [TestCase(Direction.East)]
+        [TestCase(Direction.West)]
+        public void IsOnSide_CenterCell_ReturnsFalse(Direction side)
+        {
+            // Arrange
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            bool result = data.IsOnSide(new GridPosition(1, 1), side);
+
+            // Assert
+            Assert.IsFalse(result);
+        }
+
+        [Test]
+        public void IsOnSide_GridNotSquare_UsesHeightForNorthAndWidthForEast()
+        {
+            // Arrange
+            // 3 wide, 5 high. Catches a mix-up of Width and Height.
+            GridData data = new GridData(new GridCell[3, 5]);
+
+            // Act & Assert
+            Assert.IsTrue(data.IsOnSide(new GridPosition(1, 4), Direction.North));
+            Assert.IsFalse(data.IsOnSide(new GridPosition(1, 2), Direction.North));
+            Assert.IsTrue(data.IsOnSide(new GridPosition(2, 1), Direction.East));
+            Assert.IsFalse(data.IsOnSide(new GridPosition(1, 3), Direction.North));
+        }
+
+        [Test]
+        public void IsOnSide_PositionOutsideGrid_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(
+                () => data.IsOnSide(new GridPosition(3, 0), Direction.East));
+
+            // Assert
+            Assert.AreEqual("position", exception.ParamName);
+        }
+
+        [Test]
+        public void IsOnSide_UnknownDirection_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(
+                () => data.IsOnSide(new GridPosition(0, 0), (Direction)99));
+
+            // Assert
+            Assert.AreEqual("side", exception.ParamName);
+        }
     }
 }

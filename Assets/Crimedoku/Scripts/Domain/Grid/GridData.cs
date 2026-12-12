@@ -43,6 +43,39 @@ namespace Crimedoku.Domain.Grid
             position.Y < Height;
         }
 
+        // Is the cell in the outer row or column on this side of the map?
+        // West = the first column (X = 0), North = the top row (Y = Height - 1).
+        // All "edge of the map" clues use this method, so the rules are in one place:
+        // a corner is "on a North or South side AND on an East or West side",
+        // "at the edge" is "on any side".
+        // Width and Height, not one N: a grid that is not square is a level error,
+        // not an exception, and the answer must still be right for it.
+        // Throws for a position outside the grid and for an unknown Direction:
+        // both are bugs in the code. Call IsInside first if the position can be outside.
+        public bool IsOnSide(GridPosition position, Direction side)
+        {
+            if (!IsInside(position))
+                throw new ArgumentOutOfRangeException(nameof(position), $"Position {position} is outside the grid");
+
+            switch (side)
+            {
+                case Direction.North:
+                    return position.Y == Height - 1;
+
+                case Direction.South:
+                    return position.Y == 0;
+
+                case Direction.East:
+                    return position.X == Width - 1;
+
+                case Direction.West:
+                    return position.X == 0;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(side), "Direction is not a valid direction");
+            }
+        }
+
         // Throws an exception for a position outside the grid.
         // Call IsInside first if the position can be outside.
         public GridCell GetCell(GridPosition position)
