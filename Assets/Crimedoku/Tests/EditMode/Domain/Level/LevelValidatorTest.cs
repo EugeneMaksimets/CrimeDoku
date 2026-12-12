@@ -3049,6 +3049,79 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void Validate_NotOnObjectClueAboutTable_ReturnsError()
+        {
+            // Arrange
+            // "Did not sit on the table" is always true, so it is useless (decision 2026-12-12).
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotOnObjectClue(2, "clue.not_on_table", TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueOnBlockedObject(0));
+        }
+
+        [Test]
+        public void Validate_NotNextToObjectClueAboutTable_ReturnsValidResult()
+        {
+            // Arrange
+            // "Did not stand next to the table" is a normal clue, like "next to the table".
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotNextToObjectClue(2, "clue.not_near_table", TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_NotOnObjectClueAboutSofa_ReturnsValidResult()
+        {
+            // Arrange
+            // A sofa can be stood on: the rule must not report every NotOnObjectClue.
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotOnObjectClue(2, "clue.not_on_sofa", TestObjectTypes.Sofa.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [TestCase("not_on")]
+        [TestCase("not_near")]
+        public void Validate_NegativeObjectClueAboutUnknownType_ReturnsOnlyUnknownTypeError(string kind)
+        {
+            // Arrange
+            // No rug on the map. Both new classes are IObjectTypeClue, so the rule
+            // ClueUnknownObjectType works for them without any change in the validator.
+            Clue clue = kind == "not_on"
+                ? new NotOnObjectClue(2, "clue.not_on_rug", TestObjectTypes.Rug.Id)
+                : new NotNextToObjectClue(2, "clue.not_near_rug", TestObjectTypes.Rug.Id);
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(clue)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownObjectType(0));
+        }
+
+        [Test]
         public void Validate_OnObjectClueAboutUnknownType_ReturnsOnlyUnknownTypeError()
         {
             // Arrange

@@ -2,7 +2,6 @@ using System;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
-using Crimedoku.Domain.MapObjects;
 
 namespace Crimedoku.Domain.Clues
 {
@@ -49,30 +48,12 @@ namespace Crimedoku.Domain.Clues
             if (!cell.HasRoom)
                 return ClueStatus.Violated;
 
-            // Both answers below are final: they depend only on the cell of this character
+            // Both answers are final: they depend only on the cell of this character
             // and on the map. Characters placed later can not change them.
-            // The object under the character, if there is one. Its own cells are skipped below.
-            bool isOnObject = level.TryGetObjectAt(characterPosition, out MapObject characterObject);
-
-            foreach (GridPosition neighbourPosition in level.Grid.GetNeighboursInSameRoom(characterPosition))
-            {
-                // No object on this neighbour cell.
-                if (!level.TryGetObjectAt(neighbourPosition, out MapObject neighbourObject))
-                    continue;
-
-                // Another cell of the same sofa the character sits on: this is "on", not "next to".
-                // "&&" stops at false, so characterObject (null when not on an object) is not read.
-                if (isOnObject && neighbourObject.Id == characterObject.Id)
-                    continue;
-
-                // Compare the Ids, not the type objects (see ObjectTypeId).
-                // One matching neighbour is enough.
-                if (neighbourObject.Type.Id == ObjectTypeId)
-                    return ClueStatus.Satisfied;
-            }
-
-            // We checked every neighbour, and none of them has an object of this type.
-            return ClueStatus.Violated;
+            // The rule itself is in ObjectNeighbours, shared with NotNextToObjectClue.
+            return ObjectNeighbours.IsNextToObjectType(level, characterPosition, ObjectTypeId)
+                ? ClueStatus.Satisfied
+                : ClueStatus.Violated;
         }
     }
 }

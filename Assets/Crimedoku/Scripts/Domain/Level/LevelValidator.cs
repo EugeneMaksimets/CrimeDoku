@@ -725,19 +725,24 @@ namespace Crimedoku.Domain.Level
         }
 
         // "Sat on the table" can never be true: nobody can stand on a table.
-        // "Stood next to the table" is fine, so this rule is only for OnObjectClue.
-        // Here we check the exact class, not IObjectTypeClue: the rule is about
+        // "Did not sit on the table" is always true, so it is useless too (decision 2026-12-12).
+        // "Stood next to the table" is fine, so this rule is only for OnObjectClue
+        // and NotOnObjectClue.
+        // Here we check the exact classes, not IObjectTypeClue: the rule is about
         // the meaning "stands ON the object", not about "the clue has an object type".
         private static void ValidateOnObjectCluesCanStandOn(LevelData level, List<LevelValidationError> errors)
         {
             for (int i = 0; i < level.Clues.Count; i++)
             {
-                if (level.Clues[i] is not OnObjectClue onObjectClue)
+                // Both classes are IObjectTypeClue, so the cast below is safe.
+                if (level.Clues[i] is not (OnObjectClue or NotOnObjectClue))
                     continue;
+
+                string objectTypeId = ((IObjectTypeClue)level.Clues[i]).ObjectTypeId;
 
                 // CanStandOn belongs to the type, so the first object of this type is enough.
                 MapObject mapObject = level.Objects.FirstOrDefault(
-                    obj => obj.Type.Id == onObjectClue.ObjectTypeId);
+                    obj => obj.Type.Id == objectTypeId);
 
                 // No object of this type on the map: ClueUnknownObjectType already
                 // reports it. One problem, one error.
