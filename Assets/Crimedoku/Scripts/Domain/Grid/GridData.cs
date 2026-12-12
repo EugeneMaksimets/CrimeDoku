@@ -76,6 +76,35 @@ namespace Crimedoku.Domain.Grid
             }
         }
 
+        // Is the cell in a corner of its room?
+        // A corner has a "wall" on two sides that touch each other:
+        // North + East, North + West, South + East or South + West.
+        // A wall is the edge of the map or a cell of another room.
+        // Furniture is not a wall: a table is a part of its room.
+        // So "North wall or South wall" AND "East wall or West wall" is the same as
+        // "two walls that touch". North + South alone is not a corner: that is a corridor.
+        // A cell with three walls (the end of a corridor) is a corner too.
+        // All room corner clues use this method, so the rules are in one place.
+        // Throws for a position outside the grid and for a cell without a room:
+        // with no room we can not say where its walls are.
+        public bool IsRoomCorner(GridPosition position)
+        {
+            GridCell cell = GetCell(position);
+
+            if (!cell.HasRoom)
+                throw new ArgumentException($"The cell {position} has no room.", nameof(position));
+
+            bool hasNorthOrSouthWall =
+                HasWallOn(position, cell.RoomId, Direction.North)
+                || HasWallOn(position, cell.RoomId, Direction.South);
+
+            bool hasEastOrWestWall =
+                HasWallOn(position, cell.RoomId, Direction.East)
+                || HasWallOn(position, cell.RoomId, Direction.West);
+
+            return hasNorthOrSouthWall && hasEastOrWestWall;
+        }
+
         // Throws an exception for a position outside the grid.
         // Call IsInside first if the position can be outside.
         public GridCell GetCell(GridPosition position)
@@ -120,6 +149,18 @@ namespace Crimedoku.Domain.Grid
             }
 
             return neighbours;
+        }
+
+        // Is there a wall on this side of the cell: the edge of the map or another room?
+        // roomId is the room of the cell, IsRoomCorner has already read it,
+        // so we do not read the same cell four times.
+        // A NoRoom neighbour is a wall too: it is not our room.
+        private bool HasWallOn(GridPosition position, int roomId, Direction side)
+        {
+            GridPosition neighbourPosition = position.Neighbour(side);
+
+            // IsInside first: GetCell throws outside the grid.
+            return !IsInside(neighbourPosition) || GetCell(neighbourPosition).RoomId != roomId;
         }
     }
 }

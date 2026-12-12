@@ -428,5 +428,168 @@ namespace Crimedoku.Tests.Domain.Grid
             // Assert
             Assert.AreEqual("side", exception.ParamName);
         }
+
+        // ---------- IsRoomCorner ----------
+        // Map for the IsRoomCorner tests (y = 0 is the bottom row, North is up):
+        //
+        //   y=2 | 1 1 2 2 |
+        //   y=1 | 1 1 1 2 |
+        //   y=0 | 1 1 1 1 |
+        //         x=0 1 2 3
+        //
+        // Room 1 is an L shape, room 2 is the top-right part.
+        private static GridData CreateCornerGrid()
+        {
+            GridCell[,] cells = new GridCell[4, 3];
+            for (int x = 0; x < 4; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                    cells[x, y] = new GridCell(1);
+            }
+
+            cells[3, 1] = new GridCell(2);
+            cells[2, 2] = new GridCell(2);
+            cells[3, 2] = new GridCell(2);
+            return new GridData(cells);
+        }
+
+        // (0, 0), (3, 0), (0, 2): corners of the map, two map edges.
+        // (1, 2): the map edge in the North, room 2 in the East.
+        // (2, 1): room 2 in the North and in the East, no map edge at all.
+        // (3, 1), (2, 2), (3, 2): every cell of room 2 is a corner.
+        [TestCase(0, 0)]
+        [TestCase(3, 0)]
+        [TestCase(0, 2)]
+        [TestCase(1, 2)]
+        [TestCase(2, 1)]
+        [TestCase(3, 1)]
+        [TestCase(2, 2)]
+        [TestCase(3, 2)]
+        public void IsRoomCorner_WallsOnTwoTouchingSides_ReturnsTrue(int x, int y)
+        {
+            // Arrange
+            GridData data = CreateCornerGrid();
+
+            // Act && Assert
+            Assert.IsTrue(data.IsRoomCorner(new GridPosition(x, y)));
+        }
+
+        // (1, 1): no walls at all.
+        // (1, 0), (2, 0): only the South wall (the map edge).
+        // (0, 1): only the West wall.
+        [TestCase(1, 1)]
+        [TestCase(1, 0)]
+        [TestCase(2, 0)]
+        [TestCase(0, 1)]
+        public void IsRoomCorner_NoTwoTouchingWalls_ReturnsFalse(int x, int y)
+        {
+            // Arrange
+            GridData data = CreateCornerGrid();
+
+            // Act && Assert
+            Assert.IsFalse(data.IsRoomCorner(new GridPosition(x, y)));
+        }
+
+        [Test]
+        public void IsRoomCorner_DiagonalCellOfOtherRoom_IsNotWall()
+        {
+            // Arrange
+            // (1, 1) has room 2 on the diagonal (2, 2), but its four sides are room 1.
+            GridData data = CreateCornerGrid();
+
+            // Act && Assert
+            Assert.IsFalse(data.IsRoomCorner(new GridPosition(1, 1)));
+        }
+
+        [Test]
+        public void IsRoomCorner_WallsOnOppositeSidesOnly_ReturnsFalse()
+        {
+            // Arrange
+            //   y=2 | 1 2 1 |
+            //   y=1 | 1 2 1 |
+            //   y=0 | 1 2 1 |
+            // Room 2 is a corridor. (1, 1) has walls in the East and the West,
+            // but not in the North or the South: that is not a corner.
+            GridData data = CreateCorridorGrid();
+
+            // Act && Assert
+            Assert.IsFalse(data.IsRoomCorner(new GridPosition(1, 1)));
+        }
+
+        [Test]
+        public void IsRoomCorner_EndOfCorridorWithThreeWalls_ReturnsTrue()
+        {
+            // Arrange
+            // The same corridor: (1, 0) has walls in the East, the West and the South.
+            GridData data = CreateCorridorGrid();
+
+            // Act && Assert
+            Assert.IsTrue(data.IsRoomCorner(new GridPosition(1, 0)));
+        }
+
+        [Test]
+        public void IsRoomCorner_NeighbourWithoutRoom_IsWall()
+        {
+            // Arrange
+            //   y=2 | 1 1 1 1 |
+            //   y=1 | 1 1 1 1 |
+            //   y=0 | 1 1 0 1 |
+            //         x=0 1 2 3
+            // A broken map: (2, 0) has no room.
+            // (1, 0) has the map edge in the South and the NoRoom cell in the East.
+            // It is a corner only if the NoRoom cell counts as a wall.
+            GridCell[,] cells = new GridCell[4, 3];
+            for (int x = 0; x < 4; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                    cells[x, y] = new GridCell(1);
+            }
+
+            cells[2, 0] = new GridCell(GridCell.NoRoom);
+            GridData data = new GridData(cells);
+
+            // Act && Assert
+            Assert.IsTrue(data.IsRoomCorner(new GridPosition(1, 0)));
+        }
+
+        [Test]
+        public void IsRoomCorner_PositionOutsideGrid_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            GridData data = CreateCornerGrid();
+
+            // Act && Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+            {
+                data.IsRoomCorner(new GridPosition(4, 0));
+            });
+        }
+
+        [Test]
+        public void IsRoomCorner_CellWithoutRoom_ThrowsArgumentException()
+        {
+            // Arrange
+            // new GridCell[,] is filled with NoRoom cells.
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act && Assert
+            Assert.Throws<ArgumentException>(() =>
+            {
+                data.IsRoomCorner(new GridPosition(0, 0));
+            });
+        }
+
+        // Room 2 is the middle column, room 1 is the two other columns.
+        private static GridData CreateCorridorGrid()
+        {
+            GridCell[,] cells = new GridCell[3, 3];
+            for (int x = 0; x < 3; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                    cells[x, y] = new GridCell(x == 1 ? 2 : 1);
+            }
+
+            return new GridData(cells);
+        }
     }
 }

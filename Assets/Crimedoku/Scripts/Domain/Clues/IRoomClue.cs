@@ -8,6 +8,9 @@ namespace Crimedoku.Domain.Clues
     /// </summary>
     public interface IRoomClue
     {
-        int RoomId { get; }
+        // null = the clue CAN name a room, but this one does not
+        // ("was in a corner of his room" instead of "in a corner of the kitchen").
+        // Then there is nothing to check. InRoomClue and NotInRoomClue always name a room.
+        int? RoomId { get; }
     }
 }

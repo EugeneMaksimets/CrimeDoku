@@ -17,6 +17,10 @@ namespace Crimedoku.Domain.Clues
         // The room the character must NOT be in.
         public int RoomId { get; }
 
+        // For IRoomClue: this clue always names a room, so it is never null.
+        // A separate line, so our own RoomId stays a simple int.
+        int? IRoomClue.RoomId => RoomId;
+
         // We do not check that the level has this room: a clue does not know the level.
         // A wrong room id is a mistake of the level designer, LevelValidator reports it.
         // 0 is not allowed: it is GridCell.NoRoom, "not in no room" makes no sense.

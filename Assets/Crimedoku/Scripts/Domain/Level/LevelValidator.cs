@@ -695,8 +695,12 @@ namespace Crimedoku.Domain.Level
                 if (level.Clues[i] is not IRoomClue roomClue)
                     continue;
 
-                if (!roomIds.Contains(roomClue.RoomId))
-                    errors.Add(LevelValidationError.ClueUnknownRoom(i, roomClue.RoomId));
+                // No room named ("in a corner of his room"): nothing to check.
+                if (roomClue.RoomId is not int roomId)
+                    continue;
+
+                if (!roomIds.Contains(roomId))
+                    errors.Add(LevelValidationError.ClueUnknownRoom(i, roomId));
             }
         }
 

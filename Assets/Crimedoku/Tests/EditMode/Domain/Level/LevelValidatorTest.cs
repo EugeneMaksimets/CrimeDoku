@@ -2675,6 +2675,56 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void Validate_RoomCornerClueUnknownRoom_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new RoomCornerClue(2, "clue.attic_corner", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_NotRoomCornerClueUnknownRoom_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotRoomCornerClue(2, "clue.not_attic_corner", 9))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(0, 9));
+        }
+
+        [Test]
+        public void Validate_RoomClueWithoutRoom_ReturnsValidResult()
+        {
+            // Arrange
+            // "In a corner of his room": RoomId is null, there is no room to check.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new RoomCornerClue(2, "clue.any_corner"))
+                .WithClue(new NotRoomCornerClue(3, "clue.not_any_corner"))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
         public void Validate_UnknownRoomNotFirstClue_ReturnsItsIndex()
         {
             // Arrange
