@@ -33,6 +33,12 @@ namespace Crimedoku.Domain.Clues
             ObjectTypeId = objectTypeId;
         }
 
+        // Ordinal ==, like the type check in EvaluateCore: "sofa" and "Sofa" are different types.
+        protected override bool HasSameData(Clue other)
+        {
+            return ObjectTypeId == ((OnObjectClue)other).ObjectTypeId;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // Not on the grid yet (in the hand, or not in the solution): we can not say.

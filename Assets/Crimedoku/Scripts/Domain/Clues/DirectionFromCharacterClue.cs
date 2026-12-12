@@ -48,6 +48,14 @@ namespace Crimedoku.Domain.Clues
             Direction = direction;
         }
 
+        // "South of Anna" and "north of Anna" are different clues: both fields count.
+        protected override bool HasSameData(Clue other)
+        {
+            DirectionFromCharacterClue otherClue = (DirectionFromCharacterClue)other;
+            return OtherCharacterId == otherClue.OtherCharacterId
+                && Direction == otherClue.Direction;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // If either character is still in the hand, we can not say yet.

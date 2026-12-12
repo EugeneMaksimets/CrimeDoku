@@ -55,6 +55,7 @@ namespace Crimedoku.Domain.Level
         // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
         // VictimHasClue does not block: the victim's clue is just not used.
         // SuspectClueCountOutOfRange does not block: the solution does not depend on it.
+        // DuplicateClue does not block: a repeated clue is true or false like the first one.
         // NoStartingCharacter does not block: it is found by the last solution rule.
         // ClueFalseForSolution does not block either: it is found by the last solution rule,
         // so there is nothing after it to block.
@@ -140,6 +141,8 @@ namespace Crimedoku.Domain.Level
             ValidateVictimHasNoClues(level, errors);
 
             ValidateEverySuspectHasOneToThreeClues(level, errors);
+
+            ValidateCluesAreNotRepeated(level, errors);
 
             // Solution rules go last, after all map and character rules have added
             // their errors. Only then can we see if a blocking error was found.
@@ -874,6 +877,32 @@ namespace Crimedoku.Domain.Level
 
                 if (clueCount < MinCluesPerSuspect || clueCount > MaxCluesPerSuspect)
                     errors.Add(LevelValidationError.SuspectClueCountOutOfRange(character.Id, clueCount));
+            }
+        }
+
+        // Rule 31: one character has no two clues that say the same thing.
+        // A repeat gives a strange card ("was in the kitchen, in the kitchen") and takes
+        // one of the 3 places on the card for nothing.
+        // One error for each repeat (the later clue), like DuplicateCharacterName:
+        // the designer sees which clue to delete. Three equal clues give two errors.
+        // Two loops (n * n) are fine: a level has at most 33 clues (11 suspects * 3).
+        // A clue rule: it does not read the solution, so it runs even with blocking errors.
+        // A repeated clue still counts in rule 17 (it is still on the card),
+        // and rules 18 and 19 skip it: if it is false, the first clue is already reported.
+        private static void ValidateCluesAreNotRepeated(LevelData level, List<LevelValidationError> errors)
+        {
+            for (int i = 1; i < level.Clues.Count; i++)
+            {
+                for (int j = 0; j < i; j++)
+                {
+                    if (level.Clues[i].IsSameAs(level.Clues[j]))
+                    {
+                        errors.Add(LevelValidationError.DuplicateClue(i));
+
+                        // One error per clue, even if it repeats two earlier clues.
+                        break;
+                    }
+                }
             }
         }
 

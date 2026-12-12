@@ -18,6 +18,12 @@ namespace Crimedoku.Domain.Clues
         {
         }
 
+        // No own data: the same class and the same owner already mean the same clue.
+        protected override bool HasSameData(Clue other)
+        {
+            return true;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // Not on the grid yet (in the hand, or not in the solution): we can not say.

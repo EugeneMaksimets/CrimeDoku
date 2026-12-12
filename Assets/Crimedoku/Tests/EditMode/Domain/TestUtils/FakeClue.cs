@@ -22,6 +22,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
             _status = status;
         }
 
+        // A fake clue has no real data, so its text key plays the role of the data:
+        // two FakeClues of one character are the same only with the same key.
+        // So tests can give one character several FakeClues ("clue.1", "clue.2"...).
+        protected override bool HasSameData(Clue other)
+        {
+            return TextKey == other.TextKey;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             WasEvaluated = true;

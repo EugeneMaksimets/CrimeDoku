@@ -31,6 +31,11 @@ namespace Crimedoku.Domain.Clues
             RoomId = roomId;
         }
 
+        protected override bool HasSameData(Clue other)
+        {
+            return RoomId == ((InRoomClue)other).RoomId;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // Not on the grid yet (in the hand, or not in the solution): we can not say.

@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using NUnit.Framework;
@@ -1144,6 +1148,82 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             StringAssert.DoesNotContain("Unknown error", text);
+        }
+
+        [Test]
+        public void DuplicateClue_SetsCodeAndClueIndex()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateClue(4);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateClue, error.Code);
+            Assert.AreEqual(4, error.ClueIndex);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
+        public void DuplicateClue_OtherIndex_AreNotEqual()
+        {
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateClue(1),
+                LevelValidationError.DuplicateClue(2));
+        }
+
+        [Test]
+        public void DuplicateClue_SameIndexAsOtherClueError_AreNotEqual()
+        {
+            // The same ClueIndex, but another code: the code must be compared too.
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateClue(1),
+                LevelValidationError.ClueFalseForSolution(1));
+        }
+
+        [Test]
+        public void DuplicateClue_ToString_ContainsClueIndex()
+        {
+            // Act
+            string text = LevelValidationError.DuplicateClue(4).ToString();
+
+            // Assert
+            StringAssert.Contains("4", text);
+            StringAssert.DoesNotContain("Unknown error", text);
+        }
+
+        // A guard for all codes, also the future ones. It calls every public factory
+        // (by reflection, with default arguments: 0, (0, 0)...) and checks that:
+        // - every code except None has a factory, so a new code can not be forgotten;
+        // - no factory gives "Unknown error", so every code has a line in ToString.
+        // Reflection is used only here, in a test: the constructor stays private.
+        [Test]
+        public void Factories_EveryCodeExceptNone_HasFactoryAndOwnText()
+        {
+            // Arrange
+            IEnumerable<MethodInfo> factories = typeof(LevelValidationError)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Where(method => method.ReturnType == typeof(LevelValidationError));
+
+            HashSet<LevelErrorCode> codesWithFactory = new HashSet<LevelErrorCode>();
+
+            // Act + Assert
+            foreach (MethodInfo factory in factories)
+            {
+                // All parameters are value types (int, GridPosition), default is enough.
+                object[] arguments = factory.GetParameters()
+                    .Select(parameter => Activator.CreateInstance(parameter.ParameterType))
+                    .ToArray();
+
+                LevelValidationError error = (LevelValidationError)factory.Invoke(null, arguments);
+                codesWithFactory.Add(error.Code);
+
+                StringAssert.DoesNotContain("Unknown error", error.ToString(), $"{factory.Name} has no text in ToString");
+            }
+
+            foreach (LevelErrorCode code in Enum.GetValues(typeof(LevelErrorCode)))
+            {
+                if (code != LevelErrorCode.None)
+                    Assert.IsTrue(codesWithFactory.Contains(code), $"Code {code} has no factory");
+            }
         }
     }
 }

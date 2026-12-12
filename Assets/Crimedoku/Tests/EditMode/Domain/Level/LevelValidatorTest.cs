@@ -3697,6 +3697,150 @@ namespace Crimedoku.Tests.Domain.Level
             AssertSingleError(result, LevelValidationError.DuplicateCharacterId(2));
         }
 
+        // ---------- Rule 31: no repeated clues on one card ----------
+        // All clues here are true for CorrectSolution: 2 is in room 2, 3 is in room 1.
+
+        [Test]
+        public void Validate_SameClueTwiceWithOtherText_ReturnsDuplicateClue()
+        {
+            // Arrange
+            // The text keys differ, the fact is the same: the card would say it twice.
+            // The error is on the later clue (index 1), the one to delete.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(2, "clue.room_2_again", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateClue(1));
+        }
+
+        [Test]
+        public void Validate_SameClueThreeTimes_ReturnsErrorForEachRepeat()
+        {
+            // Arrange
+            // One error for each repeat, not for each pair: 2 errors, not 3.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.a", 2))
+                .WithClue(new InRoomClue(2, "clue.b", 2))
+                .WithClue(new InRoomClue(2, "clue.c", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.DuplicateClue(1));
+            AssertHasError(result, LevelValidationError.DuplicateClue(2));
+        }
+
+        [Test]
+        public void Validate_RepeatAfterOtherClue_ReturnsErrorOnRepeat()
+        {
+            // Arrange
+            // The repeat is not next to the first clue: the rule compares with every earlier clue.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new NotInRoomClue(2, "clue.not_room_1", 1))
+                .WithClue(new InRoomClue(2, "clue.room_2_again", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateClue(2));
+        }
+
+        [Test]
+        public void Validate_SameClueOfTwoCharacters_ReturnsValidResult()
+        {
+            // Arrange
+            // "2 is not in room 1" and "3 is not in room 2": the same class, other owners.
+            // Also "not in room X" twice for one owner with other rooms is fine.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotInRoomClue(2, "clue.2_not_room_1", 1))
+                .WithClue(new NotInRoomClue(3, "clue.3_not_room_1", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_SameDataOtherKind_ReturnsValidResult()
+        {
+            // Arrange
+            // "In room 2" and "not in a corner of room 2" use the same room, but they are
+            // other kinds of clue, so they are not a repeat.
+            // Both are true: character 2 is on (2, 1), it has a wall only on the East
+            // (the map edge), and a corner needs walls on two sides next to each other.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new NotRoomCornerClue(2, "clue.not_corner_2", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_FalseClueTwice_ReturnsFalseOnlyForFirst()
+        {
+            // Arrange
+            // "2 is in room 1" is false. The repeat already has DuplicateClue,
+            // so rule 19 skips it: the false fact is reported once, on the first clue.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_1", 1))
+                .WithClue(new InRoomClue(2, "clue.room_1_again", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ClueFalseForSolution(0));
+            AssertHasError(result, LevelValidationError.DuplicateClue(1));
+        }
+
+        [Test]
+        public void Validate_DuplicateClueAndBlockingError_ReturnsBoth()
+        {
+            // Arrange
+            // Rule 31 is a clue rule, not a solution rule: a blocking error does not hide it.
+            // The grid is 3 x 4, so GridNotSquare blocks the solution rules.
+            LevelData level = new LevelBuilder(3, 4)
+                .WithRoom(1, (0, 0))
+                .WithBackgroundRoom(2)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(2, "clue.room_2_again", 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertHasError(result, LevelValidationError.GridNotSquare(3, 4));
+            AssertHasError(result, LevelValidationError.DuplicateClue(1));
+        }
+
         // ---------- Rule 18: the level has a starting character ----------
         // CreateSolvedLevel: room 1 is the column x = 0, room 2 is the rest.
         // Room 1 has two corners, (0, 0) and (0, 2); (0, 1) has walls only West and East.

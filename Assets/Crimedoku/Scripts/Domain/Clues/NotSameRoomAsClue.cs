@@ -38,6 +38,11 @@ namespace Crimedoku.Domain.Clues
             OtherCharacterId = otherCharacterId;
         }
 
+        protected override bool HasSameData(Clue other)
+        {
+            return OtherCharacterId == ((NotSameRoomAsClue)other).OtherCharacterId;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // If either character is still in the hand, we can not say yet:

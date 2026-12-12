@@ -28,6 +28,12 @@ namespace Crimedoku.Domain.Clues
             RoomId = roomId;
         }
 
+        // null == null is true: two "in a corner of my room" clues are the same.
+        protected override bool HasSameData(Clue other)
+        {
+            return RoomId == ((RoomCornerClue)other).RoomId;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             // Not on the grid yet (in the hand, or not in the solution): we can not say.

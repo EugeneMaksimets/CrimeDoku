@@ -291,6 +291,14 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.NoStartingCharacter);
         }
 
+        // Rule 31: a clue repeats an earlier clue of the same character
+        // (Clue.IsSameAs: the same kind and data, the text key does not matter).
+        // ClueIndex is the later clue, the one to delete.
+        public static LevelValidationError DuplicateClue(int clueIndex)
+        {
+            return new LevelValidationError(LevelErrorCode.DuplicateClue, clueIndex: clueIndex);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -337,6 +345,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.VictimHasClue => $"Clue {ClueIndex} belongs to the victim, but the victim can not have clues.",
                 LevelErrorCode.SuspectClueCountOutOfRange => $"Suspect {CharacterId} has {ClueCount} clues, but must have from {LevelValidator.MinCluesPerSuspect} to {LevelValidator.MaxCluesPerSuspect}.",
                 LevelErrorCode.NoStartingCharacter => "No suspect has clues that leave exactly one cell: the level has no starting character.",
+                LevelErrorCode.DuplicateClue => $"Clue {ClueIndex} repeats an earlier clue of the same character.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

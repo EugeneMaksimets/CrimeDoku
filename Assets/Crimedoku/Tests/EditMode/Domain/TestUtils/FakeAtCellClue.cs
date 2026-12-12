@@ -25,6 +25,12 @@ namespace Crimedoku.Tests.Domain.TestUtils
             Cell = cell;
         }
 
+        // Like a real clue: the data is the cell, the text key does not matter.
+        protected override bool HasSameData(Clue other)
+        {
+            return Cell == ((FakeAtCellClue)other).Cell;
+        }
+
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)
         {
             if (!positions.TryGetPosition(CharacterId, out GridPosition position))

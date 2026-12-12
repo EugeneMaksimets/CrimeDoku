@@ -53,6 +53,29 @@ namespace Crimedoku.Domain.Clues
             return EvaluateCore(level, positions);
         }
 
+        // True if the other clue says the same thing about the same character:
+        // the same kind of clue (class), the same owner and the same data.
+        // TextKey is not compared: it is only the story text, two keys can tell
+        // the same fact in different words. LevelValidator uses it for rule 31.
+        // Not Equals on purpose: Equals would make two clues with different texts
+        // "equal" inside lists and dictionaries, and that would surprise a reader.
+        public bool IsSameAs(Clue other)
+        {
+            if (other == null)
+                throw new ArgumentNullException(nameof(other));
+
+            // GetType, not "is": a NotInRoomClue must never be the same as an InRoomClue.
+            return other.GetType() == GetType()
+                && other.CharacterId == CharacterId
+                && HasSameData(other);
+        }
+
+        // Compares only the own data of a child class (room, object type...).
+        // "other" is always an object of the same class, so a child can cast it
+        // without a check. Abstract on purpose: a new kind of clue can not forget
+        // to compare its data. A clue without own data returns true.
+        protected abstract bool HasSameData(Clue other);
+
         // The rule of one kind of clue. Both arguments are never null here.
         // Return Violated only when characters placed later can not fix it
         // (see ClueStatus).
