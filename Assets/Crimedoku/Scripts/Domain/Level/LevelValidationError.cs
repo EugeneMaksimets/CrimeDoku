@@ -284,6 +284,13 @@ namespace Crimedoku.Domain.Level
                 clueCount: clueCount);
         }
 
+        // Rule 18: no suspect has clues that, read alone, leave exactly one cell.
+        // The player has no place to begin. No fields: it is a problem of the whole level.
+        public static LevelValidationError NoStartingCharacter()
+        {
+            return new LevelValidationError(LevelErrorCode.NoStartingCharacter);
+        }
+
         // Used in test messages and logs, so a person can read the error.
         // This text is for developers only, not for the player.
         public override string ToString()
@@ -329,6 +336,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ClueFalseForSolution => $"Clue {ClueIndex} is false for the level solution.",
                 LevelErrorCode.VictimHasClue => $"Clue {ClueIndex} belongs to the victim, but the victim can not have clues.",
                 LevelErrorCode.SuspectClueCountOutOfRange => $"Suspect {CharacterId} has {ClueCount} clues, but must have from {LevelValidator.MinCluesPerSuspect} to {LevelValidator.MaxCluesPerSuspect}.",
+                LevelErrorCode.NoStartingCharacter => "No suspect has clues that leave exactly one cell: the level has no starting character.",
                 // For None and for new codes that were added here by mistake.
                 _ => $"Unknown error: {Code}."
             };

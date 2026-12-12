@@ -840,6 +840,47 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void LevelBuilder_SuspectWithSolutionCell_GetsAtCellClueOnThatCell()
+        {
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2))
+                .Build();
+
+            // Assert
+            // "Stood exactly here": true for the solution (rule 19), one cell (rule 18).
+            FakeAtCellClue clue = (FakeAtCellClue)level.Clues[0];
+            Assert.AreEqual(2, clue.CharacterId);
+            Assert.AreEqual(new GridPosition(2, 1), clue.Cell);
+        }
+
+        [Test]
+        public void LevelBuilder_TestCluesForEverySuspect_FirstSuspectGetsStartingClueAtTheEnd()
+        {
+            // Arrange
+            Clue clueOf2 = new FakeClue(2, "clue.2");
+            Clue clueOf3 = new FakeClue(3, "clue.3");
+
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithSolution((1, 1, 0), (2, 2, 1), (3, 0, 2))
+                .WithClue(clueOf2)
+                .WithClue(clueOf3)
+                .Build();
+
+            // Assert
+            // The test's clues keep indexes 0 and 1. Then suspect 2 gets
+            // a FakeAtCellClue, so the level still has a starting character (rule 18).
+            Assert.AreEqual(3, level.Clues.Count);
+            Assert.AreSame(clueOf2, level.Clues[0]);
+            Assert.AreSame(clueOf3, level.Clues[1]);
+            Assert.IsInstanceOf<FakeAtCellClue>(level.Clues[2]);
+            Assert.AreEqual(2, level.Clues[2].CharacterId);
+        }
+
+        [Test]
         public void LevelBuilder_WithoutDefaultClues_LevelHasNoClues()
         {
             // Act

@@ -55,6 +55,7 @@ namespace Crimedoku.Domain.Level
         // a clue "on a table"...) do not block: they do not change the answer, so they must not hide real solution errors.
         // VictimHasClue does not block: the victim's clue is just not used.
         // SuspectClueCountOutOfRange does not block: the solution does not depend on it.
+        // NoStartingCharacter does not block: it is found by the last solution rule.
         // ClueFalseForSolution does not block either: it is found by the last solution rule,
         // so there is nothing after it to block.
         // When you add a new error code, decide on purpose if it goes here or not.
@@ -157,6 +158,9 @@ namespace Crimedoku.Domain.Level
                 // Last: it skips clues that already have an error,
                 // so all other clue errors must be in the list before it.
                 ValidateCluesTrueForSolution(level, errors);
+
+                // After rule 19: it skips clues with errors, false clues too.
+                ValidateStartingCharacter(level, errors);
             }
 
             return new LevelValidationResult(errors);
@@ -873,6 +877,42 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule 18: the level has a starting character, so the player knows where to begin.
+        // A suspect is a starting one if its clues, read alone, leave exactly one cell
+        // (decision 2026-12-12, variant B: the whole card, not one clue - "in a corner
+        // of the kitchen" is two clues that give one cell only together).
+        // One error for the whole level, not one per suspect: most suspects are
+        // not starting ones, and that is normal.
+        // It is a solution rule: the solution is not read, but with a broken map
+        // (no rooms, not square) the answer would be only noise.
+        // Clues that already have an error are skipped, like in rule 19:
+        // "in room 9" with no room 9 says Violated everywhere and would remove every cell.
+        private static void ValidateStartingCharacter(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (CharacterData character in level.Characters)
+            {
+                // The victim has no clues (rule 17), so it can not be the starting one.
+                if (character.Role != CharacterRole.Suspect)
+                    continue;
+
+                // The clues of this character without errors, found once and not on every cell.
+                // We go by index, because errors know a clue only by its index.
+                List<Clue> characterClues = new List<Clue>();
+                for (int clueIndex = 0; clueIndex < level.Clues.Count; clueIndex++)
+                {
+                    Clue clue = level.Clues[clueIndex];
+                    if (clue.CharacterId == character.Id && !HasClueError(clueIndex, errors))
+                        characterClues.Add(clue);
+                }
+
+                // One starting character is enough.
+                if (CountPossibleCells(level, character.Id, characterClues) == 1)
+                    return;
+            }
+
+            errors.Add(LevelValidationError.NoStartingCharacter());
+        }
+
         // Is an area (the cells of a room or of an object) one connected piece?
         // BFS (breadth-first search), like a flood fill in a paint program:
         // start from one cell of the area and "flood" into neighbour cells of the same area.
@@ -962,6 +1002,50 @@ namespace Crimedoku.Domain.Level
             }
 
             return cells;
+        }
+
+        // How many free cells are possible for one character, if it stands alone on the map
+        // (everybody else is in the hand, see SingleCharacterPosition).
+        // A cell is possible if no clue says Violated there. Unknown does not remove a cell:
+        // "in one room with Boris" says nothing while Boris is in the hand.
+        // Blocked cells are skipped: nobody can stand there.
+        // It stops at 2: rule 18 only asks "exactly one?", so the exact big number is not needed.
+        private static int CountPossibleCells(LevelData level, int characterId, IReadOnlyList<Clue> clues)
+        {
+            int possibleCells = 0;
+
+            for (int x = 0; x < level.Grid.Width; x++)
+            {
+                for (int y = 0; y < level.Grid.Height; y++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+
+                    if (level.IsBlocked(position))
+                        continue;
+
+                    ICharacterPositions characterPositions = new SingleCharacterPosition(characterId, position);
+
+                    // One Violated clue is enough to remove the cell.
+                    bool isPossible = true;
+                    foreach (Clue clue in clues)
+                    {
+                        if (clue.Evaluate(level, characterPositions) == ClueStatus.Violated)
+                        {
+                            isPossible = false;
+                            break;
+                        }
+                    }
+
+                    if (isPossible)
+                        possibleCells++;
+
+                    // Two cells already: not a starting character, the rest does not matter.
+                    if (possibleCells > 1)
+                        return possibleCells;
+                }
+            }
+
+            return possibleCells;
         }
     }
 }

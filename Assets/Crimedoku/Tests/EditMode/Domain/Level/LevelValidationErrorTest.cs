@@ -1113,5 +1113,37 @@ namespace Crimedoku.Tests.Domain.Level
             StringAssert.Contains("4", text);
             StringAssert.DoesNotContain("Unknown error", text);
         }
+
+        [Test]
+        public void NoStartingCharacter_SetsOnlyCode()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.NoStartingCharacter();
+
+            // Assert
+            // A problem of the whole level: no clue, character or room.
+            Assert.AreEqual(LevelErrorCode.NoStartingCharacter, error.Code);
+            Assert.IsNull(error.ClueIndex);
+            Assert.IsNull(error.CharacterId);
+            Assert.IsNull(error.RoomId);
+        }
+
+        [Test]
+        public void NoStartingCharacter_TwoErrors_AreEqual()
+        {
+            Assert.AreEqual(
+                LevelValidationError.NoStartingCharacter(),
+                LevelValidationError.NoStartingCharacter());
+        }
+
+        [Test]
+        public void NoStartingCharacter_ToString_IsNotUnknownError()
+        {
+            // Act
+            string text = LevelValidationError.NoStartingCharacter().ToString();
+
+            // Assert
+            StringAssert.DoesNotContain("Unknown error", text);
+        }
     }
 }

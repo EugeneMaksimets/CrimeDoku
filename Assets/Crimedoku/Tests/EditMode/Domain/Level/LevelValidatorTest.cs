@@ -1727,10 +1727,14 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.AreEqual(3, result.Errors.Count, "Expected 3 errors, got:\n" + string.Join("\n", result.Errors));
+            Assert.AreEqual(4, result.Errors.Count, "Expected 4 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(1));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+
+            // Without solution cells LevelBuilder gives always-true default clues,
+            // they leave every cell, so nobody is a starting character (rule 18).
+            AssertHasError(result, LevelValidationError.NoStartingCharacter());
         }
 
         // A blocking error (a row without a free cell): a correct solution can not exist,
@@ -1766,12 +1770,15 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.AreEqual(5, result.Errors.Count, "Expected 5 errors, got:\n" + string.Join("\n", result.Errors));
+            Assert.AreEqual(6, result.Errors.Count, "Expected 6 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.RoomHasNoName(1));
             AssertHasError(result, LevelValidationError.RoomHasNoName(2));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(1));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(2));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+
+            // Empty solution: always-true default clues, no starting character (rule 18).
+            AssertHasError(result, LevelValidationError.NoStartingCharacter());
         }
 
         // The other way round: a non-blocking error with a correct solution
@@ -1992,9 +1999,13 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            Assert.AreEqual(3, result.Errors.Count, "Expected 3 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(2, new GridPosition(2, 1)));
             AssertHasError(result, LevelValidationError.SolutionOnBlockedCell(3, new GridPosition(0, 2)));
+
+            // The default clues of LevelBuilder point at the solution cells, and both are
+            // tables now. Nobody can stand there, so nobody is a starting character (rule 18).
+            AssertHasError(result, LevelValidationError.NoStartingCharacter());
         }
 
         // A character can sit on a sofa: an object on the cell is not always an error.
@@ -3529,6 +3540,8 @@ namespace Crimedoku.Tests.Domain.Level
         // ---------- Rules 17 and 29: every suspect owns 1 to 3 clues ----------
         // WithoutDefaultClues: LevelBuilder would add a clue for every suspect.
         // FakeClue is always Satisfied, so rule 19 stays quiet and only the count matters.
+        // One clue in each test is a FakeAtCellClue on the solution cell: it makes
+        // a starting character, so rule 18 stays quiet too.
         // The default cast: 1 is the victim, 2 and 3 are suspects.
 
         [Test]
@@ -3538,7 +3551,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Both limits: 1 (the minimum) and 3 (the maximum) are allowed.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeAtCellClue(2, "clue.2a", new GridPosition(2, 1)))
                 .WithClue(new FakeClue(3, "clue.3a"))
                 .WithClue(new FakeClue(3, "clue.3b"))
                 .WithClue(new FakeClue(3, "clue.3c"))
@@ -3559,7 +3572,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Character 3 has no clue: an empty card.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new FakeClue(2, "clue.2a"))
+                .WithClue(new FakeAtCellClue(2, "clue.2a", new GridPosition(2, 1)))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -3581,7 +3594,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithClue(new FakeClue(2, "clue.2b"))
                 .WithClue(new FakeClue(2, "clue.2c"))
                 .WithClue(new FakeClue(2, "clue.2d"))
-                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithClue(new FakeAtCellClue(3, "clue.3a", new GridPosition(0, 2)))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -3606,9 +3619,12 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            Assert.AreEqual(3, result.Errors.Count, "Expected three errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.SuspectClueCountOutOfRange(2, 0));
             AssertHasError(result, LevelValidationError.SuspectClueCountOutOfRange(3, 0));
+
+            // Without any clues nobody is a starting character either (rule 18).
+            AssertHasError(result, LevelValidationError.NoStartingCharacter());
         }
 
         [Test]
@@ -3623,7 +3639,7 @@ namespace Crimedoku.Tests.Domain.Level
                 .WithClue(new FakeClue(2, "clue.2a"))
                 .WithClue(new FakeClue(2, "clue.2b"))
                 .WithClue(new FakeClue(2, "clue.2c"))
-                .WithClue(new FakeClue(3, "clue.3a"))
+                .WithClue(new FakeAtCellClue(3, "clue.3a", new GridPosition(0, 2)))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -3679,6 +3695,150 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Assert
             AssertSingleError(result, LevelValidationError.DuplicateCharacterId(2));
+        }
+
+        // ---------- Rule 18: the level has a starting character ----------
+        // CreateSolvedLevel: room 1 is the column x = 0, room 2 is the rest.
+        // Room 1 has two corners, (0, 0) and (0, 2); (0, 1) has walls only West and East.
+        // Most tests put a table on (0, 0), so room 1 has one free corner: (0, 2),
+        // the cell of character 3 in CorrectSolution.
+        // WithoutDefaultClues: every clue is written in the test.
+        // Character 2 always has "in room 2": true, but many cells, so not a starting one.
+
+        [Test]
+        public void Validate_CornerOfRoomFromTwoClues_ReturnsValidResult()
+        {
+            // Arrange
+            // Variant B: "in room 1" alone leaves (0, 1) and (0, 2), "in a corner" alone
+            // leaves corners of every room. Together they leave only (0, 2):
+            // character 3 is the starting one, though it is not the first suspect.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 0))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_OnlyRoomClues_ReturnsNoStartingCharacter()
+        {
+            // Arrange
+            // "In room 1" leaves two free cells, (0, 1) and (0, 2): not a starting character.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 0))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.NoStartingCharacter());
+        }
+
+        [Test]
+        public void Validate_SecondCornerFree_ReturnsNoStartingCharacter()
+        {
+            // Arrange
+            // No table on (0, 0) here: room 1 has two free corners, so "in a corner of
+            // room 1" leaves two cells. Together with the next test it shows
+            // that Blocked cells are not counted.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.NoStartingCharacter());
+        }
+
+        [Test]
+        public void Validate_ClueAboutOtherCharacterOnCard_DoesNotRemoveCells()
+        {
+            // Arrange
+            // "Not in one room with 2" says Unknown while 2 is in the hand, so it does
+            // not remove (0, 2). Character 3 is still the starting one.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 0))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_ClueWithErrorOnCard_IsSkipped()
+        {
+            // Arrange
+            // "In room 9" says Violated on every cell and would remove (0, 2) too.
+            // It already has its own error, so rule 18 skips it: one problem, one error.
+            LevelData level = CreateSolvedLevel()
+                .WithBlockedCell(1, (0, 0))
+                .WithSolution(CorrectSolution)
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithClue(new InRoomClue(3, "clue.attic", 9))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownRoom(3, 9));
+        }
+
+        [Test]
+        public void Validate_NoStartingCharacterAndBlockingError_ReturnsOnlyBlockingError()
+        {
+            // Arrange
+            // 4 characters on a 3 x 3 grid: WrongCharacterCount is a blocking error.
+            // Rule 18 is a solution rule, so it does not run, though nobody is a starting one.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(
+                    TestCharacters.CreateVictim(1),
+                    TestCharacters.Create(2),
+                    TestCharacters.Create(3),
+                    TestCharacters.Create(4))
+                .WithClue(new InRoomClue(2, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new InRoomClue(4, "clue.room_1", 1))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.WrongCharacterCount(4, 3));
         }
 
         // ---------- Helpers ----------

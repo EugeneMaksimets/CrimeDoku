@@ -25,11 +25,15 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// many test levels are broken on purpose and have no correct solution at all.
     /// LevelValidator checks the solution only when the map has no blocking errors,
     /// so tests with such errors do not get errors about the solution.
-    /// Clues: every suspect that has no clue from the test gets one default clue,
-    /// a FakeClue that is always Satisfied. So a test about rooms does not get errors
-    /// from "every suspect has 1 to 3 clues" (rule 17), and the clue is true for any
-    /// solution (rule 19). FakeClue names no room, object or other character,
-    /// so no other clue rule sees it. Default clues come after the test's clues,
+    /// Clues: every suspect that has no clue from the test gets one default clue.
+    /// If the suspect has a cell in the solution, it is a FakeAtCellClue "stood exactly
+    /// on this cell": true for the solution (rule 19) and it leaves one cell, so the level
+    /// has a starting character (rule 18). Otherwise it is a FakeClue that is always
+    /// Satisfied. So a test about rooms does not get errors from rules 17, 18 and 19.
+    /// If the test gave clues to every suspect, the first suspect with a cell in the
+    /// solution gets one more FakeAtCellClue, so rule 18 still has a starting character.
+    /// Both fake clues name no room, object or other character,
+    /// so no other clue rule sees them. Default clues come after the test's clues,
     /// so the indexes of the test's clues do not change.
     /// The victim never gets a default clue (it can not own clues).
     /// Use WithoutDefaultClues to test the clue count rules themselves.
@@ -202,7 +206,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return new LevelData(new GridData(_cells), characters, _objects, roomInfos, clues, new Solution(_solution));
         }
 
-        // The test's clues, then one always-true FakeClue for every suspect
+        // The test's clues, then one default clue for every suspect
         // that has no clue yet (see the summary of the class).
         // A new list: Build() can be called twice, and _clues must not grow.
         private List<Clue> AddDefaultClues(CharacterData[] characters)
@@ -223,11 +227,57 @@ namespace Crimedoku.Tests.Domain.TestUtils
             {
                 // Add returns false for an id that is already in the set,
                 // so two suspects with one id (a broken level) get one clue, not two.
-                if (character.Role == CharacterRole.Suspect && skippedIds.Add(character.Id))
-                    clues.Add(new FakeClue(character.Id, "clue.default." + character.Id));
+                if (character.Role != CharacterRole.Suspect || !skippedIds.Add(character.Id))
+                    continue;
+
+                string textKey = "clue.default." + character.Id;
+
+                // With a cell in the solution: "stood exactly here". It is true for
+                // the solution and leaves one cell, so rules 18 and 19 stay quiet.
+                // Without a cell (an empty or broken solution): an always-true FakeClue,
+                // because there is no cell to name.
+                if (_solution.TryGetValue(character.Id, out GridPosition cell))
+                    clues.Add(new FakeAtCellClue(character.Id, textKey, cell));
+                else
+                    clues.Add(new FakeClue(character.Id, textKey));
             }
 
+            AddStartingClueIfNeeded(characters, clues);
             return clues;
+        }
+
+        // Rule 18: a level needs a starting character (its clues leave exactly one cell).
+        // Tests often give clues to every suspect ("in the kitchen", "next to the sofa"),
+        // and such clues leave many cells. Then the first suspect with a cell in the
+        // solution gets one more clue, FakeAtCellClue, and becomes the starting character.
+        // It comes after all other clues, so the test's clue indexes do not change.
+        // A suspect that already has the maximum of clues is skipped (rule 29).
+        // With an empty solution no cell is known, and nothing is added.
+        private void AddStartingClueIfNeeded(CharacterData[] characters, List<Clue> clues)
+        {
+            // A default FakeAtCellClue already makes a starting character.
+            if (clues.Any(clue => clue is FakeAtCellClue))
+                return;
+
+            HashSet<int> victimIds = new HashSet<int>(characters
+                .Where(character => character.Role == CharacterRole.Victim)
+                .Select(character => character.Id));
+
+            foreach (CharacterData character in characters)
+            {
+                if (character.Role != CharacterRole.Suspect || victimIds.Contains(character.Id))
+                    continue;
+
+                if (!_solution.TryGetValue(character.Id, out GridPosition cell))
+                    continue;
+
+                int clueCount = clues.Count(clue => clue.CharacterId == character.Id);
+                if (clueCount >= LevelValidator.MaxCluesPerSuspect)
+                    continue;
+
+                clues.Add(new FakeAtCellClue(character.Id, "clue.default.start." + character.Id, cell));
+                return;
+            }
         }
 
         // One name for every room id in the grid: "room.1", "room.2"...
