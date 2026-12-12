@@ -647,6 +647,33 @@ namespace Crimedoku.Tests.Domain.Checking
         }
 
         [Test]
+        public void Check_VictimOnCellWithoutRoom_VictimRoomViolatedAndDoesNotThrow()
+        {
+            // Arrange
+            // A broken level: (0, 0) has no room, and the victim stands there.
+            // The victim is in no room, so it can not be "alone with the killer in a room".
+            // Broken data never makes a rule true, and the checker must not throw.
+            // Character 2 stands on another cell without a room: "both in no room"
+            // must not look like "the same room" (0 == 0).
+            LevelData level = new LevelBuilder(4, 4)
+                .WithRoom(GridCell.NoRoom, (0, 0), (1, 1))
+                .WithBackgroundRoom(LivingRoom)
+                .Build();
+            PlacementState state = new PlacementState(level);
+            state.Place(1, new GridPosition(0, 0));
+            state.Place(2, new GridPosition(1, 1));
+            state.Place(3, new GridPosition(2, 2));
+            state.Place(4, new GridPosition(3, 3));
+
+            // Act
+            SolutionCheckResult result = SolutionChecker.Check(level, state);
+
+            // Assert
+            Assert.AreEqual(ClueStatus.Violated, result.VictimRoomStatus);
+            Assert.IsFalse(result.IsSolved);
+        }
+
+        [Test]
         public void Check_ViolatedClueAndTooManyInVictimRoom_ClueComesFirst()
         {
             // Arrange

@@ -4,6 +4,7 @@ using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Checking
 {
@@ -54,7 +55,7 @@ namespace Crimedoku.Domain.Checking
                 violations);
 
             List<ClueStatus> clueStatuses = EvaluateClues(level, positions, violations);
-            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, placedCharacters, allPlaced, violations);
+            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, positions, placedCharacters, allPlaced, violations);
 
             return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus, allPlaced);
         }
@@ -65,6 +66,7 @@ namespace Crimedoku.Domain.Checking
         // Like a clue, the answer is final only when characters placed later can not change it.
         // Characters only come from the hand, nobody leaves a room:
         // - the victim is in the hand -> Unknown;
+        // - the victim is on a cell without a room (a broken level) -> Violated;
         // - 3 or more in the room -> Violated at once (nobody can leave);
         // - somebody is still in the hand -> Unknown (somebody can still come);
         // - exactly 2 and everybody placed -> Satisfied;
@@ -74,6 +76,7 @@ namespace Crimedoku.Domain.Checking
         // with two victims we take the first one, like LevelValidator.
         private static ClueStatus EvaluateVictimRoom(
             LevelData level,
+            ICharacterPositions positions,
             List<(CharacterData character, GridPosition position)> placedCharacters,
             bool allPlaced,
             List<SolutionViolation> violations)
@@ -96,14 +99,20 @@ namespace Crimedoku.Domain.Checking
             if (victim == null)
                 return ClueStatus.Unknown;
 
-            // A character on a Blocked cell is counted: it still stands in this room
-            // (LevelValidator counts it the same way).
-            List<int> idsInRoom = new List<int>();
-            foreach ((CharacterData character, GridPosition position) in placedCharacters)
-            {
-                if (level.Grid.GetCell(position).RoomId == victimRoomId)
-                    idsInRoom.Add(character.Id);
-            }
+            // A broken level: the victim stands on a cell without a room.
+            // Then it is in no room, so it can not be "alone with the killer in a room".
+            // Broken data never makes a rule true. No violation is added: there is no code
+            // for it, and IsSolved is false anyway, because it needs Satisfied here.
+            // This check must be before RoomHeadcount.Take: it throws for NoRoom.
+            if (victimRoomId == GridCell.NoRoom)
+                return ClueStatus.Violated;
+
+            // The counting lives in RoomHeadcount, one place for all rules:
+            // a character on a table is counted, a cell without a room is not.
+            // We use only CharacterIds from it, not AnyoneInHand: allPlaced also treats
+            // a character outside the grid as "not placed", like IsSolved does.
+            RoomHeadcount headcount = RoomHeadcount.Take(level, positions, victimRoomId);
+            IReadOnlyList<int> idsInRoom = headcount.CharacterIds;
 
             // This check is first: "too many" is final even when somebody is in the hand.
             if (idsInRoom.Count > LevelValidator.VictimRoomCharacterCount)
