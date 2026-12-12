@@ -2489,6 +2489,40 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void Validate_NotSameRoomClueAboutVictim_ReturnsError()
+        {
+            // Arrange
+            // "Not in one room with the victim": NotSameRoomAsClue has IOtherCharacterClue,
+            // so rule 30 works for it without any change in the validator.
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotSameRoomAsClue(2, "clue.not_with_victim", 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueAboutVictim(0));
+        }
+
+        [Test]
+        public void Validate_NotSameRoomClueAboutUnknownCharacter_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithSolution(CorrectSolution)
+                .WithClue(new NotSameRoomAsClue(2, "clue.not_with_nobody", 99))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueUnknownCharacter(0, 99));
+        }
+
+        [Test]
         public void Validate_DirectionClueAboutUnknownCharacter_ReturnsError()
         {
             // Arrange
