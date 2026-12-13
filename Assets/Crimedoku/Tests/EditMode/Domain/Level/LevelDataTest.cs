@@ -382,6 +382,69 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.IsNull(room);
         }
 
+        // ---------- TryGetVictim ----------
+
+        [Test]
+        public void TryGetVictim_OneVictim_ReturnsTrueAndVictim()
+        {
+            // Arrange
+            CharacterData victim = TestCharacters.CreateVictim(2);
+            LevelData level = CreateLevel(TestCharacters.Create(1), victim, TestCharacters.Create(3));
+
+            // Act
+            bool found = level.TryGetVictim(out CharacterData result);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreSame(victim, result);
+        }
+
+        [Test]
+        public void TryGetVictim_NoVictim_ReturnsFalseAndNull()
+        {
+            // Arrange
+            // A level mistake (LevelValidator reports it), so LevelData must not throw.
+            LevelData level = CreateLevel(TestCharacters.CreateMany(1, 2, 3));
+
+            // Act
+            bool found = level.TryGetVictim(out CharacterData result);
+
+            // Assert
+            Assert.IsFalse(found);
+            Assert.IsNull(result);
+        }
+
+        [Test]
+        public void TryGetVictim_NoCharacters_ReturnsFalseAndNull()
+        {
+            // Arrange
+            LevelData level = CreateLevel(new CharacterData[0]);
+
+            // Act
+            bool found = level.TryGetVictim(out CharacterData result);
+
+            // Assert
+            Assert.IsFalse(found);
+            Assert.IsNull(result);
+        }
+
+        [Test]
+        public void TryGetVictim_TwoVictims_ReturnsFirst()
+        {
+            // Arrange
+            // A level mistake (LevelValidator reports it). The first victim in Characters
+            // wins, so every rule gets the same victim.
+            CharacterData firstVictim = TestCharacters.CreateVictim(2);
+            CharacterData secondVictim = TestCharacters.CreateVictim(3);
+            LevelData level = CreateLevel(TestCharacters.Create(1), firstVictim, secondVictim);
+
+            // Act
+            level.TryGetVictim(out CharacterData result);
+
+            // Assert
+            Assert.AreSame(firstVictim, result);
+        }
+
         // ---------- Objects ----------
 
         [Test]
@@ -918,6 +981,13 @@ namespace Crimedoku.Tests.Domain.Level
         private static LevelData CreateLevel(GridData grid)
         {
             return new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+        }
+
+        // For tests about characters: the grid does not matter, so it is one room 1x1.
+        private static LevelData CreateLevel(params CharacterData[] characters)
+        {
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            return new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
         }
 
         private static MapObject CreateObject(int id, MapObjectType type, int x, int y)

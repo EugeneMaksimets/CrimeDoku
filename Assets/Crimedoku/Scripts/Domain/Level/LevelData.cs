@@ -136,6 +136,26 @@ namespace Crimedoku.Domain.Level
             return _roomsById.TryGetValue(roomId, out room);
         }
 
+        // "Try" pattern, like TryGetRoom: returns false and null if the level has no victim.
+        // A level without a victim or with two victims is a mistake of the level designer
+        // (LevelValidator reports WrongVictimCount). We do not throw here: with two victims
+        // the first one in Characters wins, so the answer is always the same.
+        // Every rule that needs the victim uses this method, so the rules never disagree.
+        public bool TryGetVictim(out CharacterData victim)
+        {
+            foreach (CharacterData character in Characters)
+            {
+                if (character.Role == CharacterRole.Victim)
+                {
+                    victim = character;
+                    return true;
+                }
+            }
+
+            victim = null;
+            return false;
+        }
+
         // "Try" pattern, like TryGetRoom: returns false and null if no object stands on the cell.
         // It does not check the grid bounds: outside the grid there is simply no object.
         public bool TryGetObjectAt(GridPosition position, out MapObject mapObject)

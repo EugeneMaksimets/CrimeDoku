@@ -55,7 +55,7 @@ namespace Crimedoku.Domain.Checking
                 violations);
 
             List<ClueStatus> clueStatuses = EvaluateClues(level, positions, violations);
-            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, positions, placedCharacters, allPlaced, violations);
+            ClueStatus victimRoomStatus = EvaluateVictimRoom(level, positions, allPlaced, violations);
 
             return new SolutionCheckResult(violations, clueStatuses, victimRoomStatus, allPlaced);
         }
@@ -73,31 +73,25 @@ namespace Crimedoku.Domain.Checking
         // - the victim alone and everybody placed -> Violated (nobody can come).
         // A level without a victim or with two victims is a mistake of the level designer
         // (LevelValidator reports it). We do not throw here: no victim gives Unknown,
-        // with two victims we take the first one, like LevelValidator.
+        // with two victims LevelData.TryGetVictim gives the first one.
         private static ClueStatus EvaluateVictimRoom(
             LevelData level,
             ICharacterPositions positions,
-            List<(CharacterData character, GridPosition position)> placedCharacters,
             bool allPlaced,
             List<SolutionViolation> violations)
         {
-            CharacterData victim = null;
-
-            // This value is never used: if the victim is not found, we return before.
-            int victimRoomId = GridCell.NoRoom;
-
-            foreach ((CharacterData character, GridPosition position) in placedCharacters)
-            {
-                if (character.Role == CharacterRole.Victim)
-                {
-                    victim = character;
-                    victimRoomId = level.Grid.GetCell(position).RoomId;
-                    break;
-                }
-            }
-
-            if (victim == null)
+            if (!level.TryGetVictim(out CharacterData victim))
                 return ClueStatus.Unknown;
+
+            // In the hand -> Unknown, the victim can still go anywhere.
+            // Outside the grid (only a broken Solution can have it) -> Unknown too:
+            // the victim is "not placed", like in allPlaced and IsSolved.
+            // We must check IsInside before GetCell, because GetCell throws outside the grid.
+            if (!positions.TryGetPosition(victim.Id, out GridPosition victimPosition)
+                || !level.Grid.IsInside(victimPosition))
+                return ClueStatus.Unknown;
+
+            int victimRoomId = level.Grid.GetCell(victimPosition).RoomId;
 
             // A broken level: the victim stands on a cell without a room.
             // Then it is in no room, so it can not be "alone with the killer in a room".
