@@ -6,6 +6,7 @@ using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.Room;
 
 namespace Crimedoku.Domain.Solving
 {
@@ -71,6 +72,12 @@ namespace Crimedoku.Domain.Solving
                 .OrderBy(character => candidatesByCharacter[character.Id].Count)
                 .ToList();
 
+            // Without a victim the victim's room is never Satisfied, so nothing can be
+            // solved (LevelValidator reports WrongVictimCount). With two victims
+            // the first one is used, like everywhere (LevelData.TryGetVictim).
+            if (!level.TryGetVictim(out CharacterData victim))
+                return new UniquenessResult(Array.Empty<Solution>());
+
             SearchPositions positions = new SearchPositions(level.Grid.Width);
 
             List<Solution> solutions = new List<Solution>(MaxSolutions);
@@ -97,8 +104,7 @@ namespace Crimedoku.Domain.Solving
 
                 CharacterData character = order[index];
 
-                IReadOnlyList<GridPosition> candidates =
-                    candidatesByCharacter[character.Id];
+                IReadOnlyList<GridPosition> candidates = candidatesByCharacter[character.Id];
 
                 foreach (GridPosition position in candidates)
                 {
@@ -126,7 +132,9 @@ namespace Crimedoku.Domain.Solving
                         // and 3 people in the victim's room stay 3. So no solution is lost.
                         // IsSolved can not be used here: it is false while somebody
                         // is in the hand, and the search would stop at the first character.
-                        if (result.Violations.Count == 0)
+                        // The second check is the early victim's room check, see below.
+                        if (result.Violations.Count == 0
+                            && CanVictimStillHaveCompany(level, victim, candidatesByCharacter, positions))
                             Search(index + 1);
                     }
                     finally
@@ -150,6 +158,68 @@ namespace Crimedoku.Domain.Solving
             {
                 if (!ids.Add(character.Id))
                     return true;
+            }
+
+            return false;
+        }
+
+        // Early check of the victim's room: can the victim still get company?
+        // Without it VictimAlone is found only when everybody is placed, and the whole
+        // tree under a hopeless branch is tried (8x8 without clues took 5.6 minutes).
+        // Returns false only when the branch is surely dead: the victim is alone in its
+        // room and nobody in the hand has a candidate cell in that room with a free row
+        // and a free column. It is safe (no solution is lost): deeper in the search rows
+        // and columns only get busy, never free, so such a cell can not appear later.
+        private static bool CanVictimStillHaveCompany(
+            LevelData level,
+            CharacterData victim,
+            Dictionary<int, IReadOnlyList<GridPosition>> candidatesByCharacter,
+            SearchPositions positions)
+        {
+            // The victim is not placed yet, so we cannot know its room.
+            if (!positions.TryGetPosition(victim.Id, out GridPosition victimPosition))
+                return true;
+
+            int victimRoomId = level.Grid.GetCell(victimPosition).RoomId;
+
+            // A broken level: the victim stands on a cell without a room. It is in no room,
+            // so it can never be "alone with the killer in a room": the branch is dead.
+            // SolutionChecker adds no violation for it (only IsSolved is false),
+            // so we must check it here. Also RoomHeadcount.Take throws for NoRoom.
+            if (victimRoomId == GridCell.NoRoom)
+                return false;
+
+            RoomHeadcount headcount = RoomHeadcount.Take(level, positions, victimRoomId);
+
+            // The victim already has company (CharacterIds counts the victim too).
+            // Too many characters are found by SolutionChecker (TooManyInVictimRoom).
+            if (headcount.CharacterIds.Count >= LevelValidator.VictimRoomCharacterCount)
+                return true;
+
+            // Check whether at least one character in hand can still enter
+            // the victim's room using a free row and a free column.
+            // The candidates were found before the search, so it is cheap.
+            foreach (CharacterData character in level.Characters)
+            {
+                if (positions.TryGetPosition(character.Id, out _))
+                    continue;
+
+                IReadOnlyList<GridPosition> candidates =
+                    candidatesByCharacter[character.Id];
+
+                foreach (GridPosition candidate in candidates)
+                {
+                    if (level.Grid.GetCell(candidate).RoomId != victimRoomId)
+                        continue;
+
+                    if (!positions.IsRowFree(candidate.Y))
+                        continue;
+
+                    if (!positions.IsColumnFree(candidate.X))
+                        continue;
+
+                    return true;
+                }
             }
 
             return false;

@@ -224,6 +224,36 @@ namespace Crimedoku.Tests.Domain.Solving
             Assert.AreEqual(0, result.Solutions.Count);
         }
 
+        [Test]
+        public void Solve_VictimCanStandOnCellWithoutRoom_DoesNotThrow()
+        {
+            // Arrange
+            // The left column has no room (a broken map, LevelValidator reports it).
+            // The victim has no clues and goes first, so (0, 0) is its first try.
+            // SolutionChecker adds no violation for a victim there, so the early
+            // victim's room check must handle it itself: RoomHeadcount throws for NoRoom.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(Kitchen, (1, 0), (2, 0), (1, 1))
+                .WithRoom(LivingRoom, (2, 1), (2, 2), (1, 2))
+                .WithClue(new FakeClue(Anna, "clue"))
+                .WithClue(new FakeClue(Boris, "clue"))
+                .WithoutDefaultClues()
+                .Build();
+
+            // Act
+            UniquenessResult result = null;
+            Assert.DoesNotThrow(() => result = UniquenessSolver.Solve(level));
+
+            // Assert
+            // A victim without a room is never "Satisfied", so no solution
+            // has the victim in the left column.
+            foreach (Solution solution in result.Solutions)
+            {
+                solution.TryGetPosition(Victim, out GridPosition victimCell);
+                Assert.AreNotEqual(0, victimCell.X);
+            }
+        }
+
         // ---------- Helpers ----------
 
         // The map from the summary at the top, without default clues.
