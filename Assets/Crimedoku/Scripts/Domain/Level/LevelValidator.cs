@@ -6,6 +6,7 @@ using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Room;
+using Crimedoku.Domain.Solving;
 
 namespace Crimedoku.Domain.Level
 {
@@ -935,7 +936,9 @@ namespace Crimedoku.Domain.Level
                 }
 
                 // One starting character is enough.
-                if (CountPossibleCells(level, character.Id, characterClues) == 1)
+                // The cells are found by the same helper as in the solver
+                // (it reads the clues with this character alone on the map).
+                if (CandidateCells.Find(level, character.Id, characterClues).Count == 1)
                     return;
             }
 
@@ -1031,50 +1034,6 @@ namespace Crimedoku.Domain.Level
             }
 
             return cells;
-        }
-
-        // How many free cells are possible for one character, if it stands alone on the map
-        // (everybody else is in the hand, see SingleCharacterPosition).
-        // A cell is possible if no clue says Violated there. Unknown does not remove a cell:
-        // "in one room with Boris" says nothing while Boris is in the hand.
-        // Blocked cells are skipped: nobody can stand there.
-        // It stops at 2: rule 18 only asks "exactly one?", so the exact big number is not needed.
-        private static int CountPossibleCells(LevelData level, int characterId, IReadOnlyList<Clue> clues)
-        {
-            int possibleCells = 0;
-
-            for (int x = 0; x < level.Grid.Width; x++)
-            {
-                for (int y = 0; y < level.Grid.Height; y++)
-                {
-                    GridPosition position = new GridPosition(x, y);
-
-                    if (level.IsBlocked(position))
-                        continue;
-
-                    ICharacterPositions characterPositions = new SingleCharacterPosition(characterId, position);
-
-                    // One Violated clue is enough to remove the cell.
-                    bool isPossible = true;
-                    foreach (Clue clue in clues)
-                    {
-                        if (clue.Evaluate(level, characterPositions) == ClueStatus.Violated)
-                        {
-                            isPossible = false;
-                            break;
-                        }
-                    }
-
-                    if (isPossible)
-                        possibleCells++;
-
-                    // Two cells already: not a starting character, the rest does not matter.
-                    if (possibleCells > 1)
-                        return possibleCells;
-                }
-            }
-
-            return possibleCells;
         }
     }
 }
