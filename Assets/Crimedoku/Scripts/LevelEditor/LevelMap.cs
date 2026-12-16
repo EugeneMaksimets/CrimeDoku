@@ -4,8 +4,8 @@ using Crimedoku.Infrastructure.Levels;
 namespace Crimedoku.LevelEditor
 {
     /// <summary>
-    /// Answers questions about the map of a level: the size, and which room and which object
-    /// are in the cell (x, y). It uses the coordinates of the domain: y = 0 is the South.
+    /// The map of a level: the size, which room and which object are in the cell (x, y),
+    /// and a way to change the room of a cell. It uses the coordinates of the domain: y = 0 is the South.
     /// The level can be unfinished or wrong (short rows, objects outside the grid...),
     /// so this class must never fail on strange data: such a cell is just empty.
     /// </summary>
@@ -71,6 +71,27 @@ namespace Crimedoku.LevelEditor
             }
 
             return null;
+        }
+
+        // Returns true if the cell was really changed, so the window knows what to draw again.
+        // A cell that is not in the file is not added: the size of the map is another tool.
+        public bool SetRoomId(int x, int y, int roomId)
+        {
+            // Here the id comes from our code and not from the file, so a wrong one is a bug.
+            if (roomId <= NoRoom)
+                throw new ArgumentOutOfRangeException(nameof(roomId), roomId, "Room id must be positive.");
+
+            if (!HasCell(x, y))
+                return false;
+
+            int[] cells = _level.Grid[GetRow(y)];
+
+            if (cells[x] == roomId)
+                return false;
+
+            cells[x] = roomId;
+
+            return true;
         }
 
         // Not only "inside Width x Height": a short row has no cells on the right.

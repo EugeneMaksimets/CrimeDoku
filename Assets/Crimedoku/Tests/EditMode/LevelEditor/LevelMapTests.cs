@@ -8,7 +8,8 @@ using NUnit.Framework;
 namespace Crimedoku.Tests.LevelEditor
 {
     /// <summary>
-    /// Tests for LevelMap: which room and which object are in a cell of the map.
+    /// Tests for LevelMap: which room and which object are in a cell of the map,
+    /// and how the room of a cell is changed.
     /// Half of them are about levels with mistakes, because the editor must open them too.
     /// </summary>
     [TestFixture]
@@ -136,6 +137,98 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(4, map.GetRoomId(0, 1));
             Assert.AreEqual(LevelMap.NoRoom, map.GetRoomId(1, 1));
             Assert.AreEqual(LevelMap.NoRoom, map.GetRoomId(0, 0));
+        }
+
+        // ---------- Change a room ----------
+
+        // It checks the grid itself and not GetRoomId: if both turned the rows over
+        // in the same wrong way, they would still agree with each other.
+        [TestCase(0, 1, 0, 0)]
+        [TestCase(2, 1, 0, 2)]
+        [TestCase(0, 0, 1, 0)]
+        [TestCase(2, 0, 1, 2)]
+        public void SetRoomId_OtherRoom_ChangesOnlyThisCell(int x, int y, int row, int column)
+        {
+            // Arrange
+            _level.Grid = new[] { new[] { 1, 2, 3 }, new[] { 4, 5, 6 } };
+            int[][] expected = { new[] { 1, 2, 3 }, new[] { 4, 5, 6 } };
+            expected[row][column] = 9;
+
+            // Act
+            bool isChanged = new LevelMap(_level).SetRoomId(x, y, 9);
+
+            // Assert
+            Assert.IsTrue(isChanged);
+            CollectionAssert.AreEqual(expected, _level.Grid);
+        }
+
+        [Test]
+        public void SetRoomId_OtherRoom_GetRoomIdReturnsIt()
+        {
+            // Arrange
+            LevelMap map = new LevelMap(_level);
+
+            // Act
+            map.SetRoomId(0, 2, 2);
+
+            // Assert
+            Assert.AreEqual(2, map.GetRoomId(0, 2));
+        }
+
+        [Test]
+        public void SetRoomId_SameRoom_ReturnsFalse()
+        {
+            LevelMap map = new LevelMap(_level);
+            Assert.IsFalse(map.SetRoomId(0, 0, map.GetRoomId(0, 0)));
+        }
+
+        // The author must be able to repair such a cell.
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void SetRoomId_CellWithoutRoom_ChangesIt(int roomIdInFile)
+        {
+            // Arrange
+            _level.Grid[0][0] = roomIdInFile;
+
+            // Act
+            bool isChanged = new LevelMap(_level).SetRoomId(0, 2, 1);
+
+            // Assert
+            Assert.IsTrue(isChanged);
+            Assert.AreEqual(1, _level.Grid[0][0]);
+        }
+
+        // The grid is: [1, 2, 3], [4], null. So the row y = 1 has one cell, and y = 0 has no cells.
+        [TestCase(-1, 2)]
+        [TestCase(3, 2)]
+        [TestCase(0, -1)]
+        [TestCase(0, 3)]
+        [TestCase(1, 1)]
+        [TestCase(0, 0)]
+        public void SetRoomId_NoSuchCell_ChangesNothing(int x, int y)
+        {
+            // Arrange
+            _level.Grid = new[] { new[] { 1, 2, 3 }, new[] { 4 }, null };
+
+            // Act
+            bool isChanged = new LevelMap(_level).SetRoomId(x, y, 9);
+
+            // Assert
+            Assert.IsFalse(isChanged);
+            CollectionAssert.AreEqual(new[] { new[] { 1, 2, 3 }, new[] { 4 }, null }, _level.Grid);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void SetRoomId_IdIsNotPositive_ThrowsAndChangesNothing(int roomId)
+        {
+            // Arrange
+            LevelMap map = new LevelMap(_level);
+
+            // Act & Assert
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() => map.SetRoomId(0, 0, roomId));
+            Assert.AreEqual("roomId", exception.ParamName);
+            Assert.AreEqual(2, map.GetRoomId(0, 0));
         }
 
         // ---------- Objects ----------
