@@ -2,7 +2,8 @@
     "name": "Crimedoku.Tests.EditMode",
     "rootNamespace": "Crimedoku.Tests",
     "references": [
-        "GUID:485df465936b74484b7c42fe9276f84d"
+        "GUID:485df465936b74484b7c42fe9276f84d",
+        "GUID:0be1fa2b44a04b098e0d241805e4624e"
     ],
     "includePlatforms": [
         "Editor"
