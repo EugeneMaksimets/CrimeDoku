@@ -231,6 +231,27 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(2, map.GetRoomId(0, 0));
         }
 
+        // ---------- Characters ----------
+
+        [Test]
+        public void GetCharacterName_ValidLevel_IsInCellOfSolution()
+        {
+            // Arrange
+            LevelMap map = new LevelMap(_level);
+
+            // Act & Assert
+            Assert.AreEqual("3 boris", map.GetCharacterName(2, 2));
+            Assert.IsNull(map.GetCharacterName(0, 0));
+        }
+
+        // The solution has a character that is not in the level. The author must see it on the map.
+        [Test]
+        public void GetCharacterName_UnknownCharacter_ReturnsItsId()
+        {
+            _level.Characters.RemoveAll(character => character.Id == 3);
+            Assert.AreEqual("3 ?", new LevelMap(_level).GetCharacterName(2, 2));
+        }
+
         // ---------- Objects ----------
 
         // The sofa is in (1, 2) and (2, 2): the top row. Cells of objects are not turned over.

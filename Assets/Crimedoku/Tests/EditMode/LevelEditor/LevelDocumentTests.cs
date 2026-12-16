@@ -443,6 +443,55 @@ namespace Crimedoku.Tests.LevelEditor
             CollectionAssert.AreEqual(new[] { 2, 1, 1 }, LevelDocument.Open(_filePath).Level.Grid[0]);
         }
 
+        // ---------- New file ----------
+
+        [Test]
+        public void CreateFile_NewLevel_CanBeOpened()
+        {
+            // Act
+            LevelDocument.CreateFile(_filePath, NewLevel.Create(4));
+
+            // Assert
+            LevelDocument document = LevelDocument.Open(_filePath);
+            Assert.AreEqual(4, document.Level.Grid.Length);
+            Assert.IsFalse(document.HasUnsavedChanges);
+        }
+
+        // ---------- Restore after a compilation of scripts ----------
+
+        [Test]
+        public void Restore_UnsavedLevel_HasChangesAndIsStillUnsaved()
+        {
+            // Arrange
+            LevelDocument before = LevelDocument.Open(_filePath);
+            PaintStroke(before, 0);
+
+            // Act
+            LevelDocument after = LevelDocument.Restore(_filePath, before.FileText, before.CreateLevelText());
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2, 1, 1 }, after.Level.Grid[0]);
+            Assert.IsTrue(after.HasUnsavedChanges);
+            Assert.IsFalse(after.IsChangedOnDisk());
+            Assert.IsFalse(after.CanUndo);
+        }
+
+        // git changed the file while Unity was compiling. Save must not delete that change.
+        [Test]
+        public void Restore_FileWasChangedInMeantime_IsChangedOnDisk()
+        {
+            // Arrange
+            LevelDocument before = LevelDocument.Open(_filePath);
+            PaintStroke(before, 0);
+            File.AppendAllText(_filePath, "\n");
+
+            // Act
+            LevelDocument after = LevelDocument.Restore(_filePath, before.FileText, before.CreateLevelText());
+
+            // Assert
+            Assert.IsTrue(after.IsChangedOnDisk());
+        }
+
         // Paints cells of the top row with room 2, like one stroke of the mouse.
         private static void PaintStroke(LevelDocument document, params int[] xs)
         {

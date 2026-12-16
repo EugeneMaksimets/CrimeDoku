@@ -14,10 +14,11 @@ namespace Crimedoku.Infrastructure.Levels
     public static class ClueRegistry
     {
         // The names of the optional fields, as they are written in the file.
-        private const string RoomId = "roomId";
-        private const string ObjectType = "objectType";
-        private const string OtherCharacterId = "otherCharacterId";
-        private const string Direction = "direction";
+        // Public for NeedsField and CanHaveField.
+        public const string RoomId = "roomId";
+        public const string ObjectType = "objectType";
+        public const string OtherCharacterId = "otherCharacterId";
+        public const string Direction = "direction";
 
         // One line = one kind of clue: its name in the file, how to read it (ClueDto -> Clue),
         // how to write it (Clue -> ClueDto), and which fields it uses.
@@ -78,6 +79,25 @@ namespace Crimedoku.Infrastructure.Levels
 
         // All names that can be in the field "type".
         public static IReadOnlyCollection<string> TypeNames => KindByName.Keys;
+
+        // For the level editor: which fields to show for this kind of clue.
+        // An unknown type has no fields: the file can have a mistake, and the editor
+        // must still open it.
+        public static bool NeedsField(string typeName, string field)
+        {
+            return typeName != null
+                && KindByName.TryGetValue(typeName, out ClueKind kind)
+                && kind.NeededFields.Contains(field);
+        }
+
+        // Needed or optional.
+        public static bool CanHaveField(string typeName, string field)
+        {
+            return NeedsField(typeName, field)
+                || (typeName != null
+                    && KindByName.TryGetValue(typeName, out ClueKind kind)
+                    && kind.OptionalFields.Contains(field));
+        }
 
         // Bad values (room id 0, a clue about the character and itself...) are checked by the
         // constructors of the clues: they throw ArgumentException, and LevelMapper adds the place.

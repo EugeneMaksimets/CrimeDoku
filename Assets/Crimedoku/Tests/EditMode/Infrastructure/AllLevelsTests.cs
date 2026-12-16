@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
@@ -82,13 +83,17 @@ namespace Crimedoku.Tests.Infrastructure
 
         // The solver works in another thread, and the test waits for it only for a limited time.
         // It is safe: the solver does not use Unity, and nobody changes the level.
-        // We can not stop the solver, so after a fail it still works in the background.
+        // After a fail the token stops the solver, so it does not work in the background.
         private static UniquenessResult SolveWithTimeLimit(LevelData level)
         {
-            Task<UniquenessResult> solving = Task.Run(() => UniquenessSolver.Solve(level));
+            CancellationTokenSource stop = new CancellationTokenSource();
+            Task<UniquenessResult> solving = Task.Run(() => UniquenessSolver.Solve(level, stop.Token));
 
             if (!solving.Wait(SolverTimeLimit))
+            {
+                stop.Cancel();
                 Assert.Fail($"The solver did not finish in {SolverTimeLimit.TotalSeconds} seconds. Add stronger clues.");
+            }
 
             return solving.Result;
         }

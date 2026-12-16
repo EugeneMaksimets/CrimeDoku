@@ -117,6 +117,20 @@ namespace Crimedoku.Tests.Infrastructure
                 Samples.Select(sample => sample.Expected.GetType()).Distinct());
         }
 
+        // ---------- Fields for the level editor ----------
+
+        [TestCase("inRoom", ClueRegistry.RoomId, true, true)]
+        [TestCase("roomCorner", ClueRegistry.RoomId, false, true)]
+        [TestCase("mapCorner", ClueRegistry.RoomId, false, false)]
+        [TestCase("onObject", ClueRegistry.ObjectType, true, true)]
+        [TestCase("unknown", ClueRegistry.RoomId, false, false)]
+        [TestCase(null, ClueRegistry.RoomId, false, false)]
+        public void NeedsFieldAndCanHaveField_ReturnWhatTableSays(string type, string field, bool needs, bool canHave)
+        {
+            Assert.AreEqual(needs, ClueRegistry.NeedsField(type, field));
+            Assert.AreEqual(canHave, ClueRegistry.CanHaveField(type, field));
+        }
+
         // ---------- Mistakes in the file ----------
 
         // The second one: names are exact, a capital letter is another name.

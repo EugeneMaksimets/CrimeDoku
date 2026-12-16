@@ -4,7 +4,7 @@ using Crimedoku.Infrastructure.Levels;
 namespace Crimedoku.LevelEditor
 {
     /// <summary>
-    /// The map of a level: the size, which room and which object are in the cell (x, y),
+    /// The map of a level: the size, which room, object and character are in the cell (x, y),
     /// and a way to change the room of a cell. It uses the coordinates of the domain: y = 0 is the South.
     /// The level can be unfinished or wrong (short rows, objects outside the grid...),
     /// so this class must never fail on strange data: such a cell is just empty.
@@ -59,18 +59,23 @@ namespace Crimedoku.LevelEditor
 
                 for (int j = 0; j < mapObject.Cells.Length; j++)
                 {
-                    int[] cell = mapObject.Cells[j];
-
-                    // A cell is [x, y], but the file can have [1] or [1, 2, 3] by mistake.
-                    if (cell == null || cell.Length != 2)
-                        continue;
-
-                    if (cell[0] == x && cell[1] == y)
+                    if (LevelCells.IsAt(mapObject.Cells[j], x, y))
                         return mapObject.Type;
                 }
             }
 
             return null;
+        }
+
+        // Who stands in this cell in the solution, for example "3 boris". null = nobody.
+        public string GetCharacterName(int x, int y)
+        {
+            if (!HasCell(x, y))
+                return null;
+
+            int? characterId = LevelCharacters.FindAt(_level, x, y);
+
+            return characterId.HasValue ? LevelNames.OfCharacter(_level, characterId.Value) : null;
         }
 
         // Returns true if the cell was really changed, so the window knows what to draw again.

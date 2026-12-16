@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
@@ -41,6 +42,18 @@ namespace Crimedoku.Tests.Domain.Solving
 
             // Assert
             Assert.AreEqual("level", exception.ParamName);
+        }
+
+        // The level editor stops the solver this way when the author changes the level.
+        [Test]
+        public void Solve_TokenIsCancelled_ThrowsOperationCanceledException()
+        {
+            // Arrange
+            LevelData level = CreateMap().Build();
+
+            // Act & Assert
+            Assert.Throws<OperationCanceledException>(
+                () => UniquenessSolver.Solve(level, new CancellationToken(true)));
         }
 
         // ---------- One solution ----------

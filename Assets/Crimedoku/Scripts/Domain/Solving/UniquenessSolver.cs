@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Clues;
@@ -26,7 +27,10 @@ namespace Crimedoku.Domain.Solving
         private const int MaxSolutions = 2;
 
         // A null level is a bug in the code, so we throw.
-        public static UniquenessResult Solve(LevelData level)
+        // With weak clues on a big grid the search can take minutes. The level editor runs it
+        // in another thread and stops it with the token: then it throws
+        // OperationCanceledException. Without a token it always works to the end.
+        public static UniquenessResult Solve(LevelData level, CancellationToken cancellationToken = default)
         {
             if (level == null)
                 throw new ArgumentNullException(nameof(level));
@@ -86,6 +90,8 @@ namespace Crimedoku.Domain.Solving
             // positions and solutions, so two calls never disturb each other.
             void Search(int index)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (solutions.Count >= MaxSolutions)
                     return;
 

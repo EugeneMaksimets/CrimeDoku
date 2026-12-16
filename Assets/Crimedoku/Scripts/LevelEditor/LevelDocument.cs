@@ -30,6 +30,9 @@ namespace Crimedoku.LevelEditor
 
         public string FilePath { get; }
 
+        // See Restore.
+        public string FileText => _lastKnownText;
+
         // The editor changes this object. It is a LevelDto and not a LevelData, because:
         // - a LevelData can not be changed;
         // - a LevelData can not be made from some unfinished levels (for example, with an empty
@@ -63,6 +66,37 @@ namespace Crimedoku.LevelEditor
             string text = File.ReadAllText(filePath);
 
             return new LevelDocument(filePath, LevelJson.Read(text), text);
+        }
+
+        // Writes a new level file. The window opens it after that, like any other file.
+        public static void CreateFile(string filePath, LevelDto level)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("File path cannot be empty", nameof(filePath));
+
+            File.WriteAllText(filePath, LevelJson.Write(level));
+        }
+
+        // Brings back a document with unsaved changes. When Unity compiles scripts, it destroys
+        // our objects, but the window can keep two texts: FileText and CreateLevelText.
+        // It does not read the file again: the file could change in the meantime,
+        // and then IsChangedOnDisk must still see it. The history of Undo is lost.
+        public static LevelDocument Restore(string filePath, string fileText, string levelText)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new ArgumentException("File path cannot be empty", nameof(filePath));
+
+            // First the saved level, then the changed one on top of it.
+            LevelDocument document = new LevelDocument(filePath, LevelJson.Read(fileText), fileText);
+            document.Level = LevelJson.Read(levelText);
+
+            return document;
+        }
+
+        // The level as it is now, with unsaved changes. See Restore.
+        public string CreateLevelText()
+        {
+            return LevelJson.Write(Level);
         }
 
         // It does not check the game rules: an unfinished level can be saved too.
