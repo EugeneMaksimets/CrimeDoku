@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
@@ -10,7 +11,8 @@ using Crimedoku.Domain.Room;
 namespace Crimedoku.Infrastructure.Levels
 {
     /// <summary>
-    /// Makes a LevelData (the level for the game) from a LevelDto (the level as in the file).
+    /// Makes a LevelData (the level for the game) from a LevelDto (the level as in the file),
+    /// and back: the level editor needs ToDto to save a level.
     /// If the file is written wrong, it throws LevelFormatException and says where the mistake is.
     /// It does not check the game rules (connected rooms, one victim, cells inside the grid...):
     /// that is the job of LevelValidator, and it can report all problems at once.
@@ -64,13 +66,38 @@ namespace Crimedoku.Infrastructure.Levels
             }
         }
 
+        // The other way: LevelData -> LevelDto. LevelJson then makes the text from it.
+        // It does not check the level: the author can save a level that is not finished yet,
+        // and LevelValidator shows the problems.
+        // The type catalog is not needed: a MapObject already knows its type.
+        public LevelDto ToDto(LevelData level)
+        {
+            if (level == null)
+                throw new ArgumentNullException(nameof(level));
+
+            return new LevelDto
+            {
+                // Always the newest version, also when the level was read from an old file.
+                Version = SupportedVersion,
+                Difficulty = level.Difficulty,
+                Grid = CreateGridRows(level.Grid),
+                Rooms = level.RoomInfos.Select(CreateRoomDto).ToList(),
+                Objects = level.Objects.Select(CreateObjectDto).ToList(),
+                Characters = level.Characters.Select(CreateCharacterDto).ToList(),
+                Clues = level.Clues.Select(ClueRegistry.ToDto).ToList(),
+                Solution = CreateSolutionDtos(level.Solution)
+            };
+        }
+
+        // ---------- LevelDto -> LevelData ----------
+
         private static void ValidateVersion(LevelDto dto)
         {
             if (dto.Version != SupportedVersion)
                 throw new LevelFormatException($"Unsupported level format version: {dto.Version}. Expected version {SupportedVersion}.");
         }
 
-        // The only place where the rows are turned over.
+        // The rows are turned over only here and in CreateGridRows (the other way).
         // In the file the top row (North) is the first one, so the file looks like the map.
         // In the domain y = 0 is the bottom row (South).
         private static GridData MapGrid(int[][] source)
@@ -205,6 +232,76 @@ namespace Crimedoku.Infrastructure.Levels
                 throw new LevelFormatException($"{place}: expected exactly two coordinates [x, y].");
 
             return new GridPosition(cell[0], cell[1]);
+        }
+
+        // ---------- LevelData -> LevelDto ----------
+
+        // MapGrid in the other direction: the top row (the biggest y) becomes the first row.
+        private static int[][] CreateGridRows(GridData grid)
+        {
+            int[][] rows = new int[grid.Height][];
+
+            for (int row = 0; row < grid.Height; row++)
+            {
+                int y = grid.Height - 1 - row;
+                rows[row] = new int[grid.Width];
+
+                for (int x = 0; x < grid.Width; x++)
+                    rows[row][x] = grid.GetCell(new GridPosition(x, y)).RoomId;
+            }
+
+            return rows;
+        }
+
+        private static RoomDto CreateRoomDto(RoomInfo roomInfo)
+        {
+            return new RoomDto { Id = roomInfo.RoomId, NameKey = roomInfo.NameKey };
+        }
+
+        // MapObject does not promise any order of its cells, so we sort them.
+        // Then the same level always gives the same file, and git shows only real changes.
+        private static ObjectDto CreateObjectDto(MapObject mapObject)
+        {
+            return new ObjectDto
+            {
+                Id = mapObject.Id,
+                Type = mapObject.Type.Id,
+                Cells = mapObject.Positions
+                    .OrderBy(position => position.X)
+                    .ThenBy(position => position.Y)
+                    .Select(CreateCell)
+                    .ToArray()
+            };
+        }
+
+        private static CharacterDto CreateCharacterDto(CharacterData character)
+        {
+            return new CharacterDto
+            {
+                Id = character.Id,
+                Role = character.Role,
+                NameKey = character.NameKey,
+                BiographyKey = character.BiographyKey
+            };
+        }
+
+        // CharacterIds are already sorted, so here the order is always the same too.
+        private static List<SolutionCellDto> CreateSolutionDtos(Solution solution)
+        {
+            List<SolutionCellDto> result = new List<SolutionCellDto>(solution.CharacterIds.Count);
+
+            foreach (int characterId in solution.CharacterIds)
+            {
+                solution.TryGetPosition(characterId, out GridPosition position);
+                result.Add(new SolutionCellDto { CharacterId = characterId, Cell = CreateCell(position) });
+            }
+
+            return result;
+        }
+
+        private static int[] CreateCell(GridPosition position)
+        {
+            return new[] { position.X, position.Y };
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Infrastructure.Levels;
+using Crimedoku.Tests.Domain.TestUtils;
 using Newtonsoft.Json;
 using NUnit.Framework;
 
@@ -58,6 +59,35 @@ namespace Crimedoku.Tests.Infrastructure
             // Assert
             // IsSameAs compares the class, the character and all data of the clue.
             Assert.IsTrue(clue.IsSameAs(expected), $"Got {clue.GetType().Name}");
+        }
+
+        // Clue -> ClueDto -> Clue: nothing is lost on the way.
+        [TestCaseSource(nameof(SampleCases))]
+        public void ToDto_ThenCreate_ReturnsSameClue(string json, Clue clue)
+        {
+            // Act
+            ClueDto dto = ClueRegistry.ToDto(clue);
+
+            // Assert
+            Assert.IsTrue(ClueRegistry.Create(dto).IsSameAs(clue));
+        }
+
+        [TestCaseSource(nameof(SampleCases))]
+        public void ToDto_EveryKind_WritesSameFieldsAsInFile(string json, Clue clue)
+        {
+            // Arrange
+            ClueDto expected = JsonConvert.DeserializeObject<ClueDto>(json);
+
+            // Act
+            ClueDto dto = ClueRegistry.ToDto(clue);
+
+            // Assert
+            Assert.AreEqual(expected.Type, dto.Type);
+            Assert.AreEqual(expected.CharacterId, dto.CharacterId);
+            Assert.AreEqual(expected.RoomId, dto.RoomId);
+            Assert.AreEqual(expected.ObjectType, dto.ObjectType);
+            Assert.AreEqual(expected.OtherCharacterId, dto.OtherCharacterId);
+            Assert.AreEqual(expected.Direction, dto.Direction);
         }
 
         // ---------- Nothing is forgotten ----------
@@ -141,6 +171,21 @@ namespace Crimedoku.Tests.Infrastructure
         {
             var exception = Assert.Throws<ArgumentNullException>(() => ClueRegistry.Create(null));
             Assert.AreEqual("dto", exception.ParamName);
+        }
+
+        [Test]
+        public void ToDto_NullClue_ThrowsArgumentNullException()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => ClueRegistry.ToDto(null));
+            Assert.AreEqual("clue", exception.ParamName);
+        }
+
+        // A clue that can not be saved must not disappear from the file without an error.
+        [Test]
+        public void ToDto_ClassNotInRegistry_ThrowsWithClassName()
+        {
+            var exception = Assert.Throws<ArgumentException>(() => ClueRegistry.ToDto(new FakeClue(2, "fake")));
+            StringAssert.Contains(nameof(FakeClue), exception.Message);
         }
 
         // ---------- Helpers ----------
