@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Checking;
+using Crimedoku.Domain.Clues;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
+using Crimedoku.Domain.Solving;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Tests.Domain.TestUtils;
 using Newtonsoft.Json;
@@ -135,6 +137,23 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual("bio.anna", anna.BiographyKey);
         }
 
+        // Every kind of clue is tested in ClueRegistryTests. Here: all clues come, in the same order.
+        [Test]
+        public void ToLevelData_Clues_KeepDataAndOrder()
+        {
+            // Act
+            IReadOnlyList<Clue> clues = Map().Clues;
+
+            // Assert
+            Assert.AreEqual(6, clues.Count);
+            Assert.IsTrue(clues[0].IsSameAs(new InRoomClue(2, 2)));
+            Assert.IsTrue(clues[1].IsSameAs(new DirectionFromCharacterClue(2, 3, Direction.South)));
+            Assert.IsTrue(clues[2].IsSameAs(new OnObjectClue(3, "sofa")));
+            Assert.IsTrue(clues[3].IsSameAs(new AloneInRoomClue(3)));
+            Assert.IsTrue(clues[4].IsSameAs(new MapCornerClue(3)));
+            Assert.IsTrue(clues[5].IsSameAs(new MapSideClue(2, Direction.West)));
+        }
+
         [Test]
         public void ToLevelData_Solution_HasCellOfEveryCharacter()
         {
@@ -161,6 +180,19 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual(2, killerId);
         }
 
+        // The whole way: a JSON text becomes a level that can be played.
+        [Test]
+        public void ToLevelData_ValidLevel_PassesValidatorAndHasOneSolution()
+        {
+            // Act
+            LevelData level = Map();
+
+            // Assert
+            LevelValidationResult validation = new LevelValidator().Validate(level);
+            Assert.IsTrue(validation.IsValid, string.Join("\n", validation.Errors));
+            Assert.IsTrue(UniquenessSolver.Solve(level).IsUnique);
+        }
+
         // Broken game rules are not a mistake of the format: LevelValidator must get
         // the level and report all problems at once.
         [Test]
@@ -170,6 +202,7 @@ namespace Crimedoku.Tests.Infrastructure
             _dto.Characters[1].Role = CharacterRole.Victim;
             _dto.Objects[0].Cells = new[] { new[] { 50, -1 } };
             _dto.Solution.RemoveAt(2);
+            _dto.Clues[0].RoomId = 77;
 
             // Act & Assert
             Assert.DoesNotThrow(() => Map());
@@ -249,7 +282,21 @@ namespace Crimedoku.Tests.Infrastructure
         public void ToLevelData_UnknownObjectType_ThrowsWithTypeAndObject()
         {
             _dto.Objects[0].Type = "rug";
-            AssertFormatError("'rug' for object 5");
+            AssertFormatError("objects[0]: Unknown object type 'rug' for object 5");
+        }
+
+        [Test]
+        public void ToLevelData_UnknownClueType_ThrowsWithPlaceAndType()
+        {
+            _dto.Clues[2].Type = "onSofa";
+            AssertFormatError("clues[2]: Unknown clue type 'onSofa'");
+        }
+
+        [Test]
+        public void ToLevelData_ClueWithoutNeededField_ThrowsWithPlaceAndField()
+        {
+            _dto.Clues[0].RoomId = null;
+            AssertFormatError("clues[0]: Clue 'inRoom' needs the field 'roomId'");
         }
 
         // [x, y] must have exactly two numbers. null is here too: Required.Always
@@ -321,6 +368,13 @@ namespace Crimedoku.Tests.Infrastructure
             AssertFormatErrorFromDomain("difficulty");
         }
 
+        [Test]
+        public void ToLevelData_ClueAboutCharacterAndItself_ThrowsWithPlace()
+        {
+            _dto.Clues[1].OtherCharacterId = 2;
+            AssertFormatErrorFromDomain("clues[1]");
+        }
+
         // ---------- null instead of an item ----------
 
         [Test]
@@ -342,6 +396,13 @@ namespace Crimedoku.Tests.Infrastructure
         {
             _dto.Characters[2] = null;
             AssertFormatError("characters[2]");
+        }
+
+        [Test]
+        public void ToLevelData_NullClue_ThrowsWithPlace()
+        {
+            _dto.Clues[1] = null;
+            AssertFormatError("clues[1]");
         }
 
         [Test]

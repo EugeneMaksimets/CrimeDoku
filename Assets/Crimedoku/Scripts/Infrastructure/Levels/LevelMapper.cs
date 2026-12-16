@@ -42,10 +42,8 @@ namespace Crimedoku.Infrastructure.Levels
             List<RoomInfo> roomInfos = MapItems(dto.Rooms, "rooms", CreateRoomInfo);
             List<MapObject> objects = MapItems(dto.Objects, "objects", item => CreateMapObject(item, objectTypes));
             List<CharacterData> characters = MapItems(dto.Characters, "characters", CreateCharacter);
+            List<Clue> clues = MapItems(dto.Clues, "clues", ClueRegistry.Create);
             Solution solution = MapSolution(dto.Solution);
-
-            // Clues will be loaded separately in a future step.
-            List<Clue> clues = new List<Clue>();
 
             try
             {
@@ -140,7 +138,9 @@ namespace Crimedoku.Infrastructure.Levels
                 {
                     result.Add(mapItem(source[i]));
                 }
-                catch (ArgumentException exception)
+                // Our own errors (an unknown clue type...) come here too: they say what is wrong,
+                // but only this method knows the place.
+                catch (Exception exception) when (exception is ArgumentException || exception is LevelFormatException)
                 {
                     throw new LevelFormatException($"{place}: {exception.Message}", exception);
                 }

@@ -12,6 +12,8 @@ namespace Crimedoku.Tests.Infrastructure
         //     y=0   2   [1]   1
         //          x=0  x=1  x=2
         // Room 2 (the kitchen): the victim 1 and the killer 2.
+        // It follows all the game rules, and the clues allow only this one solution.
+        // The starting character is 3: on the sofa and in a corner of the map = one cell.
         public const string Valid = @"{
             'version': 1,
             'difficulty': 'Medium',
@@ -31,6 +33,14 @@ namespace Crimedoku.Tests.Infrastructure
                 { 'id': 1, 'role': 'Victim', 'nameKey': 'name.victor', 'biographyKey': 'bio.victor' },
                 { 'id': 2, 'role': 'Suspect', 'nameKey': 'name.anna', 'biographyKey': 'bio.anna' },
                 { 'id': 3, 'role': 'Suspect', 'nameKey': 'name.boris', 'biographyKey': 'bio.boris' }
+            ],
+            'clues': [
+                { 'type': 'inRoom', 'characterId': 2, 'roomId': 2 },
+                { 'type': 'directionFromCharacter', 'characterId': 2, 'otherCharacterId': 3, 'direction': 'South' },
+                { 'type': 'onObject', 'characterId': 3, 'objectType': 'sofa' },
+                { 'type': 'aloneInRoom', 'characterId': 3 },
+                { 'type': 'mapCorner', 'characterId': 3 },
+                { 'type': 'mapSide', 'characterId': 2, 'direction': 'West' }
             ],
             'solution': [
                 { 'characterId': 1, 'cell': [1, 0] },

@@ -1,4 +1,5 @@
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Newtonsoft.Json;
@@ -87,6 +88,39 @@ namespace Crimedoku.Tests.Infrastructure
         }
 
         [Test]
+        public void Deserialize_ValidJson_ReadsClues()
+        {
+            // Act
+            LevelDto level = Read(TestLevelJson.Valid);
+
+            // Assert
+            Assert.AreEqual(6, level.Clues.Count);
+
+            ClueDto direction = level.Clues[1];
+            Assert.AreEqual("directionFromCharacter", direction.Type);
+            Assert.AreEqual(2, direction.CharacterId);
+            Assert.AreEqual(3, direction.OtherCharacterId);
+            Assert.AreEqual(Direction.South, direction.Direction);
+
+            Assert.AreEqual(2, level.Clues[0].RoomId);
+            Assert.AreEqual("sofa", level.Clues[2].ObjectType);
+        }
+
+        // null, not 0 and not North: later we must see that the field is not in the file.
+        [Test]
+        public void Deserialize_ClueWithoutOptionalFields_LeavesThemNull()
+        {
+            // Act
+            ClueDto alone = Read(TestLevelJson.Valid).Clues[3];
+
+            // Assert
+            Assert.IsNull(alone.RoomId);
+            Assert.IsNull(alone.ObjectType);
+            Assert.IsNull(alone.OtherCharacterId);
+            Assert.IsNull(alone.Direction);
+        }
+
+        [Test]
         public void Deserialize_ValidJson_ReadsSolution()
         {
             // Act
@@ -133,6 +167,9 @@ namespace Crimedoku.Tests.Infrastructure
         [TestCase("characters[0].role")]
         [TestCase("characters[0].nameKey")]
         [TestCase("characters[0].biographyKey")]
+        [TestCase("clues")]
+        [TestCase("clues[0].type")]
+        [TestCase("clues[0].characterId")]
         [TestCase("solution")]
         [TestCase("solution[0].characterId")]
         [TestCase("solution[0].cell")]
@@ -154,6 +191,7 @@ namespace Crimedoku.Tests.Infrastructure
 
         [TestCase("grid")]
         [TestCase("rooms[0].nameKey")]
+        [TestCase("clues[0].type")]
         [TestCase("solution[0].cell")]
         public void Deserialize_NullField_ThrowsJsonSerializationException(string path)
         {
@@ -167,6 +205,7 @@ namespace Crimedoku.Tests.Infrastructure
 
         [TestCase("difficulty", "Eazy")]
         [TestCase("characters[1].role", "Suspct")]
+        [TestCase("clues[1].direction", "Souht")]
         public void Deserialize_UnknownEnumWord_ThrowsWithThisWord(string path, string word)
         {
             // Arrange
@@ -178,6 +217,21 @@ namespace Crimedoku.Tests.Infrastructure
 
             // Assert
             StringAssert.Contains(word, exception.Message);
+        }
+
+        // Most fields of a clue are optional, so a typo can not be found as "a missing field".
+        [Test]
+        public void Deserialize_TypoInClueFieldName_ThrowsWithThisName()
+        {
+            // Arrange
+            JObject json = JObject.Parse(TestLevelJson.Valid);
+            json["clues"][0]["romId"] = 2;
+
+            // Act
+            var exception = Assert.Throws<JsonSerializationException>(() => Read(json.ToString()));
+
+            // Assert
+            StringAssert.Contains("romId", exception.Message);
         }
 
         // ---------- Helpers ----------

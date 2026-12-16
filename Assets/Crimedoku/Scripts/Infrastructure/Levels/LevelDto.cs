@@ -34,6 +34,9 @@ namespace Crimedoku.Infrastructure.Levels
 
         public List<CharacterDto> Characters { get; set; }
 
+        // All clues of all characters in one list: every clue says whose it is.
+        public List<ClueDto> Clues { get; set; }
+
         // One item for each character. The order does not matter.
         public List<SolutionCellDto> Solution { get; set; }
     }
