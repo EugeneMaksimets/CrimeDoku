@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1421dfeeb7f7479e8543f43ebe5cc53, type: 3}
+  m_Name: ObjectTypeCatalog
+  m_EditorClassIdentifier: Crimedoku.Infrastructure::Crimedoku.Infrastructure.MapObjects.ObjectTypeCatalog
+  _entries:
+  - _id: rug
+    _canStandOn: 1
+  - _id: chair
+    _canStandOn: 1
+  - _id: armchair
+    _canStandOn: 1
+  - _id: officeChair
+    _canStandOn: 1
+  - _id: sofa
+    _canStandOn: 1
+  - _id: bed
+    _canStandOn: 1
+  - _id: bench
+    _canStandOn: 1
+  - _id: car
+    _canStandOn: 1
+  - _id: pool
+    _canStandOn: 1
+  - _id: table
+    _canStandOn: 0
+  - _id: wardrobe
+    _canStandOn: 0
+  - _id: shelf
+    _canStandOn: 0
+  - _id: nightstand
+    _canStandOn: 0
+  - _id: plant
+    _canStandOn: 0
+  - _id: stove
+    _canStandOn: 0
+  - _id: bathtub
+    _canStandOn: 0
+  - _id: sink
+    _canStandOn: 0
+  - _id: coatRack
+    _canStandOn: 0
+  - _id: statue
+    _canStandOn: 0
+  - _id: fountain
+    _canStandOn: 0
+  - _id: campfire
+    _canStandOn: 0
+  - _id: bush
+    _canStandOn: 0
+  - _id: tree
+    _canStandOn: 0
+  - _id: streetLamp
+    _canStandOn: 0
