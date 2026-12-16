@@ -23,7 +23,7 @@ namespace Crimedoku.Domain.Clues
         // a bug in the code and throws. We do not check that the other character exists
         // or that it is not the victim: a clue does not know the level.
         // LevelValidator reports such mistakes of the level designer.
-        public SameRoomAsClue(int characterId, string textKey, int otherCharacterId) : base(characterId, textKey)
+        public SameRoomAsClue(int characterId, int otherCharacterId) : base(characterId)
         {
             // Ids start from 1, 0 means "no character" (see CharacterData).
             if (otherCharacterId <= 0)

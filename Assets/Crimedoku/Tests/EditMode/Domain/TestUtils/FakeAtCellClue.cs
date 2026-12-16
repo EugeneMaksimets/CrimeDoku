@@ -19,13 +19,13 @@ namespace Crimedoku.Tests.Domain.TestUtils
     {
         public GridPosition Cell { get; }
 
-        public FakeAtCellClue(int characterId, string textKey, GridPosition cell)
-            : base(characterId, textKey)
+        public FakeAtCellClue(int characterId, GridPosition cell)
+            : base(characterId)
         {
             Cell = cell;
         }
 
-        // Like a real clue: the data is the cell, the text key does not matter.
+        // Like a real clue: the data is the cell.
         protected override bool HasSameData(Clue other)
         {
             return Cell == ((FakeAtCellClue)other).Cell;

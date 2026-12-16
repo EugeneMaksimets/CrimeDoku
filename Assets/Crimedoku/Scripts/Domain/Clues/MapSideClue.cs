@@ -18,7 +18,7 @@ namespace Crimedoku.Domain.Clues
         // The side of the map: West = the first column, North = the top row.
         public Direction Side { get; }
 
-        public MapSideClue(int characterId, string textKey, Direction side) : base(characterId, textKey)
+        public MapSideClue(int characterId, Direction side) : base(characterId)
         {
             // A cast can turn any int into a Direction, for example (Direction)99 from a broken file.
             if (!Enum.IsDefined(typeof(Direction), side))

@@ -28,8 +28,8 @@ namespace Crimedoku.Domain.Clues
         // A clue about the character itself can be found without the level, so it is
         // a bug in the code and throws. We do not check that the other character exists
         // or that it is not the victim: LevelValidator reports such mistakes.
-        public DirectionFromCharacterClue(int characterId, string textKey, int otherCharacterId, Direction direction)
-            : base(characterId, textKey)
+        public DirectionFromCharacterClue(int characterId, int otherCharacterId, Direction direction)
+            : base(characterId)
         {
             // Ids start from 1, 0 means "no character" (see CharacterData).
             if (otherCharacterId <= 0)

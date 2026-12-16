@@ -230,16 +230,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
                 if (character.Role != CharacterRole.Suspect || !skippedIds.Add(character.Id))
                     continue;
 
-                string textKey = "clue.default." + character.Id;
-
                 // With a cell in the solution: "stood exactly here". It is true for
                 // the solution and leaves one cell, so rules 18 and 19 stay quiet.
                 // Without a cell (an empty or broken solution): an always-true FakeClue,
                 // because there is no cell to name.
                 if (_solution.TryGetValue(character.Id, out GridPosition cell))
-                    clues.Add(new FakeAtCellClue(character.Id, textKey, cell));
+                    clues.Add(new FakeAtCellClue(character.Id, cell));
                 else
-                    clues.Add(new FakeClue(character.Id, textKey));
+                    clues.Add(new FakeClue(character.Id, "clue.default"));
             }
 
             AddStartingClueIfNeeded(characters, clues);
@@ -275,7 +273,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
                 if (clueCount >= LevelValidator.MaxCluesPerSuspect)
                     continue;
 
-                clues.Add(new FakeAtCellClue(character.Id, "clue.default.start." + character.Id, cell));
+                clues.Add(new FakeAtCellClue(character.Id, cell));
                 return;
             }
         }

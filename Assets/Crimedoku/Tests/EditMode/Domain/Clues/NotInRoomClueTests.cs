@@ -33,12 +33,11 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            NotInRoomClue clue = new NotInRoomClue(3, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(3, Kitchen);
 
             // Assert
-            // CharacterId and TextKey too: checks that they reach base(...) in the right order.
+            // CharacterId too: checks that it reaches base(...).
             Assert.AreEqual(3, clue.CharacterId);
-            Assert.AreEqual("clue.not_kitchen", clue.TextKey);
             Assert.AreEqual(Kitchen, clue.RoomId);
         }
 
@@ -48,7 +47,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new NotInRoomClue(1, "clue.not_kitchen", roomId));
+                () => new NotInRoomClue(1, roomId));
 
             // Assert
             Assert.AreEqual("roomId", exception.ParamName);
@@ -62,7 +61,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // Only character 2 is in the solution, the clue is about character 1.
             LevelData level = CreateLevel((2, 1, 1));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -76,7 +75,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Arrange
             LevelData level = CreateLevel((1, 1, 1));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -90,7 +89,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Arrange
             LevelData level = CreateLevel((1, 0, 1));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -106,7 +105,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Character 2 is in the kitchen, but the clue is about character 1 in the living room.
             // Catches "is anybody in the kitchen?" bugs.
             LevelData level = CreateLevel((1, 1, 1), (2, 0, 0));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -129,7 +128,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithBackgroundRoom(LivingRoom)
                 .WithSolution((1, 0, 2))
                 .Build();
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -149,7 +148,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Only a Solution can have such a cell: a mistake of the level designer.
             // "Not in the kitchen" is true there, but broken data never gives Satisfied.
             LevelData level = CreateLevel((1, x, y));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -169,7 +168,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithRoom(Kitchen, (0, 0))
                 .WithSolution((1, 1, 1))
                 .Build();
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -186,7 +185,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // The clue only answers "is the character in room 99?" - no, so the clue is true.
             // Unlike a broken cell, the character's own data here is fine.
             LevelData level = CreateLevel((1, 0, 0));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_attic", 99);
+            NotInRoomClue clue = new NotInRoomClue(1, 99);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -208,7 +207,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 2, 2));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
             placement.Place(1, new GridPosition(0, 1));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -225,7 +224,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 0, 0));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
             placement.Place(1, new GridPosition(2, 2));
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -241,7 +240,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // The solution has character 1 in the living room, but the player has not placed it yet.
             LevelData level = CreateLevel((1, 1, 1));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
-            NotInRoomClue clue = new NotInRoomClue(1, "clue.not_kitchen", Kitchen);
+            NotInRoomClue clue = new NotInRoomClue(1, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);

@@ -32,11 +32,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            MapSideClue clue = new MapSideClue(2, "clue.west_column", Direction.West);
+            MapSideClue clue = new MapSideClue(2, Direction.West);
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.west_column", clue.TextKey);
             Assert.AreEqual(Direction.West, clue.Side);
         }
 
@@ -45,7 +44,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new MapSideClue(2, "clue.side", (Direction)99));
+                () => new MapSideClue(2, (Direction)99));
 
             // Assert
             Assert.AreEqual("side", exception.ParamName);
@@ -219,7 +218,7 @@ namespace Crimedoku.Tests.Domain.Clues
         // The clue of these tests: character 2 was on the given side of the map.
         private static MapSideClue CreateClue(Direction side)
         {
-            return new MapSideClue(2, "clue.side", side);
+            return new MapSideClue(2, side);
         }
 
         // A 3 x 3 map with one room (see the summary at the top).

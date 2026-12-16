@@ -34,11 +34,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            SameRoomAsClue clue = new SameRoomAsClue(2, "clue.with_boris", 3);
+            SameRoomAsClue clue = new SameRoomAsClue(2, 3);
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.with_boris", clue.TextKey);
             Assert.AreEqual(3, clue.OtherCharacterId);
         }
 
@@ -48,7 +47,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new SameRoomAsClue(2, "clue.with_boris", otherCharacterId));
+                () => new SameRoomAsClue(2, otherCharacterId));
 
             // Assert
             Assert.AreEqual("otherCharacterId", exception.ParamName);
@@ -63,7 +62,7 @@ namespace Crimedoku.Tests.Domain.Clues
 
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new SameRoomAsClue(2, "clue.with_boris", 2));
+                () => new SameRoomAsClue(2, 2));
 
             // Assert
             Assert.AreEqual("otherCharacterId", exception.ParamName);
@@ -117,7 +116,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // Character 99 does not exist (a mistake of the level designer, LevelValidator reports it).
             LevelData level = CreateLevel((2, 0, 0), (1, 1, 1), (3, 2, 2));
-            SameRoomAsClue clue = new SameRoomAsClue(2, "clue.with_nobody", 99);
+            SameRoomAsClue clue = new SameRoomAsClue(2, 99);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -289,7 +288,7 @@ namespace Crimedoku.Tests.Domain.Clues
         // The clue of these tests: character 2 was in the same room as character 3.
         private static SameRoomAsClue CreateClue()
         {
-            return new SameRoomAsClue(2, "clue.with_boris", 3);
+            return new SameRoomAsClue(2, 3);
         }
 
         // The map from the summary at the top.

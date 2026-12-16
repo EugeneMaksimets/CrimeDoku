@@ -854,7 +854,7 @@ namespace Crimedoku.Tests.Domain.Checking
             return new LevelBuilder(3, 3)
                 .WithRoom(Kitchen, (0, 0), (0, 1), (0, 2))
                 .WithBackgroundRoom(LivingRoom)
-                .WithClue(new InRoomClue(2, "clue.kitchen", Kitchen))
+                .WithClue(new InRoomClue(2, Kitchen))
                 .Build();
         }
     }

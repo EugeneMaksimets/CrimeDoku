@@ -18,14 +18,13 @@ namespace Crimedoku.Tests.Domain.Clues
         // ---------- Construction ----------
 
         [Test]
-        public void Constructor_ValidValues_StoresCharacterIdAndTextKey()
+        public void Constructor_ValidCharacterId_StoresCharacterId()
         {
             // Act
             FakeClue clue = new FakeClue(2, "clue.kitchen");
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.kitchen", clue.TextKey);
         }
 
         [TestCase(0)]
@@ -38,20 +37,6 @@ namespace Crimedoku.Tests.Domain.Clues
 
             // Assert
             Assert.AreEqual("characterId", exception.ParamName);
-        }
-
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase(" ")]
-        public void Constructor_EmptyTextKey_ThrowsArgumentException(string textKey)
-        {
-            // Act
-            var exception = Assert.Throws<ArgumentException>(
-                () => new FakeClue(1, textKey));
-
-            // Assert
-            // Checks that message and param name are not swapped in the constructor.
-            Assert.AreEqual("textKey", exception.ParamName);
         }
 
         // ---------- Evaluate ----------

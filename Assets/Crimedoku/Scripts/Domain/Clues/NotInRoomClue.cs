@@ -24,7 +24,7 @@ namespace Crimedoku.Domain.Clues
         // We do not check that the level has this room: a clue does not know the level.
         // A wrong room id is a mistake of the level designer, LevelValidator reports it.
         // 0 is not allowed: it is GridCell.NoRoom, "not in no room" makes no sense.
-        public NotInRoomClue(int characterId, string textKey, int roomId) : base(characterId, textKey)
+        public NotInRoomClue(int characterId, int roomId) : base(characterId)
         {
             if (roomId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(roomId), "Room id must be positive");

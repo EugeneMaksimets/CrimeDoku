@@ -36,11 +36,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_WithRoom_StoresAllValues()
         {
             // Act
-            RoomCornerClue clue = new RoomCornerClue(2, "clue.room_corner", Hall);
+            RoomCornerClue clue = new RoomCornerClue(2, Hall);
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.room_corner", clue.TextKey);
             Assert.AreEqual(Hall, clue.RoomId);
         }
 
@@ -48,7 +47,7 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_WithoutRoom_RoomIdIsNull()
         {
             // Act
-            RoomCornerClue clue = new RoomCornerClue(2, "clue.room_corner");
+            RoomCornerClue clue = new RoomCornerClue(2);
 
             // Assert
             Assert.IsNull(clue.RoomId);
@@ -62,7 +61,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // 0 is GridCell.NoRoom. "Any room" is null, not 0.
             Assert.Throws<ArgumentOutOfRangeException>(() =>
             {
-                new RoomCornerClue(2, "clue.room_corner", roomId);
+                new RoomCornerClue(2, roomId);
             });
         }
 
@@ -70,7 +69,7 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ImplementsIRoomClue()
         {
             // Act
-            IRoomClue clue = new RoomCornerClue(2, "clue.room_corner", Hall);
+            IRoomClue clue = new RoomCornerClue(2, Hall);
 
             // Assert
             // LevelValidator reads the room through IRoomClue.
@@ -86,7 +85,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 0, 0));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Unknown, status);
@@ -104,7 +103,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, x, y));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Satisfied, status);
@@ -120,7 +119,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, x, y));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -135,7 +134,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, 2, 1));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner", Kitchen).Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2, Kitchen).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Satisfied, status);
@@ -148,7 +147,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, 1, 1));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner", Kitchen).Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2, Kitchen).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -163,7 +162,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, 3, 2));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner", Kitchen).Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2, Kitchen).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -177,7 +176,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, 1, 1));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner", Hall).Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2, Hall).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -194,7 +193,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, 1, 1), (3, 0, 0));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -214,7 +213,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .Build();
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -230,7 +229,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((2, x, y));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -247,7 +246,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .Build();
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, level.Solution);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, level.Solution);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);
@@ -265,7 +264,7 @@ namespace Crimedoku.Tests.Domain.Clues
             placement.Place(2, new GridPosition(2, 1));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, placement);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, placement);
 
             // Assert
             Assert.AreEqual(ClueStatus.Satisfied, status);
@@ -280,7 +279,7 @@ namespace Crimedoku.Tests.Domain.Clues
             placement.Place(2, new GridPosition(1, 1));
 
             // Act
-            ClueStatus status = new RoomCornerClue(2, "clue.room_corner").Evaluate(level, placement);
+            ClueStatus status = new RoomCornerClue(2).Evaluate(level, placement);
 
             // Assert
             Assert.AreEqual(ClueStatus.Violated, status);

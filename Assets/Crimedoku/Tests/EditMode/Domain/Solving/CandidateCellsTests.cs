@@ -77,7 +77,7 @@ namespace Crimedoku.Tests.Domain.Solving
         public void Find_InRoomClue_ReturnsOnlyCellsOfRoom()
         {
             // Arrange
-            Clue[] clues = { new InRoomClue(Anna, "clue", Kitchen) };
+            Clue[] clues = { new InRoomClue(Anna, Kitchen) };
 
             // Act
             IReadOnlyList<GridPosition> cells = CandidateCells.Find(CreateLevel(), Anna, clues);
@@ -111,7 +111,7 @@ namespace Crimedoku.Tests.Domain.Solving
         {
             // Arrange
             // Boris is in the hand, so "in one room with Boris" says Unknown everywhere.
-            Clue[] clues = { new SameRoomAsClue(Anna, "clue", Boris) };
+            Clue[] clues = { new SameRoomAsClue(Anna, Boris) };
 
             // Act
             IReadOnlyList<GridPosition> cells = CandidateCells.Find(CreateLevel(), Anna, clues);
@@ -127,8 +127,8 @@ namespace Crimedoku.Tests.Domain.Solving
             // "In the kitchen" + "in a corner of the map": the two kitchen corners.
             Clue[] clues =
             {
-                new InRoomClue(Anna, "clue", Kitchen),
-                new MapCornerClue(Anna, "clue"),
+                new InRoomClue(Anna, Kitchen),
+                new MapCornerClue(Anna),
             };
 
             // Act
@@ -144,8 +144,8 @@ namespace Crimedoku.Tests.Domain.Solving
             // Arrange
             Clue[] clues =
             {
-                new InRoomClue(Anna, "clue", Kitchen),
-                new NotInRoomClue(Anna, "clue", Kitchen),
+                new InRoomClue(Anna, Kitchen),
+                new NotInRoomClue(Anna, Kitchen),
             };
 
             // Act
@@ -162,7 +162,7 @@ namespace Crimedoku.Tests.Domain.Solving
             // Boris's clue, but we ask about Anna: Boris is in the hand, so the clue
             // says Unknown and removes nothing. That is why the caller must pass
             // only the clues of this character.
-            Clue[] clues = { new InRoomClue(Boris, "clue", Kitchen) };
+            Clue[] clues = { new InRoomClue(Boris, Kitchen) };
 
             // Act
             IReadOnlyList<GridPosition> cells = CandidateCells.Find(CreateLevel(), Anna, clues);

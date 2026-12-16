@@ -13,8 +13,8 @@ namespace Crimedoku.Domain.Clues
     /// </summary>
     public sealed class MapCornerClue : Clue
     {
-        // No own data: the character and the text key are enough.
-        public MapCornerClue(int characterId, string textKey) : base(characterId, textKey)
+        // No own data: the character is enough.
+        public MapCornerClue(int characterId) : base(characterId)
         {
         }
 

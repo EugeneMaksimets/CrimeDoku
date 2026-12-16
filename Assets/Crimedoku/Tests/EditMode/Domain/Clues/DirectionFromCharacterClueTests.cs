@@ -35,11 +35,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            DirectionFromCharacterClue clue = new DirectionFromCharacterClue(2, "clue.south_of_anna", 3, Direction.South);
+            DirectionFromCharacterClue clue = new DirectionFromCharacterClue(2, 3, Direction.South);
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.south_of_anna", clue.TextKey);
             Assert.AreEqual(3, clue.OtherCharacterId);
             Assert.AreEqual(Direction.South, clue.Direction);
         }
@@ -50,7 +49,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new DirectionFromCharacterClue(2, "clue.south", otherCharacterId, Direction.South));
+                () => new DirectionFromCharacterClue(2, otherCharacterId, Direction.South));
 
             // Assert
             Assert.AreEqual("otherCharacterId", exception.ParamName);
@@ -61,7 +60,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new DirectionFromCharacterClue(2, "clue.south", 2, Direction.South));
+                () => new DirectionFromCharacterClue(2, 2, Direction.South));
 
             // Assert
             Assert.AreEqual("otherCharacterId", exception.ParamName);
@@ -74,7 +73,7 @@ namespace Crimedoku.Tests.Domain.Clues
 
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new DirectionFromCharacterClue(2, "clue.south", 3, (Direction)99));
+                () => new DirectionFromCharacterClue(2, 3, (Direction)99));
 
             // Assert
             Assert.AreEqual("direction", exception.ParamName);
@@ -324,7 +323,7 @@ namespace Crimedoku.Tests.Domain.Clues
         // The clue of these tests: character 2 is [direction] of character 3.
         private static DirectionFromCharacterClue CreateClue(Direction direction)
         {
-            return new DirectionFromCharacterClue(2, "clue.direction", 3, direction);
+            return new DirectionFromCharacterClue(2, 3, direction);
         }
 
         // The map from the summary at the top.

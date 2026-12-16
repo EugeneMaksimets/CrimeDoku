@@ -292,7 +292,7 @@ namespace Crimedoku.Domain.Level
         }
 
         // Rule 31: a clue repeats an earlier clue of the same character
-        // (Clue.IsSameAs: the same kind and data, the text key does not matter).
+        // (Clue.IsSameAs: the same kind and the same data).
         // ClueIndex is the later clue, the one to delete.
         public static LevelValidationError DuplicateClue(int clueIndex)
         {

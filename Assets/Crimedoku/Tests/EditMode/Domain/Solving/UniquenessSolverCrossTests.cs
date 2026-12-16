@@ -65,8 +65,8 @@ namespace Crimedoku.Tests.Domain.Solving
             // Suspect 2 gets two test clues, so it gets no default clue:
             // "in the L" and "not in the L" together.
             LevelData level = TestLevels.CreateLShapeLevel(size)
-                .WithClue(new InRoomClue(Suspect, "clue.in", LShapeRoom))
-                .WithClue(new NotInRoomClue(Suspect, "clue.not", LShapeRoom))
+                .WithClue(new InRoomClue(Suspect, LShapeRoom))
+                .WithClue(new NotInRoomClue(Suspect, LShapeRoom))
                 .Build();
 
             // Act
@@ -125,13 +125,13 @@ namespace Crimedoku.Tests.Domain.Solving
         {
             // Arrange
             const int size = 6;
-            CountingClue sameRoom = new CountingClue(new SameRoomAsClue(Suspect, "clue.same", 3));
+            CountingClue sameRoom = new CountingClue(new SameRoomAsClue(Suspect, 3));
             LevelData level = new LevelBuilder(size, size)
                 .WithRoom(LShapeRoom, (0, 0), (1, 0), (0, 1))
                 .WithBackgroundRoom(1)
-                .WithClue(new FakeAtCellClue(Suspect, "clue.at", new GridPosition(0, 1)))
+                .WithClue(new FakeAtCellClue(Suspect, new GridPosition(0, 1)))
                 .WithClue(sameRoom)
-                .WithClue(new NotInRoomClue(3, "clue.not", LShapeRoom))
+                .WithClue(new NotInRoomClue(3, LShapeRoom))
                 .Build();
 
             // Act

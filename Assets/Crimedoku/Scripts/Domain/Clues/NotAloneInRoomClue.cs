@@ -17,8 +17,8 @@ namespace Crimedoku.Domain.Clues
     /// </summary>
     public sealed class NotAloneInRoomClue : Clue
     {
-        // No own data: the character and the text key are enough.
-        public NotAloneInRoomClue(int characterId, string textKey) : base(characterId, textKey)
+        // No own data: the character is enough.
+        public NotAloneInRoomClue(int characterId) : base(characterId)
         {
         }
 

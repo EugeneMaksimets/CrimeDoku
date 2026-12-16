@@ -645,9 +645,9 @@ namespace Crimedoku.Tests.Domain.Level
             // Three different kinds of clues, all true: the rule asks each clue itself.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
-                .WithClue(new MapCornerClue(3, "clue.map_corner"))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new NotSameRoomAsClue(3, 2))
+                .WithClue(new MapCornerClue(3))
                 .Build();
 
             // Act
@@ -665,9 +665,9 @@ namespace Crimedoku.Tests.Domain.Level
             // catches "the index is always 0" bugs.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new MapCornerClue(3, "clue.map_corner"))
-                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new MapCornerClue(3))
+                .WithClue(new InRoomClue(3, 2))
                 .Build();
 
             // Act
@@ -684,8 +684,8 @@ namespace Crimedoku.Tests.Domain.Level
             // We do not stop at the first false clue: the designer sees all of them.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(3, "clue.room_2", 2))
-                .WithClue(new SameRoomAsClue(2, "clue.with_3", 3))
+                .WithClue(new InRoomClue(3, 2))
+                .WithClue(new SameRoomAsClue(2, 3))
                 .Build();
 
             // Act
@@ -705,7 +705,7 @@ namespace Crimedoku.Tests.Domain.Level
             // One problem, one error: rule 19 skips a clue that already has an error.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.attic", 9))
+                .WithClue(new InRoomClue(2, 9))
                 .Build();
 
             // Act
@@ -722,7 +722,7 @@ namespace Crimedoku.Tests.Domain.Level
             // No rug on the map: "on the rug" is always false. Only the real reason is reported.
             LevelData level = CreateLevelWithSofa()
                 .WithSolution(CorrectSolution)
-                .WithClue(new OnObjectClue(2, "clue.on_rug", TestObjectTypes.Rug.Id))
+                .WithClue(new OnObjectClue(2, TestObjectTypes.Rug.Id))
                 .Build();
 
             // Act
@@ -739,7 +739,7 @@ namespace Crimedoku.Tests.Domain.Level
             // "On the table" is always false: ClueOnBlockedObject already says why.
             LevelData level = CreateLevelWithSofaAndTable()
                 .WithSolution(CorrectSolution)
-                .WithClue(new OnObjectClue(2, "clue.on_table", TestObjectTypes.Table.Id))
+                .WithClue(new OnObjectClue(2, TestObjectTypes.Table.Id))
                 .Build();
 
             // Act
@@ -757,7 +757,7 @@ namespace Crimedoku.Tests.Domain.Level
             // but rule 30 already reports this clue.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new SameRoomAsClue(3, "clue.with_victim", 1))
+                .WithClue(new SameRoomAsClue(3, 1))
                 .Build();
 
             // Act
@@ -775,7 +775,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Unknown is not an error: CharacterNotInSolution already tells the reason.
             LevelData level = CreateSolvedLevel()
                 .WithSolution((1, 1, 0), (2, 2, 1))
-                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, 2))
                 .Build();
 
             // Act
@@ -798,7 +798,7 @@ namespace Crimedoku.Tests.Domain.Level
                     TestCharacters.Create(3),
                     TestCharacters.Create(4))
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(3, "clue.room_2", 2))
+                .WithClue(new InRoomClue(3, 2))
                 .Build();
 
             // Act
@@ -826,9 +826,9 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithBlockedCell(1, (0, 0))
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
-                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
+                .WithClue(new RoomCornerClue(3))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -847,8 +847,8 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithBlockedCell(1, (0, 0))
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -868,9 +868,9 @@ namespace Crimedoku.Tests.Domain.Level
             // that Blocked cells are not counted.
             LevelData level = CreateSolvedLevel()
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
-                .WithClue(new RoomCornerClue(3, "clue.corner"))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
+                .WithClue(new RoomCornerClue(3))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -890,10 +890,10 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithBlockedCell(1, (0, 0))
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
-                .WithClue(new RoomCornerClue(3, "clue.corner"))
-                .WithClue(new NotSameRoomAsClue(3, "clue.not_with_2", 2))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
+                .WithClue(new RoomCornerClue(3))
+                .WithClue(new NotSameRoomAsClue(3, 2))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -913,10 +913,10 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateSolvedLevel()
                 .WithBlockedCell(1, (0, 0))
                 .WithSolution(CorrectSolution)
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
-                .WithClue(new RoomCornerClue(3, "clue.corner"))
-                .WithClue(new InRoomClue(3, "clue.attic", 9))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
+                .WithClue(new RoomCornerClue(3))
+                .WithClue(new InRoomClue(3, 9))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -939,9 +939,9 @@ namespace Crimedoku.Tests.Domain.Level
                     TestCharacters.Create(2),
                     TestCharacters.Create(3),
                     TestCharacters.Create(4))
-                .WithClue(new InRoomClue(2, "clue.room_2", 2))
-                .WithClue(new InRoomClue(3, "clue.room_1", 1))
-                .WithClue(new InRoomClue(4, "clue.room_1", 1))
+                .WithClue(new InRoomClue(2, 2))
+                .WithClue(new InRoomClue(3, 1))
+                .WithClue(new InRoomClue(4, 1))
                 .WithoutDefaultClues()
                 .Build();
 

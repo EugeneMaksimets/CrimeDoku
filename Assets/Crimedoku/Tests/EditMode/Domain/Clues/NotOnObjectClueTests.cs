@@ -36,12 +36,11 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            NotOnObjectClue clue = new NotOnObjectClue(3, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(3, SofaId);
 
             // Assert
-            // CharacterId and TextKey too: checks that they reach base(...) in the right order.
+            // CharacterId too: checks that it reaches base(...).
             Assert.AreEqual(3, clue.CharacterId);
-            Assert.AreEqual("clue.not_sofa", clue.TextKey);
             Assert.AreEqual(SofaId, clue.ObjectTypeId);
         }
 
@@ -52,7 +51,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new NotOnObjectClue(1, "clue.not_sofa", objectTypeId));
+                () => new NotOnObjectClue(1, objectTypeId));
 
             // Assert
             // Checks that message and param name are not swapped in the constructor.
@@ -67,7 +66,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // Only character 2 is in the solution, the clue is about character 1.
             LevelData level = CreateLevel((2, 1, 0));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -82,7 +81,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // The map also has a rug and a table: other objects must not matter.
             LevelData level = CreateLevel((1, 1, 0));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -97,7 +96,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // "On the sofa" = on any cell of it.
             LevelData level = CreateLevel((1, 2, 0));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -112,7 +111,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // The clue is about the type, not about one exact sofa.
             LevelData level = CreateLevel((1, 0, 2));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -126,7 +125,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Arrange
             LevelData level = CreateLevel((1, 1, 2));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -141,7 +140,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // The character is on the rug, the clue is about a sofa.
             LevelData level = CreateLevel((1, 1, 1));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -157,7 +156,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Character 2 is on the sofa, but the clue is about character 1 on an empty cell.
             // Catches "is anybody on a sofa?" bugs.
             LevelData level = CreateLevel((1, 1, 2), (2, 1, 0));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -176,7 +175,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // "A clue about a Blocked type" and "a character on a table" are mistakes
             // of the level designer, and LevelValidator reports them.
             LevelData level = CreateLevel((1, 2, 2));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_table", TestObjectTypes.Table.Id);
+            NotOnObjectClue clue = new NotOnObjectClue(1, TestObjectTypes.Table.Id);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -198,7 +197,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithObject(1, otherSofaType, (1, 1))
                 .WithSolution((1, 1, 1))
                 .Build();
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -215,7 +214,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // Only a Solution can have such a cell: a mistake of the level designer.
             LevelData level = CreateLevel((1, x, y));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -235,7 +234,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithObject(1, TestObjectTypes.Sofa, (1, 0))
                 .WithSolution((1, 1, 1))
                 .Build();
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -257,7 +256,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 1, 0));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
             placement.Place(1, new GridPosition(1, 2));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -274,7 +273,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 1, 2));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
             placement.Place(1, new GridPosition(2, 0));
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -290,7 +289,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // The solution has character 1 on the sofa, but the player has not placed it yet.
             LevelData level = CreateLevel((1, 1, 0));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3);
-            NotOnObjectClue clue = new NotOnObjectClue(1, "clue.not_sofa", SofaId);
+            NotOnObjectClue clue = new NotOnObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);

@@ -23,7 +23,7 @@ namespace Crimedoku.Domain.Clues
 
         // We do not check that the map has objects of this type: a clue does not know the level.
         // LevelValidator reports such mistakes of the level designer.
-        public NextToObjectClue(int characterId, string textKey, string objectTypeId) : base(characterId, textKey)
+        public NextToObjectClue(int characterId, string objectTypeId) : base(characterId)
         {
             if (string.IsNullOrWhiteSpace(objectTypeId))
                 throw new ArgumentException("Object type id cannot be empty", nameof(objectTypeId));

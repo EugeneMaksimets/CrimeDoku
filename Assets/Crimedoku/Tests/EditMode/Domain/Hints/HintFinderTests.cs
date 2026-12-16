@@ -162,9 +162,9 @@ namespace Crimedoku.Tests.Domain.Hints
             // one cell. The victim is first in level.Characters, but only suspects
             // can be starting ones, so the hint is still about Boris.
             LevelData level = TestLevels.CreateLShapeLevel(3)
-                .WithClue(new FakeAtCellClue(Victim, "clue.victim", VictimCell))
+                .WithClue(new FakeAtCellClue(Victim, VictimCell))
                 .WithClue(new FakeClue(Anna, "clue.anna"))
-                .WithClue(new FakeAtCellClue(Boris, "clue.boris", BorisCell))
+                .WithClue(new FakeAtCellClue(Boris, BorisCell))
                 .WithoutDefaultClues()
                 .Build();
 
@@ -317,7 +317,7 @@ namespace Crimedoku.Tests.Domain.Hints
         {
             return TestLevels.CreateLShapeLevel(3)
                 .WithClue(new FakeClue(Anna, "clue.anna"))
-                .WithClue(new FakeAtCellClue(Boris, "clue.boris", BorisCell))
+                .WithClue(new FakeAtCellClue(Boris, BorisCell))
                 .WithoutDefaultClues()
                 .Build();
         }

@@ -16,9 +16,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
         public int EvaluateCount { get; private set; }
 
-        // The same owner and text key as the inner clue.
+        // The same owner as the inner clue.
         public CountingClue(Clue inner)
-            : base(inner.CharacterId, inner.TextKey)
+            : base(inner.CharacterId)
         {
             _inner = inner;
         }

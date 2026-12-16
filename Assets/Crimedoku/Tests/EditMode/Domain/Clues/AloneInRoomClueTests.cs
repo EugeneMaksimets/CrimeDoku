@@ -33,11 +33,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            AloneInRoomClue clue = new AloneInRoomClue(3, "clue.alone");
+            AloneInRoomClue clue = new AloneInRoomClue(3);
 
             // Assert
             Assert.AreEqual(3, clue.CharacterId);
-            Assert.AreEqual("clue.alone", clue.TextKey);
         }
 
         // ---------- Evaluate with Solution ----------
@@ -261,7 +260,7 @@ namespace Crimedoku.Tests.Domain.Clues
         // The clue of these tests: character 2 was alone.
         private static AloneInRoomClue CreateClue()
         {
-            return new AloneInRoomClue(2, "clue.alone");
+            return new AloneInRoomClue(2);
         }
 
         // The map from the summary at the top.

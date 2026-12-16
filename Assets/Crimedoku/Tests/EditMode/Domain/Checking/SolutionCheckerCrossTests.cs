@@ -195,48 +195,48 @@ namespace Crimedoku.Tests.Domain.Checking
         // The comments say why, see the map of CreateAllKindsLevel.
         private static IEnumerable<TestCaseData> TrueClues()
         {
-            yield return Case("InRoom", new InRoomClue(4, "t", BigRoom));
-            yield return Case("NotInRoom", new NotInRoomClue(3, "t", LShapeRoom));
-            yield return Case("OnObject", new OnObjectClue(3, "t", TestObjectTypes.Rug.Id));
-            yield return Case("NotOnObject", new NotOnObjectClue(2, "t", TestObjectTypes.Sofa.Id));
+            yield return Case("InRoom", new InRoomClue(4, BigRoom));
+            yield return Case("NotInRoom", new NotInRoomClue(3, LShapeRoom));
+            yield return Case("OnObject", new OnObjectClue(3, TestObjectTypes.Rug.Id));
+            yield return Case("NotOnObject", new NotOnObjectClue(2, TestObjectTypes.Sofa.Id));
             // 4 on (3, 3) has the rug cell (2, 3) on the West.
-            yield return Case("NextToObject", new NextToObjectClue(4, "t", TestObjectTypes.Rug.Id));
+            yield return Case("NextToObject", new NextToObjectClue(4, TestObjectTypes.Rug.Id));
             // The table (4, 3) is East of 4, but behind the wall of room 3.
-            yield return Case("NotNextToObject", new NotNextToObjectClue(4, "t", TestObjectTypes.Table.Id));
-            yield return Case("AloneInRoom", new AloneInRoomClue(5, "t"));
-            yield return Case("NotAloneInRoom", new NotAloneInRoomClue(3, "t"));
-            yield return Case("SameRoomAs", new SameRoomAsClue(3, "t", 4));
-            yield return Case("NotSameRoomAs", new NotSameRoomAsClue(2, "t", 3));
-            yield return Case("DirectionFromCharacter", new DirectionFromCharacterClue(4, "t", 3, Direction.North));
-            yield return Case("MapSide", new MapSideClue(5, "t", Direction.North));
-            yield return Case("MapCorner", new MapCornerClue(5, "t"));
-            yield return Case("MapEdge", new MapEdgeClue(2, "t"));
+            yield return Case("NotNextToObject", new NotNextToObjectClue(4, TestObjectTypes.Table.Id));
+            yield return Case("AloneInRoom", new AloneInRoomClue(5));
+            yield return Case("NotAloneInRoom", new NotAloneInRoomClue(3));
+            yield return Case("SameRoomAs", new SameRoomAsClue(3, 4));
+            yield return Case("NotSameRoomAs", new NotSameRoomAsClue(2, 3));
+            yield return Case("DirectionFromCharacter", new DirectionFromCharacterClue(4, 3, Direction.North));
+            yield return Case("MapSide", new MapSideClue(5, Direction.North));
+            yield return Case("MapCorner", new MapCornerClue(5));
+            yield return Case("MapEdge", new MapEdgeClue(2));
             // (0, 1) in the L: walls on the North, East and West.
-            yield return Case("RoomCorner", new RoomCornerClue(2, "t"));
+            yield return Case("RoomCorner", new RoomCornerClue(2));
             // (2, 2) has room 1 on all four sides.
-            yield return Case("NotRoomCorner", new NotRoomCornerClue(3, "t"));
+            yield return Case("NotRoomCorner", new NotRoomCornerClue(3));
         }
 
         private static IEnumerable<TestCaseData> FalseClues()
         {
-            yield return Case("InRoom", new InRoomClue(4, "f", LShapeRoom));
-            yield return Case("NotInRoom", new NotInRoomClue(3, "f", BigRoom));
-            yield return Case("OnObject", new OnObjectClue(2, "f", TestObjectTypes.Rug.Id));
-            yield return Case("NotOnObject", new NotOnObjectClue(4, "f", TestObjectTypes.Sofa.Id));
+            yield return Case("InRoom", new InRoomClue(4, LShapeRoom));
+            yield return Case("NotInRoom", new NotInRoomClue(3, BigRoom));
+            yield return Case("OnObject", new OnObjectClue(2, TestObjectTypes.Rug.Id));
+            yield return Case("NotOnObject", new NotOnObjectClue(4, TestObjectTypes.Sofa.Id));
             // 3 stands on the rug: its own object does not count as "next to".
-            yield return Case("NextToObject", new NextToObjectClue(3, "f", TestObjectTypes.Rug.Id));
+            yield return Case("NextToObject", new NextToObjectClue(3, TestObjectTypes.Rug.Id));
             // 5 on (4, 4) has the table (4, 3) on the South, in the same room 3.
-            yield return Case("NotNextToObject", new NotNextToObjectClue(5, "f", TestObjectTypes.Table.Id));
-            yield return Case("AloneInRoom", new AloneInRoomClue(3, "f"));
-            yield return Case("NotAloneInRoom", new NotAloneInRoomClue(5, "f"));
-            yield return Case("SameRoomAs", new SameRoomAsClue(3, "f", 5));
-            yield return Case("NotSameRoomAs", new NotSameRoomAsClue(4, "f", 3));
-            yield return Case("DirectionFromCharacter", new DirectionFromCharacterClue(4, "f", 3, Direction.South));
-            yield return Case("MapSide", new MapSideClue(3, "f", Direction.North));
-            yield return Case("MapCorner", new MapCornerClue(3, "f"));
-            yield return Case("MapEdge", new MapEdgeClue(4, "f"));
-            yield return Case("RoomCorner", new RoomCornerClue(3, "f"));
-            yield return Case("NotRoomCorner", new NotRoomCornerClue(2, "f"));
+            yield return Case("NotNextToObject", new NotNextToObjectClue(5, TestObjectTypes.Table.Id));
+            yield return Case("AloneInRoom", new AloneInRoomClue(3));
+            yield return Case("NotAloneInRoom", new NotAloneInRoomClue(5));
+            yield return Case("SameRoomAs", new SameRoomAsClue(3, 5));
+            yield return Case("NotSameRoomAs", new NotSameRoomAsClue(4, 3));
+            yield return Case("DirectionFromCharacter", new DirectionFromCharacterClue(4, 3, Direction.South));
+            yield return Case("MapSide", new MapSideClue(3, Direction.North));
+            yield return Case("MapCorner", new MapCornerClue(3));
+            yield return Case("MapEdge", new MapEdgeClue(4));
+            yield return Case("RoomCorner", new RoomCornerClue(3));
+            yield return Case("NotRoomCorner", new NotRoomCornerClue(2));
         }
 
         [TestCaseSource(nameof(TrueClues))]
@@ -285,9 +285,9 @@ namespace Crimedoku.Tests.Domain.Checking
         {
             return TestLevels.CreateLShapeLevel(4)
                 .WithObject(1, TestObjectTypes.Sofa, (3, 3))
-                .WithClue(new InRoomClue(2, "clue.l_room", LShapeRoom))
-                .WithClue(new InRoomClue(3, "clue.big_room", BigRoom))
-                .WithClue(new OnObjectClue(4, "clue.sofa", TestObjectTypes.Sofa.Id))
+                .WithClue(new InRoomClue(2, LShapeRoom))
+                .WithClue(new InRoomClue(3, BigRoom))
+                .WithClue(new OnObjectClue(4, TestObjectTypes.Sofa.Id))
                 .Build();
         }
 
@@ -312,10 +312,10 @@ namespace Crimedoku.Tests.Domain.Checking
                 .WithBlockedCell(3, (4, 3))
                 .WithObject(1, TestObjectTypes.Sofa, (3, 3))
                 .WithObject(2, TestObjectTypes.Rug, (2, 2), (2, 3))
-                .WithClue(new InRoomClue(2, "clue.l_room", LShapeRoom))
-                .WithClue(new InRoomClue(3, "clue.big_room", BigRoom))
-                .WithClue(new OnObjectClue(4, "clue.sofa", TestObjectTypes.Sofa.Id))
-                .WithClue(new InRoomClue(5, "clue.room_3", 3))
+                .WithClue(new InRoomClue(2, LShapeRoom))
+                .WithClue(new InRoomClue(3, BigRoom))
+                .WithClue(new OnObjectClue(4, TestObjectTypes.Sofa.Id))
+                .WithClue(new InRoomClue(5, 3))
                 .WithClue(addedClue)
                 .Build();
         }

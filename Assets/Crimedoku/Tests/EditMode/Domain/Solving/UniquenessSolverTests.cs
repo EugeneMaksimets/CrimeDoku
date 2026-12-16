@@ -52,8 +52,8 @@ namespace Crimedoku.Tests.Domain.Solving
             // Anna (0,1) and Boris (2,2) leave row 0 and column 1: the victim gets (1,0),
             // a kitchen cell with Anna. Exactly 2 people in the victim's room.
             LevelData level = CreateMap()
-                .WithClue(new FakeAtCellClue(Anna, "clue", new GridPosition(0, 1)))
-                .WithClue(new FakeAtCellClue(Boris, "clue", new GridPosition(2, 2)))
+                .WithClue(new FakeAtCellClue(Anna, new GridPosition(0, 1)))
+                .WithClue(new FakeAtCellClue(Boris, new GridPosition(2, 2)))
                 .WithSolution((Victim, 1, 0), (Anna, 0, 1), (Boris, 2, 2))
                 .Build();
 
@@ -113,8 +113,8 @@ namespace Crimedoku.Tests.Domain.Solving
         {
             // Arrange
             LevelData level = CreateMap()
-                .WithClue(new InRoomClue(Anna, "clue", Kitchen))
-                .WithClue(new NotInRoomClue(Anna, "clue", Kitchen))
+                .WithClue(new InRoomClue(Anna, Kitchen))
+                .WithClue(new NotInRoomClue(Anna, Kitchen))
                 .WithClue(new FakeClue(Boris, "clue"))
                 .Build();
 
@@ -135,8 +135,8 @@ namespace Crimedoku.Tests.Domain.Solving
             // in the kitchen. The clues and the lines allow this placement,
             // only the victim's room rule (through SolutionChecker) throws it away.
             LevelData level = CreateMap()
-                .WithClue(new FakeAtCellClue(Anna, "clue", new GridPosition(2, 2)))
-                .WithClue(new NotInRoomClue(Boris, "clue", Kitchen))
+                .WithClue(new FakeAtCellClue(Anna, new GridPosition(2, 2)))
+                .WithClue(new NotInRoomClue(Boris, Kitchen))
                 .Build();
 
             // Act

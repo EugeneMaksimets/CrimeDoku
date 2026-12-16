@@ -14,20 +14,24 @@ namespace Crimedoku.Tests.Domain.TestUtils
     {
         private readonly ClueStatus _status;
 
+        // Only for tests: it tells two FakeClues of one character apart (see HasSameData).
+        private readonly string _name;
+
         public bool WasEvaluated { get; private set; }
 
-        public FakeClue(int characterId, string textKey, ClueStatus status = ClueStatus.Satisfied)
-            : base(characterId, textKey)
+        public FakeClue(int characterId, string name, ClueStatus status = ClueStatus.Satisfied)
+            : base(characterId)
         {
+            _name = name;
             _status = status;
         }
 
-        // A fake clue has no real data, so its text key plays the role of the data:
-        // two FakeClues of one character are the same only with the same key.
+        // A fake clue has no real data, so its name plays the role of the data:
+        // two FakeClues of one character are the same only with the same name.
         // So tests can give one character several FakeClues ("clue.1", "clue.2"...).
         protected override bool HasSameData(Clue other)
         {
-            return TextKey == other.TextKey;
+            return _name == ((FakeClue)other)._name;
         }
 
         protected override ClueStatus EvaluateCore(LevelData level, ICharacterPositions positions)

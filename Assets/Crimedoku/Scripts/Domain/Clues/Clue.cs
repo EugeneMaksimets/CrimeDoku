@@ -6,9 +6,9 @@ namespace Crimedoku.Domain.Clues
 {
     /// <summary>
     /// A clue about one character, for example "was in the kitchen".
-    /// A clue is data (which character, which room...) plus a key of the story text
-    /// that the player reads. The solver and the generator read the data, the player
-    /// reads the story.
+    /// A clue is only data (which character, which room...), it has no text.
+    /// The UI builds the text of the card from this data, with a template for each
+    /// kind of clue. So the text can never say something different from the rule.
     /// Each kind of clue is a child class (InRoomClue, OnObjectClue...): it keeps
     /// only its own data and knows how to check itself.
     /// </summary>
@@ -17,24 +17,17 @@ namespace Crimedoku.Domain.Clues
         // The character this clue is about. The clue is shown on this character's card.
         public int CharacterId { get; }
 
-        // A key, not the text itself, like CharacterData.BiographyKey.
-        public string TextKey { get; }
-
         // Protected: nobody can create a plain Clue, only a child class can call this.
         // We do not check if the character exists in the level or if it is the victim:
         // a clue does not know the level. Such mistakes of the level designer
         // are found by LevelValidator, like for Solution.
-        protected Clue(int characterId, string textKey)
+        protected Clue(int characterId)
         {
             // Ids start from 1, 0 means "no character" (see CharacterData).
             if (characterId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(characterId), "Character id must be positive");
 
-            if (string.IsNullOrWhiteSpace(textKey))
-                throw new ArgumentException("Text key cannot be empty", nameof(textKey));
-
             CharacterId = characterId;
-            TextKey = textKey;
         }
 
         // The one method that everyone calls: LevelValidator (with the Solution),
@@ -55,10 +48,9 @@ namespace Crimedoku.Domain.Clues
 
         // True if the other clue says the same thing about the same character:
         // the same kind of clue (class), the same owner and the same data.
-        // TextKey is not compared: it is only the story text, two keys can tell
-        // the same fact in different words. LevelValidator uses it for rule 31.
-        // Not Equals on purpose: Equals would make two clues with different texts
-        // "equal" inside lists and dictionaries, and that would surprise a reader.
+        // LevelValidator uses it for rule 31 (no repeated clues on one card).
+        // Not Equals on purpose: Equals would also change how lists and dictionaries
+        // compare clues, and that would surprise a reader.
         public bool IsSameAs(Clue other)
         {
             if (other == null)

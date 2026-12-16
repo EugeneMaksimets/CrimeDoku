@@ -119,7 +119,7 @@ namespace Crimedoku.Tests.Domain.Character
             // "Character 2 was in the kitchen" checked on one cell at a time,
             // the way rule 18 will check every cell of the map.
             LevelData level = CreateLevel();
-            InRoomClue clue = new InRoomClue(2, "clue.kitchen", Kitchen);
+            InRoomClue clue = new InRoomClue(2, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, new SingleCharacterPosition(2, new GridPosition(x, y)));
@@ -135,7 +135,7 @@ namespace Crimedoku.Tests.Domain.Character
             // Character 3 is not placed, so "in one room with 3" can not be answered yet.
             // Rule 18 relies on this: Unknown does not remove a cell.
             LevelData level = CreateLevel();
-            SameRoomAsClue clue = new SameRoomAsClue(2, "clue.with_3", 3);
+            SameRoomAsClue clue = new SameRoomAsClue(2, 3);
 
             // Act
             ClueStatus status = clue.Evaluate(level, new SingleCharacterPosition(2, new GridPosition(0, 0)));
@@ -150,7 +150,7 @@ namespace Crimedoku.Tests.Domain.Character
             // Arrange
             // The placed character is 3, the clue is about 2: for this clue 2 is in the hand.
             LevelData level = CreateLevel();
-            InRoomClue clue = new InRoomClue(2, "clue.kitchen", Kitchen);
+            InRoomClue clue = new InRoomClue(2, Kitchen);
 
             // Act
             ClueStatus status = clue.Evaluate(level, new SingleCharacterPosition(3, new GridPosition(0, 0)));

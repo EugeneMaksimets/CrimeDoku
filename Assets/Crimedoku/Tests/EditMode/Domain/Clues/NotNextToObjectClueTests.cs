@@ -38,12 +38,11 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            NotNextToObjectClue clue = new NotNextToObjectClue(3, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(3, SofaId);
 
             // Assert
-            // CharacterId and TextKey too: checks that they reach base(...) in the right order.
+            // CharacterId too: checks that it reaches base(...).
             Assert.AreEqual(3, clue.CharacterId);
-            Assert.AreEqual("clue.not_near_sofa", clue.TextKey);
             Assert.AreEqual(SofaId, clue.ObjectTypeId);
         }
 
@@ -54,7 +53,7 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new NotNextToObjectClue(1, "clue.not_near_sofa", objectTypeId));
+                () => new NotNextToObjectClue(1, objectTypeId));
 
             // Assert
             // Checks that message and param name are not swapped in the constructor.
@@ -69,7 +68,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // Only character 2 is in the solution, the clue is about character 1.
             LevelData level = CreateLevel((2, 1, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -87,7 +86,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (1, 1): the sofa is to the South (1, 0). The other neighbours are empty,
             // so the answer must not depend on the first neighbour only.
             LevelData level = CreateLevel((1, 1, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -103,7 +102,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (2, 1): next to the second cell of the sofa (2, 0).
             // "Next to the sofa" = next to any cell of it.
             LevelData level = CreateLevel((1, 2, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -119,7 +118,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (0, 2) in the kitchen, the kitchen sofa (0, 3) is to the North.
             // The clue is about the type, not about one exact sofa.
             LevelData level = CreateLevel((1, 0, 2));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -135,7 +134,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (3, 0) is the South-East corner: no cells to the South and to the East.
             // The sofa (2, 0) is to the West.
             LevelData level = CreateLevel((1, 3, 0));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -151,7 +150,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (3, 2): the table (2, 2) is to the West.
             // A Blocked neighbour counts: "stood next to the table" is a normal clue.
             LevelData level = CreateLevel((1, 3, 2));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.near_table", TestObjectTypes.Table.Id);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, TestObjectTypes.Table.Id);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -174,7 +173,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithObject(2, TestObjectTypes.Sofa, (2, 0))
                 .WithSolution((1, 1, 0))
                 .Build();
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -196,7 +195,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithObject(1, otherSofaType, (1, 0))
                 .WithSolution((1, 1, 1))
                 .Build();
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -214,7 +213,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (1, 2): neighbours (1, 3), (1, 1), (2, 2) = table, (0, 2) = kitchen.
             // No sofa anywhere around.
             LevelData level = CreateLevel((1, 1, 2));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -230,7 +229,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (0, 0) is in the kitchen. The sofa (1, 0) is to the East, but in the living room.
             // A cell behind a wall is not a neighbour.
             LevelData level = CreateLevel((1, 0, 0));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -245,7 +244,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // (3, 1): the sofa (2, 0) is on the diagonal. A diagonal cell is not a neighbour.
             LevelData level = CreateLevel((1, 3, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -261,7 +260,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // (3, 2): the rug (3, 3) is to the North, the table (2, 2) is to the West.
             // Objects of other types must not count.
             LevelData level = CreateLevel((1, 3, 2));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -279,7 +278,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // do not count. "Sat on the sofa" and "sat next to the sofa" are different.
             // So "not next to the sofa" is true here (decision 2026-12-12, variant A).
             LevelData level = CreateLevel((1, 1, 0));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -295,7 +294,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Character 2 is next to the sofa, but character 1 is not.
             // Catches "is anybody next to a sofa?" bugs.
             LevelData level = CreateLevel((1, 1, 2), (2, 1, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -313,7 +312,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Only a Solution can have such a cell: a mistake of the level designer.
             // GetNeighboursInSameRoom throws outside the grid, so the clue must check it first.
             LevelData level = CreateLevel((1, x, y));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -334,7 +333,7 @@ namespace Crimedoku.Tests.Domain.Clues
                 .WithObject(1, TestObjectTypes.Sofa, (1, 0))
                 .WithSolution((1, 1, 1))
                 .Build();
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, level.Solution);
@@ -356,7 +355,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 1, 2));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3, 4);
             placement.Place(1, new GridPosition(1, 1));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -373,7 +372,7 @@ namespace Crimedoku.Tests.Domain.Clues
             LevelData level = CreateLevel((1, 1, 1));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3, 4);
             placement.Place(1, new GridPosition(1, 2));
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);
@@ -389,7 +388,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // The solution has character 1 next to the sofa, but the player has not placed it yet.
             LevelData level = CreateLevel((1, 1, 1));
             PlacementState placement = TestCharacters.CreateState(1, 2, 3, 4);
-            NotNextToObjectClue clue = new NotNextToObjectClue(1, "clue.not_near_sofa", SofaId);
+            NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 
             // Act
             ClueStatus status = clue.Evaluate(level, placement);

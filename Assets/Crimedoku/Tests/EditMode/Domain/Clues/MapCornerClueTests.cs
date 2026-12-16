@@ -31,11 +31,10 @@ namespace Crimedoku.Tests.Domain.Clues
         public void Constructor_ValidValues_StoresAllValues()
         {
             // Act
-            MapCornerClue clue = new MapCornerClue(2, "clue.map_corner");
+            MapCornerClue clue = new MapCornerClue(2);
 
             // Assert
             Assert.AreEqual(2, clue.CharacterId);
-            Assert.AreEqual("clue.map_corner", clue.TextKey);
         }
 
         [Test]
@@ -204,7 +203,7 @@ namespace Crimedoku.Tests.Domain.Clues
         // The clue of these tests is about character 2.
         private static MapCornerClue CreateClue()
         {
-            return new MapCornerClue(2, "clue.map_corner");
+            return new MapCornerClue(2);
         }
 
         // A 4 x 4 map with one room (see the summary at the top).
