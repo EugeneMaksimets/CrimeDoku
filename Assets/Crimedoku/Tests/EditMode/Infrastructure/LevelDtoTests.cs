@@ -14,47 +14,13 @@ namespace Crimedoku.Tests.Infrastructure
     [TestFixture]
     public class LevelDtoTests
     {
-        // A small correct level. Newtonsoft also accepts single quotes,
-        // and they are easier to read inside a C# string.
-        //     y=2   1    1   [3]      3 is on the sofa
-        //     y=1  [2]   1    1
-        //     y=0   2   [1]   1
-        //          x=0  x=1  x=2
-        // Room 2 (the kitchen): the victim 1 and the killer 2.
-        private const string ValidJson = @"{
-            'version': 1,
-            'difficulty': 'Medium',
-            'grid': [
-                [1, 1, 1],
-                [2, 1, 1],
-                [2, 2, 1]
-            ],
-            'rooms': [
-                { 'id': 1, 'nameKey': 'room.hall' },
-                { 'id': 2, 'nameKey': 'room.kitchen' }
-            ],
-            'objects': [
-                { 'id': 5, 'type': 'sofa', 'cells': [[2, 2], [1, 2]] }
-            ],
-            'characters': [
-                { 'id': 1, 'role': 'Victim', 'nameKey': 'name.victor', 'biographyKey': 'bio.victor' },
-                { 'id': 2, 'role': 'Suspect', 'nameKey': 'name.anna', 'biographyKey': 'bio.anna' },
-                { 'id': 3, 'role': 'Suspect', 'nameKey': 'name.boris', 'biographyKey': 'bio.boris' }
-            ],
-            'solution': [
-                { 'characterId': 1, 'cell': [1, 0] },
-                { 'characterId': 2, 'cell': [0, 1] },
-                { 'characterId': 3, 'cell': [2, 2] }
-            ]
-        }";
-
         // ---------- A correct file ----------
 
         [Test]
         public void Deserialize_ValidJson_ReadsVersionAndDifficulty()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             // Medium, not Easy: Easy is the first real value, so it is easier to get by mistake.
@@ -66,7 +32,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_ValidJson_KeepsGridRowsInFileOrder()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             // The DTO does not turn the rows over: the first row is the top row of the file.
@@ -80,7 +46,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_ValidJson_ReadsRooms()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             Assert.AreEqual(2, level.Rooms.Count);
@@ -92,7 +58,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_ValidJson_ReadsObjectWithSeveralCells()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             Assert.AreEqual(1, level.Objects.Count);
@@ -107,7 +73,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_ValidJson_ReadsCharacters()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             Assert.AreEqual(3, level.Characters.Count);
@@ -124,7 +90,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_ValidJson_ReadsSolution()
         {
             // Act
-            LevelDto level = Read(ValidJson);
+            LevelDto level = Read(TestLevelJson.Valid);
 
             // Assert
             // [1, 0], not a cell like [2, 2]: here we can see if x and y were swapped.
@@ -138,7 +104,7 @@ namespace Crimedoku.Tests.Infrastructure
         {
             // Arrange
             // A level without furniture is fine. An empty list is not a missing list.
-            JObject json = JObject.Parse(ValidJson);
+            JObject json = JObject.Parse(TestLevelJson.Valid);
             json["objects"] = new JArray();
 
             // Act
@@ -173,7 +139,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_MissingField_ThrowsWithFieldName(string path)
         {
             // Arrange
-            JObject json = JObject.Parse(ValidJson);
+            JObject json = JObject.Parse(TestLevelJson.Valid);
             JProperty field = (JProperty)json.SelectToken(path, errorWhenNoMatch: true).Parent;
             field.Remove();
 
@@ -192,7 +158,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_NullField_ThrowsJsonSerializationException(string path)
         {
             // Arrange
-            JObject json = JObject.Parse(ValidJson);
+            JObject json = JObject.Parse(TestLevelJson.Valid);
             json.SelectToken(path, errorWhenNoMatch: true).Replace(JValue.CreateNull());
 
             // Act & Assert
@@ -204,7 +170,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void Deserialize_UnknownEnumWord_ThrowsWithThisWord(string path, string word)
         {
             // Arrange
-            JObject json = JObject.Parse(ValidJson);
+            JObject json = JObject.Parse(TestLevelJson.Valid);
             json.SelectToken(path, errorWhenNoMatch: true).Replace(word);
 
             // Act
