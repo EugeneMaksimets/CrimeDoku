@@ -20,6 +20,9 @@ namespace Crimedoku.Domain.Clues
         // A string, not the MapObjectType object - the same reason as in OnObjectClue.
         public string ObjectTypeId { get; }
 
+        // Only next to the object, so a table is fine here.
+        public bool IsAboutStandingOn => false;
+
         // We do not check that the map has objects of this type: a clue does not know the level.
         // Without such objects this clue is always true and useless:
         // LevelValidator reports it (ClueUnknownObjectType).

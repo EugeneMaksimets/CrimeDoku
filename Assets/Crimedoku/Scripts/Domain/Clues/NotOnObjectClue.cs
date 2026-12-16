@@ -20,6 +20,10 @@ namespace Crimedoku.Domain.Clues
         // A string, not the MapObjectType object - the same reason as in OnObjectClue.
         public string ObjectTypeId { get; }
 
+        // true, although the clue says "NOT on": it still talks about standing on the object.
+        // "Did not sit on the table" is always true, so it tells the player nothing.
+        public bool IsAboutStandingOn => true;
+
         // We do not check that the map has objects of this type, or that a character
         // can stand on this type: a clue does not know the level.
         // LevelValidator reports such mistakes of the level designer.

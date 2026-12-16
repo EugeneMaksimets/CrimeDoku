@@ -758,7 +758,8 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_NextToObjectClueAboutTable_ReturnsValidResult()
         {
             // Arrange
-            // "Stood next to the table" is a normal clue: the rule is only for OnObjectClue.
+            // "Stood next to the table" is a normal clue: the rule is only for clues about
+            // standing ON the object.
             LevelData level = CreateLevelWithSofaAndTable()
                 .WithSolution(CorrectSolution)
                 .WithClue(new NextToObjectClue(2, TestObjectTypes.Table.Id))
@@ -798,6 +799,41 @@ namespace Crimedoku.Tests.Domain.Level
             LevelData level = CreateLevelWithSofaAndTable()
                 .WithSolution(CorrectSolution)
                 .WithClue(new NotNextToObjectClue(3, TestObjectTypes.Table.Id))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        // The next two tests use a class that the validator does not know. So they check that
+        // the rule asks the clue itself and has no list of classes inside:
+        // a new kind of clue must work without any change in the validator.
+        [Test]
+        public void Validate_UnknownClueClassAboutStandingOnTable_ReturnsError()
+        {
+            // Arrange
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeObjectTypeClue(2, TestObjectTypes.Table.Id, isAboutStandingOn: true))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ClueOnBlockedObject(0));
+        }
+
+        [Test]
+        public void Validate_UnknownClueClassNotAboutStandingOnTable_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateLevelWithSofaAndTable()
+                .WithSolution(CorrectSolution)
+                .WithClue(new FakeObjectTypeClue(2, TestObjectTypes.Table.Id, isAboutStandingOn: false))
                 .Build();
 
             // Act

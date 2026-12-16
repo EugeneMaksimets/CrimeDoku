@@ -22,6 +22,9 @@ namespace Crimedoku.Domain.Clues
         // A string is also simple data, easy to save in a level file (like RoomId in InRoomClue).
         public string ObjectTypeId { get; }
 
+        // "Sat on the sofa": the type must be one a character can stand on.
+        public bool IsAboutStandingOn => true;
+
         // We do not check that the map has objects of this type, or that a character
         // can stand on this type: a clue does not know the level.
         // LevelValidator reports such mistakes of the level designer.
