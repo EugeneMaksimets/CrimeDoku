@@ -37,6 +37,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// so the indexes of the test's clues do not change.
     /// The victim never gets a default clue (it can not own clues).
     /// Use WithoutDefaultClues to test the clue count rules themselves.
+    /// Difficulty: if a test does not call WithDifficulty, the level is Easy.
     /// </summary>
     internal sealed class LevelBuilder
     {
@@ -71,6 +72,10 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
         // Clues in the order of WithClue calls. Empty list = a level without clues.
         private readonly List<Clue> _clues = new List<Clue>();
+
+        // Easy by default: almost no test cares about the difficulty,
+        // but LevelData does not accept None.
+        private LevelDifficulty _difficulty = LevelDifficulty.Easy;
 
         // Ids for the tables from WithBlockedCell start from 1000,
         // so they never repeat the ids that a test gives in WithObject.
@@ -182,6 +187,12 @@ namespace Crimedoku.Tests.Domain.TestUtils
             return this;
         }
 
+        public LevelBuilder WithDifficulty(LevelDifficulty difficulty)
+        {
+            _difficulty = difficulty;
+            return this;
+        }
+
         public LevelData Build()
         {
             if (_backgroundRoomId != GridCell.NoRoom)
@@ -203,7 +214,14 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
             List<Clue> clues = _addDefaultClues ? AddDefaultClues(characters) : _clues;
 
-            return new LevelData(new GridData(_cells), characters, _objects, roomInfos, clues, new Solution(_solution));
+            return new LevelData(
+                new GridData(_cells),
+                characters,
+                _objects,
+                roomInfos,
+                clues,
+                new Solution(_solution),
+                _difficulty);
         }
 
         // The test's clues, then one default clue for every suspect

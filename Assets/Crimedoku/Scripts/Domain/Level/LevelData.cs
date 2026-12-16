@@ -19,6 +19,7 @@ namespace Crimedoku.Domain.Level
     /// from the grid and knows only cells, the names come from the level data.
     /// The Solution is the cell of every character, made by the level designer.
     /// It is not where the player has put the characters - that is PlacementState.
+    /// The difficulty is part of the level: the author sets it, not the player.
     /// LevelData does not check game rules (for example, "N characters for an N x N grid"
     /// or "one character in each row of the solution") - that is the job of LevelValidator.
     /// </summary>
@@ -57,6 +58,9 @@ namespace Crimedoku.Domain.Level
         /// <summary>The correct answer of the level: the cell of every character.</summary>
         public Solution Solution { get; }
 
+        /// <summary>How hard the level is. It never changes the rules, only the help from the game.</summary>
+        public LevelDifficulty Difficulty { get; }
+
         // A wrong number of characters, a wrong number of victims or a repeated id
         // is a mistake of the level designer, so LevelValidator reports it.
         // Bad objects (outside the grid, on top of each other...) are reported by LevelValidator too.
@@ -65,13 +69,15 @@ namespace Crimedoku.Domain.Level
         // Same for clues: a clue about an unknown character, a clue of the victim,
         // a room or an object type that is not on the map - LevelValidator will report them.
         // A null list, a null item or a null solution is a bug in the code, so we throw here.
+        // The same for the difficulty: None means that somebody forgot to set it.
         public LevelData(
             GridData grid,
             IReadOnlyList<CharacterData> characters,
             IReadOnlyList<MapObject> objects,
             IReadOnlyList<RoomInfo> roomInfos,
             IReadOnlyList<Clue> clues,
-            Solution solution)
+            Solution solution,
+            LevelDifficulty difficulty)
         {
             if (grid == null)
                 throw new ArgumentNullException(nameof(grid));
@@ -103,6 +109,9 @@ namespace Crimedoku.Domain.Level
             if (solution == null)
                 throw new ArgumentNullException(nameof(solution));
 
+            if (difficulty == LevelDifficulty.None || !Enum.IsDefined(typeof(LevelDifficulty), difficulty))
+                throw new ArgumentOutOfRangeException(nameof(difficulty), "Level must have a real difficulty");
+
             Grid = grid;
 
             // We copy the list, like GridData copies its cells: if the caller changes
@@ -126,6 +135,8 @@ namespace Crimedoku.Domain.Level
             // No copy here, unlike the lists above: Solution can not be changed
             // after it is created, so nobody can change our level through it.
             Solution = solution;
+
+            Difficulty = difficulty;
         }
 
         // "Try" pattern: if the room exists, returns true and puts it into "room".

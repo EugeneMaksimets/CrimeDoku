@@ -38,7 +38,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Create_NullGrid_ThrowsArgumentNullException()
         {
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(null, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
+            Assert.Throws<ArgumentNullException>(() => CreateLevel(null, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -64,7 +64,7 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(
-                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, null));
+                () => CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, null));
         }
 
         [Test]
@@ -78,12 +78,72 @@ namespace Crimedoku.Tests.Domain.Level
             });
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, solution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, solution);
 
             // Assert
             // The same object, not a copy: Solution can not be changed, so LevelData
             // does not need its own copy (unlike the lists of characters and objects).
             Assert.AreSame(solution, level.Solution);
+        }
+
+        // ---------- Difficulty ----------
+
+        // All three values: with only Easy the test would not see a constructor
+        // that ignores the argument and always stores Easy.
+        [TestCase(LevelDifficulty.Easy)]
+        [TestCase(LevelDifficulty.Medium)]
+        [TestCase(LevelDifficulty.Hard)]
+        public void Create_ValidDifficulty_StoresDifficulty(LevelDifficulty difficulty)
+        {
+            // Act
+            LevelData level = CreateLevelWithDifficulty(difficulty);
+
+            // Assert
+            Assert.AreEqual(difficulty, level.Difficulty);
+        }
+
+        // None means "somebody forgot to set it".
+        // 99 is not in the enum, but C# still lets us cast it to LevelDifficulty.
+        [TestCase(LevelDifficulty.None)]
+        [TestCase((LevelDifficulty)99)]
+        public void Create_InvalidDifficulty_ThrowsArgumentOutOfRangeException(LevelDifficulty difficulty)
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(
+                () => CreateLevelWithDifficulty(difficulty));
+
+            // Assert
+            Assert.AreEqual("difficulty", exception.ParamName);
+        }
+
+        [Test]
+        public void LevelDifficulty_DefaultValue_IsNone()
+        {
+            // A forgotten difficulty must be None (LevelData throws), never quietly Easy.
+            Assert.AreEqual(LevelDifficulty.None, default(LevelDifficulty));
+        }
+
+        [Test]
+        public void LevelBuilder_NoWithDifficulty_LevelIsEasy()
+        {
+            // Act
+            LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+
+            // Assert
+            Assert.AreEqual(LevelDifficulty.Easy, level.Difficulty);
+        }
+
+        [Test]
+        public void LevelBuilder_WithDifficulty_LevelHasThisDifficulty()
+        {
+            // Act
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithDifficulty(LevelDifficulty.Hard)
+                .Build();
+
+            // Assert
+            Assert.AreEqual(LevelDifficulty.Hard, level.Difficulty);
         }
 
         // ---------- Characters ----------
@@ -95,7 +155,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, null, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
+            Assert.Throws<ArgumentNullException>(() => CreateLevel(grid, null, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -106,7 +166,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = { TestCharacters.Create(1), null };
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
+            Assert.Throws<ArgumentException>(() => CreateLevel(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -118,7 +178,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act
-            LevelData level = new LevelData(grid, new CharacterData[0], Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, new CharacterData[0], Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
 
             // Assert
             Assert.AreEqual(0, level.Characters.Count);
@@ -132,7 +192,7 @@ namespace Crimedoku.Tests.Domain.Level
             CharacterData[] characters = TestCharacters.CreateMany(3, 1, 2);
 
             // Act
-            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
 
             // Assert
             CollectionAssert.AreEqual(characters, level.Characters);
@@ -144,7 +204,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridData grid = CreateGrid(new[,] { { 1 } });
             CharacterData[] characters = TestCharacters.CreateMany(1, 2);
-            LevelData level = new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
 
             // Act
             characters[0] = TestCharacters.Create(99);
@@ -454,7 +514,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new LevelData(grid, AnyCharacters, null, NoRoomInfos, NoClues, NoSolution));
+            Assert.Throws<ArgumentNullException>(() => CreateLevel(grid, AnyCharacters, null, NoRoomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -465,7 +525,7 @@ namespace Crimedoku.Tests.Domain.Level
             MapObject[] objects = { CreateObject(1, TestObjectTypes.Table, 0, 0), null };
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => new LevelData(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution));
+            Assert.Throws<ArgumentException>(() => CreateLevel(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -480,7 +540,7 @@ namespace Crimedoku.Tests.Domain.Level
             };
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution);
 
             // Assert
             CollectionAssert.AreEqual(objects, level.Objects);
@@ -494,7 +554,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             MapObject table = CreateObject(1, TestObjectTypes.Table, 0, 0);
             MapObject[] objects = { table };
-            LevelData level = new LevelData(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, objects, NoRoomInfos, NoClues, NoSolution);
 
             // Act
             objects[0] = CreateObject(99, TestObjectTypes.Sofa, 0, 0);
@@ -613,7 +673,7 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(
-                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), null, NoClues, NoSolution));
+                () => CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), null, NoClues, NoSolution));
         }
 
         [Test]
@@ -625,7 +685,7 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act & Assert
             Assert.Throws<ArgumentException>(
-                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution));
+                () => CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution));
         }
 
         [Test]
@@ -637,7 +697,7 @@ namespace Crimedoku.Tests.Domain.Level
             RoomInfo[] roomInfos = { new RoomInfo(2, "room.hall"), new RoomInfo(1, "room.kitchen") };
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Assert
             CollectionAssert.AreEqual(roomInfos, level.RoomInfos);
@@ -651,7 +711,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             RoomInfo kitchen = new RoomInfo(1, "room.kitchen");
             RoomInfo[] roomInfos = { kitchen };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Act
             roomInfos[0] = new RoomInfo(1, "room.hall");
@@ -667,7 +727,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1, 2 } });
             RoomInfo hall = new RoomInfo(2, "room.hall");
             RoomInfo[] roomInfos = { new RoomInfo(1, "room.kitchen"), hall };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Act
             bool found = level.TryGetRoomInfo(2, out RoomInfo roomInfo);
@@ -683,7 +743,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridData grid = CreateGrid(new[,] { { 1, 2 } });
             RoomInfo[] roomInfos = { new RoomInfo(1, "room.kitchen") };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Act
             bool found = level.TryGetRoomInfo(2, out RoomInfo roomInfo);
@@ -702,7 +762,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             RoomInfo kitchen = new RoomInfo(1, "room.kitchen");
             RoomInfo[] roomInfos = { kitchen, new RoomInfo(1, "room.hall") };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Act
             level.TryGetRoomInfo(1, out RoomInfo roomInfo);
@@ -721,7 +781,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             RoomInfo garden = new RoomInfo(7, "room.garden");
             RoomInfo[] roomInfos = { garden };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), roomInfos, NoClues, NoSolution);
 
             // Act
             bool found = level.TryGetRoomInfo(7, out RoomInfo roomInfo);
@@ -743,7 +803,7 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act
             var exception = Assert.Throws<ArgumentNullException>(
-                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, null, NoSolution));
+                () => CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, null, NoSolution));
 
             // Assert
             Assert.AreEqual("clues", exception.ParamName);
@@ -758,7 +818,7 @@ namespace Crimedoku.Tests.Domain.Level
 
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution));
+                () => CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution));
 
             // Assert
             Assert.AreEqual("clues", exception.ParamName);
@@ -773,7 +833,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
 
             // Assert
             Assert.AreEqual(0, level.Clues.Count);
@@ -793,7 +853,7 @@ namespace Crimedoku.Tests.Domain.Level
             };
 
             // Act
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
 
             // Assert
             CollectionAssert.AreEqual(clues, level.Clues);
@@ -807,7 +867,7 @@ namespace Crimedoku.Tests.Domain.Level
             GridData grid = CreateGrid(new[,] { { 1 } });
             Clue first = new FakeClue(1, "clue.a");
             List<Clue> clues = new List<Clue> { first };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
 
             // Act
             clues.Add(new FakeClue(2, "clue.b"));
@@ -824,7 +884,7 @@ namespace Crimedoku.Tests.Domain.Level
             // Arrange
             GridData grid = CreateGrid(new[,] { { 1 } });
             Clue[] clues = { new FakeClue(1, "clue.a") };
-            LevelData level = new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
+            LevelData level = CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, clues, NoSolution);
             IList<Clue> levelClues = (IList<Clue>)level.Clues;
 
             // Act & Assert
@@ -978,16 +1038,38 @@ namespace Crimedoku.Tests.Domain.Level
 
         // ---------- Helpers ----------
 
+        // Calls the constructor with the arguments exactly as they are (null too, so tests
+        // can check the null errors) and adds a difficulty, because most tests do not care
+        // about it. When LevelData gets a new field, only the helpers here have to change,
+        // not every test.
+        private static LevelData CreateLevel(
+            GridData grid,
+            IReadOnlyList<CharacterData> characters,
+            IReadOnlyList<MapObject> objects,
+            IReadOnlyList<RoomInfo> roomInfos,
+            IReadOnlyList<Clue> clues,
+            Solution solution)
+        {
+            return new LevelData(grid, characters, objects, roomInfos, clues, solution, LevelDifficulty.Easy);
+        }
+
+        private static LevelData CreateLevelWithDifficulty(LevelDifficulty difficulty)
+        {
+            GridData grid = CreateGrid(new[,] { { 1 } });
+            return new LevelData(
+                grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution, difficulty);
+        }
+
         private static LevelData CreateLevel(GridData grid)
         {
-            return new LevelData(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            return CreateLevel(grid, AnyCharacters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
         }
 
         // For tests about characters: the grid does not matter, so it is one room 1x1.
         private static LevelData CreateLevel(params CharacterData[] characters)
         {
             GridData grid = CreateGrid(new[,] { { 1 } });
-            return new LevelData(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
+            return CreateLevel(grid, characters, Array.Empty<MapObject>(), NoRoomInfos, NoClues, NoSolution);
         }
 
         private static MapObject CreateObject(int id, MapObjectType type, int x, int y)
