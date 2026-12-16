@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "difficulty": "Medium",
+  "grid": [
+    [1, 1, 1],
+    [2, 1, 1],
+    [2, 2, 1]
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "nameKey": "room.hall"
+    },
+    {
+      "id": 2,
+      "nameKey": "room.kitchen"
+    }
+  ],
+  "objects": [
+    {
+      "id": 5,
+      "type": "sofa",
+      "cells": [
+        [2, 2],
+        [1, 2]
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": 1,
+      "role": "Victim",
+      "nameKey": "name.victor",
+      "biographyKey": "bio.victor"
+    },
+    {
+      "id": 2,
+      "role": "Suspect",
+      "nameKey": "name.anna",
+      "biographyKey": "bio.anna"
+    },
+    {
+      "id": 3,
+      "role": "Suspect",
+      "nameKey": "name.boris",
+      "biographyKey": "bio.boris"
+    }
+  ],
+  "clues": [
+    {
+      "type": "inRoom",
+      "characterId": 2,
+      "roomId": 2
+    },
+    {
+      "type": "directionFromCharacter",
+      "characterId": 2,
+      "otherCharacterId": 3,
+      "direction": "South"
+    },
+    {
+      "type": "onObject",
+      "characterId": 3,
+      "objectType": "sofa"
+    },
+    {
+      "type": "aloneInRoom",
+      "characterId": 3
+    },
+    {
+      "type": "mapCorner",
+      "characterId": 3
+    },
+    {
+      "type": "mapSide",
+      "characterId": 2,
+      "direction": "West"
+    }
+  ],
+  "solution": [
+    {
+      "characterId": 1,
+      "cell": [1, 0]
+    },
+    {
+      "characterId": 2,
+      "cell": [0, 1]
+    },
+    {
+      "characterId": 3,
+      "cell": [2, 2]
+    }
+  ]
+}
