@@ -1,4 +1,4 @@
-using Crimedoku.Infrastructure.Levels;
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -7,8 +7,9 @@ namespace Crimedoku.LevelEditor
     /// <summary>
     /// Draws the map of a level: one colour for each room, and in every cell
     /// the room id and the object type. The North is on top, like in the file.
-    /// It only draws. What is in a cell, it asks LevelMap.
-    /// It does not follow the level: after a change, make a new view.
+    /// It also tells what the mouse does on the map, but it never changes the level:
+    /// the window decides what a stroke means (now a room, later an object).
+    /// It does not follow the level: after a change, call UpdateCell or Show.
     /// </summary>
     public sealed class LevelMapView : VisualElement
     {
@@ -18,48 +19,99 @@ namespace Crimedoku.LevelEditor
 
         private static readonly Color EmptyCellColor = new Color(0.25f, 0.25f, 0.25f);
 
-        public LevelMapView(LevelDto level)
-        {
-            LevelMap map = new LevelMap(level);
+        private readonly ScrollView _scrollView;
 
+        // null = no level is open.
+        private LevelMap _map;
+
+        // The same coordinates as in LevelMap: [x, y], y = 0 is the South.
+        private Label[,] _cells;
+
+        // A stroke is everything from pressing the left mouse button on the map to releasing it.
+        // For every StrokeStarted there is one StrokeEnded.
+        public event Action StrokeStarted;
+        public event Action StrokeEnded;
+
+        // The mouse is on the cell (x, y) during a stroke. It comes many times for the same cell.
+        public event Action<int, int> CellTouched;
+
+        public LevelMapView()
+        {
             style.flexGrow = 1;
 
             // A big map does not fit into the window.
-            ScrollView scrollView = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
-            scrollView.style.flexGrow = 1;
-            Add(scrollView);
+            _scrollView = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
+            _scrollView.style.flexGrow = 1;
+            Add(_scrollView);
+
+            RegisterCallback<PointerDownEvent>(OnPointerDown);
+            RegisterCallback<PointerMoveEvent>(OnPointerMove);
+            RegisterCallback<PointerUpEvent>(OnPointerUp);
+            RegisterCallback<PointerCaptureOutEvent>(_ => StrokeEnded?.Invoke());
+        }
+
+        // Draws the whole map again. The ScrollView stays the same,
+        // so a big map does not jump to the corner after Undo.
+        // null = no level is open.
+        public void Show(LevelMap map)
+        {
+            _map = map;
+            _cells = null;
+            _scrollView.Clear();
+
+            if (map == null)
+                return;
 
             if (map.Width == 0 || map.Height == 0)
             {
-                scrollView.Add(new Label("The map is empty."));
+                _scrollView.Add(new Label("The map is empty."));
                 return;
             }
 
+            _cells = new Label[map.Width, map.Height];
+
             // UI Toolkit puts new rows below the old ones, so we start from the North (the biggest y).
             for (int y = map.Height - 1; y >= 0; y--)
-                scrollView.Add(CreateRow(map, y));
+                _scrollView.Add(CreateRow(y));
         }
 
-        private static VisualElement CreateRow(LevelMap map, int y)
+        // Draws one cell again. During a stroke it is better than Show:
+        // Show would remove the cell that is under the mouse.
+        public void UpdateCell(int x, int y)
         {
-            VisualElement row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-
-            for (int x = 0; x < map.Width; x++)
-                row.Add(CreateCell(map.GetRoomId(x, y), map.GetObjectTypeId(x, y)));
-
-            return row;
-        }
-
-        private static Label CreateCell(int roomId, string objectTypeId)
-        {
+            Label cell = _cells[x, y];
+            int roomId = _map.GetRoomId(x, y);
+            string objectTypeId = _map.GetObjectTypeId(x, y);
             bool hasRoom = roomId != LevelMap.NoRoom;
+
             string text = hasRoom ? roomId.ToString() : string.Empty;
 
             if (objectTypeId != null)
                 text += $"\n{objectTypeId}";
 
-            Label cell = new Label(text);
+            cell.text = text;
+            cell.style.backgroundColor = hasRoom ? RoomColors.Get(roomId) : EmptyCellColor;
+        }
+
+        private VisualElement CreateRow(int y)
+        {
+            VisualElement row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+
+            for (int x = 0; x < _map.Width; x++)
+            {
+                _cells[x, y] = CreateCell(x, y);
+                row.Add(_cells[x, y]);
+                UpdateCell(x, y);
+            }
+
+            return row;
+        }
+
+        private static Label CreateCell(int x, int y)
+        {
+            // userData: TryFindCell finds the label under the mouse and reads its place here.
+            Label cell = new Label { userData = new Vector2Int(x, y) };
 
             cell.style.width = CellSize;
             cell.style.height = CellSize;
@@ -74,22 +126,60 @@ namespace Crimedoku.LevelEditor
             cell.style.fontSize = FontSize;
             cell.style.unityTextAlign = TextAnchor.MiddleCenter;
             cell.style.whiteSpace = WhiteSpace.Normal;
-
             cell.style.color = Color.white;
-            cell.style.backgroundColor = hasRoom ? GetRoomColor(roomId) : EmptyCellColor;
 
             return cell;
         }
 
-        // The colour depends only on the id, so a room always has the same one.
-        // Steps of the golden ratio never repeat a hue, and rooms with neighbour ids
-        // (1 and 2) get very different hues.
-        private static Color GetRoomColor(int roomId)
-        {
-            float hue = Mathf.Repeat(roomId * 0.618034f, 1f);
+        // ---------- Mouse ----------
 
-            // Dark enough for the white text.
-            return Color.HSVToRGB(hue, 0.55f, 0.5f);
+        private void OnPointerDown(PointerDownEvent pointerEvent)
+        {
+            bool isLeftButton = pointerEvent.button == (int)MouseButton.LeftMouse;
+
+            // Not on a cell: for example, on the scroll bar.
+            if (!isLeftButton || !TryFindCell(pointerEvent.position, out Vector2Int cell))
+                return;
+
+            // Now all events of the mouse come to this view, also when the mouse is outside
+            // the window. So we never miss the end of the stroke.
+            this.CapturePointer(pointerEvent.pointerId);
+
+            StrokeStarted?.Invoke();
+            CellTouched?.Invoke(cell.x, cell.y);
+        }
+
+        private void OnPointerMove(PointerMoveEvent pointerEvent)
+        {
+            // The mouse only moves over the map, nothing is pressed.
+            if (!this.HasPointerCapture(pointerEvent.pointerId))
+                return;
+
+            if (TryFindCell(pointerEvent.position, out Vector2Int cell))
+                CellTouched?.Invoke(cell.x, cell.y);
+        }
+
+        // It only lets the mouse go. Unity then sends PointerCaptureOutEvent, and the stroke
+        // ends there. Unity sends the same event when it takes the mouse away itself
+        // (the view is removed, a dialog opens), so the end is always in one place.
+        private void OnPointerUp(PointerUpEvent pointerEvent)
+        {
+            if (this.HasPointerCapture(pointerEvent.pointerId))
+                this.ReleasePointer(pointerEvent.pointerId);
+        }
+
+        // Pick returns what the author really sees at this point. So cells that are scrolled
+        // out of the view are not found, even if the mouse is over the buttons below the map.
+        private bool TryFindCell(Vector2 position, out Vector2Int cell)
+        {
+            if (panel?.Pick(position)?.userData is Vector2Int found)
+            {
+                cell = found;
+                return true;
+            }
+
+            cell = default;
+            return false;
         }
     }
 }

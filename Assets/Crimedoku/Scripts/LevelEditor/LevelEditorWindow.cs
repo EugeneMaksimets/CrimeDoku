@@ -11,8 +11,9 @@ namespace Crimedoku.LevelEditor
     /// <summary>
     /// The window of the level editor (menu Crimedoku / Level Editor).
     /// Now it can open a level file, show a short text about it and its map,
-    /// and save it back. The window only shows things and reacts to clicks.
-    /// The work with the file is in LevelDocument, the map is drawn by LevelMapView.
+    /// paint rooms with the mouse, undo it and save the file.
+    /// The window only connects the parts: LevelDocument works with the file and Undo,
+    /// LevelMap changes the rooms, RoomPalette chooses a room, LevelMapView draws the map.
     /// </summary>
     public sealed class LevelEditorWindow : EditorWindow
     {
@@ -24,9 +25,15 @@ namespace Crimedoku.LevelEditor
         // null = no file is chosen, or the file has a mistake and can not be opened.
         private LevelDocument _document;
 
+        // The map of _document.Level. Undo gives the document a new Level,
+        // so ShowLevel makes a new map too. An old map would change the old level.
+        private LevelMap _map;
+
         private Label _summary;
-        private VisualElement _mapContainer;
+        private RoomPalette _roomPalette;
+        private LevelMapView _mapView;
         private HelpBox _error;
+        private Button _undoButton;
         private Button _saveButton;
         private Button _reloadButton;
 
@@ -35,7 +42,7 @@ namespace Crimedoku.LevelEditor
         {
             LevelEditorWindow window = GetWindow<LevelEditorWindow>();
             window.titleContent = new GUIContent("Level Editor");
-            window.minSize = new Vector2(320, 360);
+            window.minSize = new Vector2(320, 420);
         }
 
         // Unity calls it when the window opens and after scripts are compiled again.
@@ -59,19 +66,25 @@ namespace Crimedoku.LevelEditor
             _summary = new Label();
 
             // The map takes all the free space of the window, and the buttons stay at the bottom.
-            _mapContainer = new VisualElement();
-            _mapContainer.style.flexGrow = 1;
-            _mapContainer.style.flexBasis = 0;
-            _mapContainer.style.minHeight = 100;
+            _mapView = new LevelMapView();
+            _mapView.style.flexBasis = 0;
+            _mapView.style.minHeight = 100;
+            _mapView.StrokeStarted += StartStroke;
+            _mapView.CellTouched += PaintCell;
+            _mapView.StrokeEnded += EndStroke;
 
+            _roomPalette = new RoomPalette();
             _error = new HelpBox(string.Empty, HelpBoxMessageType.Error);
+            _undoButton = new Button(UndoChange) { text = "Undo" };
             _saveButton = new Button(SaveFile) { text = "Save" };
             _reloadButton = new Button(OpenFile) { text = "Reload from file" };
 
             rootVisualElement.Add(fileField);
             rootVisualElement.Add(_summary);
-            rootVisualElement.Add(_mapContainer);
+            rootVisualElement.Add(_roomPalette);
+            rootVisualElement.Add(_mapView);
             rootVisualElement.Add(_error);
+            rootVisualElement.Add(_undoButton);
             rootVisualElement.Add(_saveButton);
             rootVisualElement.Add(_reloadButton);
 
@@ -98,7 +111,8 @@ namespace Crimedoku.LevelEditor
                 }
             }
 
-            Refresh(error);
+            ShowLevel();
+            RefreshState(error);
         }
 
         private void SaveFile()
@@ -107,7 +121,7 @@ namespace Crimedoku.LevelEditor
             {
                 if (_document.IsChangedOnDisk())
                 {
-                    Refresh("The file was changed outside of this window, so it was not saved. "
+                    RefreshState("The file was changed outside of this window, so it was not saved. "
                         + "Press \"Reload from file\" to see the new version.");
                     return;
                 }
@@ -116,33 +130,84 @@ namespace Crimedoku.LevelEditor
             }
             catch (Exception exception) when (IsFileProblem(exception))
             {
-                Refresh(exception.Message);
+                RefreshState(exception.Message);
                 return;
             }
 
             // We wrote the file without Unity, so Unity still has the old text in memory.
             AssetDatabase.ImportAsset(_document.FilePath);
 
-            Refresh(null);
+            RefreshState(null);
             ShowNotification(new GUIContent("Saved"));
         }
 
-        // The only place that changes what we see, so the parts of the window always agree.
-        private void Refresh(string error)
+        private void UndoChange()
         {
+            if (_document.Undo())
+                ShowLevel();
+
+            RefreshState(null);
+        }
+
+        // ---------- Painting: one stroke of the mouse = one step for Undo ----------
+
+        private void StartStroke()
+        {
+            _document.BeginChange();
+        }
+
+        private void PaintCell(int x, int y)
+        {
+            int roomId = _roomPalette.SelectedRoomId;
+
+            // The level has no rooms, so there is nothing to paint with.
+            if (roomId == LevelMap.NoRoom)
+                return;
+
+            if (_map.SetRoomId(x, y, roomId))
+                _mapView.UpdateCell(x, y);
+        }
+
+        private void EndStroke()
+        {
+            // The stroke can end because another file was opened, and that file has a mistake.
+            if (_document == null)
+                return;
+
+            _document.EndChange();
+
+            // It does not touch the error: the file still has the same problem.
+            RefreshButtons();
+        }
+
+        // ---------- What we see ----------
+
+        // Shows the whole level again: after opening a file and after Undo.
+        // Not after every painted cell, because then the map would be made again during a stroke.
+        private void ShowLevel()
+        {
+            _map = _document != null ? new LevelMap(_document.Level) : null;
+
             _summary.text = _document != null
                 ? LevelSummary.CreateText(_document.Level)
                 : "No level is open.";
 
-            // The view does not follow the level, so we always make a new one.
-            _mapContainer.Clear();
+            _roomPalette.Show(_document?.Level.Rooms);
+            _mapView.Show(_map);
+        }
 
-            if (_document != null)
-                _mapContainer.Add(new LevelMapView(_document.Level));
-
+        // Shows what the last action gave: an error (null = no error) and which buttons work now.
+        private void RefreshState(string error)
+        {
             _error.text = error ?? string.Empty;
             _error.style.display = error != null ? DisplayStyle.Flex : DisplayStyle.None;
 
+            RefreshButtons();
+        }
+
+        private void RefreshButtons()
+        {
+            _undoButton.SetEnabled(_document != null && _document.CanUndo);
             _saveButton.SetEnabled(_document != null);
             _reloadButton.SetEnabled(_file != null);
         }
