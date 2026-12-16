@@ -10,9 +10,9 @@ namespace Crimedoku.LevelEditor
 {
     /// <summary>
     /// The window of the level editor (menu Crimedoku / Level Editor).
-    /// Now it can open a level file, show a short text about it and save it back.
-    /// The window only shows things and reacts to clicks. The work with the file
-    /// is in LevelDocument.
+    /// Now it can open a level file, show a short text about it and its map,
+    /// and save it back. The window only shows things and reacts to clicks.
+    /// The work with the file is in LevelDocument, the map is drawn by LevelMapView.
     /// </summary>
     public sealed class LevelEditorWindow : EditorWindow
     {
@@ -25,6 +25,7 @@ namespace Crimedoku.LevelEditor
         private LevelDocument _document;
 
         private Label _summary;
+        private VisualElement _mapContainer;
         private HelpBox _error;
         private Button _saveButton;
         private Button _reloadButton;
@@ -34,7 +35,7 @@ namespace Crimedoku.LevelEditor
         {
             LevelEditorWindow window = GetWindow<LevelEditorWindow>();
             window.titleContent = new GUIContent("Level Editor");
-            window.minSize = new Vector2(320, 240);
+            window.minSize = new Vector2(320, 360);
         }
 
         // Unity calls it when the window opens and after scripts are compiled again.
@@ -56,12 +57,20 @@ namespace Crimedoku.LevelEditor
             });
 
             _summary = new Label();
+
+            // The map takes all the free space of the window, and the buttons stay at the bottom.
+            _mapContainer = new VisualElement();
+            _mapContainer.style.flexGrow = 1;
+            _mapContainer.style.flexBasis = 0;
+            _mapContainer.style.minHeight = 100;
+
             _error = new HelpBox(string.Empty, HelpBoxMessageType.Error);
             _saveButton = new Button(SaveFile) { text = "Save" };
             _reloadButton = new Button(OpenFile) { text = "Reload from file" };
 
             rootVisualElement.Add(fileField);
             rootVisualElement.Add(_summary);
+            rootVisualElement.Add(_mapContainer);
             rootVisualElement.Add(_error);
             rootVisualElement.Add(_saveButton);
             rootVisualElement.Add(_reloadButton);
@@ -124,6 +133,12 @@ namespace Crimedoku.LevelEditor
             _summary.text = _document != null
                 ? LevelSummary.CreateText(_document.Level)
                 : "No level is open.";
+
+            // The view does not follow the level, so we always make a new one.
+            _mapContainer.Clear();
+
+            if (_document != null)
+                _mapContainer.Add(new LevelMapView(_document.Level));
 
             _error.text = error ?? string.Empty;
             _error.style.display = error != null ? DisplayStyle.Flex : DisplayStyle.None;

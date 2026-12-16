@@ -15,14 +15,12 @@ namespace Crimedoku.LevelEditor
             if (level == null)
                 throw new ArgumentNullException(nameof(level));
 
-            // The width is the length of the first row, like in LevelMapper.
-            // The file can have no rows, or "null" instead of a row.
-            int height = level.Grid.Length;
-            int width = height > 0 && level.Grid[0] != null ? level.Grid[0].Length : 0;
+            // LevelMap counts the size, so the text and the drawn map always agree.
+            LevelMap map = new LevelMap(level);
 
             return string.Join(
                 "\n",
-                $"Size: {width} x {height}",
+                $"Size: {map.Width} x {map.Height}",
                 $"Difficulty: {level.Difficulty}",
                 $"Rooms: {level.Rooms.Count}",
                 $"Objects: {level.Objects.Count}",

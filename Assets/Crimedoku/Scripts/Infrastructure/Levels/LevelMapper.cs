@@ -12,7 +12,7 @@ namespace Crimedoku.Infrastructure.Levels
 {
     /// <summary>
     /// Makes a LevelData (the level for the game) from a LevelDto (the level as in the file),
-    /// and back: the level editor needs ToDto to save a level.
+    /// and back (ToDto).
     /// If the file is written wrong, it throws LevelFormatException and says where the mistake is.
     /// It does not check the game rules (connected rooms, one victim, cells inside the grid...):
     /// that is the job of LevelValidator, and it can report all problems at once.
@@ -67,8 +67,9 @@ namespace Crimedoku.Infrastructure.Levels
         }
 
         // The other way: LevelData -> LevelDto. LevelJson then makes the text from it.
-        // It does not check the level: the author can save a level that is not finished yet,
-        // and LevelValidator shows the problems.
+        // Now only tests use it: the level editor changes the LevelDto itself and does not need it.
+        // Later the level generator will need it: it makes a LevelData and has to write a file.
+        // It does not check the level: that is the job of LevelValidator.
         // The type catalog is not needed: a MapObject already knows its type.
         public LevelDto ToDto(LevelData level)
         {
