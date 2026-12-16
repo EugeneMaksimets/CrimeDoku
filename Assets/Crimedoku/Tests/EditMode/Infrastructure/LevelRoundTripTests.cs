@@ -5,7 +5,6 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Tests.Domain.TestUtils;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -64,7 +63,7 @@ namespace Crimedoku.Tests.Infrastructure
         public void ToDto_Grid_FirstRowIsNorth()
         {
             // Arrange
-            LevelDto source = JsonConvert.DeserializeObject<LevelDto>(TestLevelJson.Valid);
+            LevelDto source = LevelJson.Read(TestLevelJson.Valid);
             source.Grid = new[]
             {
                 new[] { 1, 2 },
@@ -145,7 +144,7 @@ namespace Crimedoku.Tests.Infrastructure
 
         private static LevelData Read(string json)
         {
-            LevelDto dto = JsonConvert.DeserializeObject<LevelDto>(json);
+            LevelDto dto = LevelJson.Read(json);
             return new LevelMapper().ToLevelData(dto, ObjectTypes);
         }
 

@@ -10,7 +10,6 @@ using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Solving;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Tests.Domain.TestUtils;
-using Newtonsoft.Json;
 using NUnit.Framework;
 
 namespace Crimedoku.Tests.Infrastructure
@@ -37,7 +36,7 @@ namespace Crimedoku.Tests.Infrastructure
         [SetUp]
         public void SetUp()
         {
-            _dto = JsonConvert.DeserializeObject<LevelDto>(TestLevelJson.Valid);
+            _dto = LevelJson.Read(TestLevelJson.Valid);
         }
 
         // ---------- Grid ----------

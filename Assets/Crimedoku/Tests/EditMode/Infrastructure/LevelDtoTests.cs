@@ -2,7 +2,6 @@ using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -181,7 +180,7 @@ namespace Crimedoku.Tests.Infrastructure
             field.Remove();
 
             // Act
-            var exception = Assert.Throws<JsonSerializationException>(() => Read(json.ToString()));
+            var exception = Assert.Throws<LevelFormatException>(() => Read(json.ToString()));
 
             // Assert
             // The author of the level must see what to fix. The case of the letters
@@ -193,14 +192,14 @@ namespace Crimedoku.Tests.Infrastructure
         [TestCase("rooms[0].nameKey")]
         [TestCase("clues[0].type")]
         [TestCase("solution[0].cell")]
-        public void Deserialize_NullField_ThrowsJsonSerializationException(string path)
+        public void Deserialize_NullField_ThrowsLevelFormatException(string path)
         {
             // Arrange
             JObject json = JObject.Parse(TestLevelJson.Valid);
             json.SelectToken(path, errorWhenNoMatch: true).Replace(JValue.CreateNull());
 
             // Act & Assert
-            Assert.Throws<JsonSerializationException>(() => Read(json.ToString()));
+            Assert.Throws<LevelFormatException>(() => Read(json.ToString()));
         }
 
         [TestCase("difficulty", "Eazy")]
@@ -213,7 +212,7 @@ namespace Crimedoku.Tests.Infrastructure
             json.SelectToken(path, errorWhenNoMatch: true).Replace(word);
 
             // Act
-            var exception = Assert.Throws<JsonSerializationException>(() => Read(json.ToString()));
+            var exception = Assert.Throws<LevelFormatException>(() => Read(json.ToString()));
 
             // Assert
             StringAssert.Contains(word, exception.Message);
@@ -228,7 +227,7 @@ namespace Crimedoku.Tests.Infrastructure
             json["clues"][0]["romId"] = 2;
 
             // Act
-            var exception = Assert.Throws<JsonSerializationException>(() => Read(json.ToString()));
+            var exception = Assert.Throws<LevelFormatException>(() => Read(json.ToString()));
 
             // Assert
             StringAssert.Contains("romId", exception.Message);
@@ -238,7 +237,7 @@ namespace Crimedoku.Tests.Infrastructure
 
         private static LevelDto Read(string json)
         {
-            return JsonConvert.DeserializeObject<LevelDto>(json);
+            return LevelJson.Read(json);
         }
     }
 }

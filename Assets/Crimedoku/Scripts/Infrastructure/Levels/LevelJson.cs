@@ -38,6 +38,31 @@ namespace Crimedoku.Infrastructure.Levels
             return JsonConvert.SerializeObject(dto, WriteSettings);
         }
 
+        public static LevelDto Read(string json)
+        {
+            if (json == null)
+                throw new ArgumentNullException(nameof(json));
+
+            try
+            {
+                LevelDto dto = JsonConvert.DeserializeObject<LevelDto>(json);
+
+                if (dto == null)
+                {
+                    throw new LevelFormatException(
+                        "Level file is empty or contains JSON null.");
+                }
+
+                return dto;
+            }
+            catch (JsonException exception)
+            {
+                throw new LevelFormatException(
+                    $"Level file could not be read: {exception.Message}",
+                    exception);
+            }
+        }
+
         // Formatting.Indented puts every number on its own line, so a 12x12 grid would take
         // more than 144 lines. This converter writes int[] in one line: [1, 1, 2].
         // So one row of the grid is one line, and the grid in the file looks like the map.
