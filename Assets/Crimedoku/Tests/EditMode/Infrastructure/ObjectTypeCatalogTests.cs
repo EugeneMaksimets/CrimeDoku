@@ -16,7 +16,7 @@ namespace Crimedoku.Tests.Infrastructure
     [TestFixture]
     public class ObjectTypeCatalogTests
     {
-        private const string CatalogPath = "Assets/Crimedoku/MapObjects/ObjectTypeCatalog.asset";
+        internal const string CatalogPath = "Assets/Crimedoku/MapObjects/ObjectTypeCatalog.asset";
 
         // The catalog made by the test, or null. Not the real asset: we must never destroy that one.
         private ObjectTypeCatalog _testCatalog;
@@ -74,13 +74,18 @@ namespace Crimedoku.Tests.Infrastructure
 
         [TestCase("")]
         [TestCase("  ")]
-        public void CreateTypes_EmptyId_ThrowsInvalidOperationException(string id)
+        public void CreateTypes_EmptyId_ThrowsWithNumberOfEntry(string id)
         {
             // Arrange
-            ObjectTypeCatalog catalog = CreateCatalog($"{{ \"_id\": \"{id}\", \"_canStandOn\": true }}");
+            // The second entry is empty, so the number is 1, as in the Inspector ("Element 1").
+            ObjectTypeCatalog catalog = CreateCatalog(
+                $"{{ \"_id\": \"sofa\", \"_canStandOn\": true }}, {{ \"_id\": \"{id}\", \"_canStandOn\": true }}");
 
-            // Act & Assert
-            Assert.Throws<InvalidOperationException>(() => catalog.CreateTypes());
+            // Act
+            var exception = Assert.Throws<InvalidOperationException>(() => catalog.CreateTypes());
+
+            // Assert
+            StringAssert.Contains("element 1", exception.Message);
         }
 
         // ---------- The real asset ----------

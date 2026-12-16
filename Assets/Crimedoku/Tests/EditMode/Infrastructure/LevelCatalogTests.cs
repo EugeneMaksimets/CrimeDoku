@@ -17,7 +17,7 @@ namespace Crimedoku.Tests.Infrastructure
     public class LevelCatalogTests
     {
         private const string LevelsFolder = "Assets/Crimedoku/Levels";
-        private const string CatalogPath = LevelsFolder + "/LevelCatalog.asset";
+        internal const string CatalogPath = LevelsFolder + "/LevelCatalog.asset";
 
         private LevelCatalog _catalog;
 

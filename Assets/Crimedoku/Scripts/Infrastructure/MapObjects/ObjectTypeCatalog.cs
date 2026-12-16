@@ -49,8 +49,9 @@ namespace Crimedoku.Infrastructure.MapObjects
 
             for (int i = 0; i < _entries.Count; i++)
             {
+                // The number is the same as in the Inspector ("Element 5"), so the entry is easy to find.
                 if (string.IsNullOrWhiteSpace(_entries[i].Id))
-                    throw new InvalidOperationException($"Object type ID '{_entries[i].Id}' cannot be empty.");
+                    throw new InvalidOperationException($"Object type ID cannot be empty: element {i}.");
 
                 if (types.ContainsKey(_entries[i].Id))
                     throw new InvalidOperationException($"Duplicate object type ID: '{_entries[i].Id}'.");
