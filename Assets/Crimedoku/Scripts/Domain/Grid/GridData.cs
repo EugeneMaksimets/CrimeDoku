@@ -151,16 +151,56 @@ namespace Crimedoku.Domain.Grid
             return neighbours;
         }
 
+        // All walls of the map: the edge of the map and the borders between rooms.
+        // Every wall is returned only once. The wall between two cells can be named in two
+        // ways ("East of (0, 1)" is the same wall as "West of (1, 1)"), so we use one rule:
+        // every cell checks only its North and East sides. The South and West sides are
+        // checked only on the edge of the map, where there is no other cell to do it.
+        // A cell without a room is checked too: if we skipped it, its North and East walls
+        // would be lost, because nobody else checks them.
+        // The order of the walls is not defined. Do not rely on it.
+        public IReadOnlyList<GridWall> GetWalls()
+        {
+            List<GridWall> walls = new List<GridWall>();
+
+            for (int x = 0; x < Width; x++)
+            {
+                for (int y = 0; y < Height; y++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+                    int roomId = GetCell(position).RoomId;
+
+                    AddWallIfPresent(position, Direction.North, roomId, walls);
+                    AddWallIfPresent(position, Direction.East, roomId, walls);
+
+                    if (y == 0)
+                        AddWallIfPresent(position, Direction.South, roomId, walls);
+
+                    if (x == 0)
+                        AddWallIfPresent(position, Direction.West, roomId, walls);
+                }
+            }
+
+            return walls;
+        }
+
         // Is there a wall on this side of the cell: the edge of the map or another room?
-        // roomId is the room of the cell, IsRoomCorner has already read it,
+        // roomId is the room of the cell. The caller has already read it,
         // so we do not read the same cell four times.
-        // A NoRoom neighbour is a wall too: it is not our room.
+        // A NoRoom neighbour of a room is a wall too: it is not our room.
+        // But there is no wall between two NoRoom cells.
         private bool HasWallOn(GridPosition position, int roomId, Direction side)
         {
             GridPosition neighbourPosition = position.Neighbour(side);
 
             // IsInside first: GetCell throws outside the grid.
             return !IsInside(neighbourPosition) || GetCell(neighbourPosition).RoomId != roomId;
+        }
+
+        private void AddWallIfPresent(GridPosition position, Direction side, int roomId, List<GridWall> walls)
+        {
+            if (HasWallOn(position, roomId, side))
+                walls.Add(new GridWall(position, side));
         }
     }
 }

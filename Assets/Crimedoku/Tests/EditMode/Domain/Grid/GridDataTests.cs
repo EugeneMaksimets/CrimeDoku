@@ -591,5 +591,189 @@ namespace Crimedoku.Tests.Domain.Grid
 
             return new GridData(cells);
         }
+
+        // ---------- GetWalls ----------
+
+        [Test]
+        public void GetWalls_OneRoomNotSquareGrid_ReturnsOnlyMapEdges()
+        {
+            // Arrange
+            //   y=2 | 1 1 |
+            //   y=1 | 1 1 |
+            //   y=0 | 1 1 |
+            //         x=0 1
+            // 2 wide, 3 high. Catches a mix-up of Width and Height.
+            GridData data = CreateOneRoomGrid(2, 3);
+
+            // Act
+            IReadOnlyList<GridWall> walls = data.GetWalls();
+
+            // Assert
+            // AreEquivalent: the order of walls is not important, but every wall must be
+            // there once, and no other walls (so no walls inside the room).
+            CollectionAssert.AreEquivalent(
+                new[]
+                {
+                    CreateWall(0, 2, Direction.North),
+                    CreateWall(1, 2, Direction.North),
+                    CreateWall(0, 0, Direction.South),
+                    CreateWall(1, 0, Direction.South),
+                    CreateWall(1, 0, Direction.East),
+                    CreateWall(1, 1, Direction.East),
+                    CreateWall(1, 2, Direction.East),
+                    CreateWall(0, 0, Direction.West),
+                    CreateWall(0, 1, Direction.West),
+                    CreateWall(0, 2, Direction.West)
+                },
+                walls);
+        }
+
+        [Test]
+        public void GetWalls_TwoRooms_ReturnsMapEdgesAndWallsBetweenRooms()
+        {
+            // Arrange
+            GridData data = CreateStairsGrid();
+
+            // Act
+            IReadOnlyList<GridWall> walls = data.GetWalls();
+
+            // Assert
+            // 12 map edges (3 on each side) + 4 walls between the rooms.
+            Assert.AreEqual(16, walls.Count);
+
+            // A wall between two rooms always belongs to the South or the West cell.
+            CollectionAssert.IsSubsetOf(
+                new[]
+                {
+                    CreateWall(0, 1, Direction.North),
+                    CreateWall(0, 1, Direction.East),
+                    CreateWall(1, 0, Direction.North),
+                    CreateWall(1, 0, Direction.East)
+                },
+                walls);
+        }
+
+        [Test]
+        public void GetWalls_WallBetweenTwoCells_IsReturnedOnlyOnce()
+        {
+            // Arrange
+            GridData data = CreateStairsGrid();
+
+            // Act
+            IReadOnlyList<GridWall> walls = data.GetWalls();
+
+            // Assert
+            CollectionAssert.AllItemsAreUnique(walls);
+
+            // The same wall has two names: "East of (0, 1)" and "West of (1, 1)".
+            // AllItemsAreUnique does not see it, because these are two different values.
+            foreach (GridWall wall in walls)
+            {
+                GridWall sameWallFromOtherCell =
+                    new GridWall(wall.Position.Neighbour(wall.Side), GetOpposite(wall.Side));
+
+                CollectionAssert.DoesNotContain(walls, sameWallFromOtherCell);
+            }
+        }
+
+        [Test]
+        public void GetWalls_CellWithoutRoomInsideRoom_HasWallsOnAllSides()
+        {
+            // Arrange
+            //   y=2 | 1 1 1 |
+            //   y=1 | 1 0 1 |
+            //   y=0 | 1 1 1 |
+            //         x=0 1 2
+            // A broken map: (1, 1) has no room. It must have a wall on every side,
+            // not only on the sides that its South and West neighbours check.
+            GridCell[,] cells = CreateOneRoomCells(3, 3);
+            cells[1, 1] = new GridCell(GridCell.NoRoom);
+            GridData data = new GridData(cells);
+
+            // Act
+            IReadOnlyList<GridWall> walls = data.GetWalls();
+
+            // Assert
+            // 12 map edges + 4 walls around the cell.
+            Assert.AreEqual(16, walls.Count);
+            CollectionAssert.IsSubsetOf(
+                new[]
+                {
+                    CreateWall(1, 1, Direction.North),
+                    CreateWall(1, 1, Direction.East),
+                    CreateWall(1, 0, Direction.North),
+                    CreateWall(0, 1, Direction.East)
+                },
+                walls);
+        }
+
+        [Test]
+        public void GetWalls_NoRoomsAtAll_ReturnsOnlyMapEdges()
+        {
+            // Arrange
+            // new GridCell[,] is filled with NoRoom cells. There is nothing to separate
+            // between them, but the edge of the map is always a wall.
+            GridData data = new GridData(new GridCell[3, 3]);
+
+            // Act
+            IReadOnlyList<GridWall> walls = data.GetWalls();
+
+            // Assert
+            Assert.AreEqual(12, walls.Count);
+
+            foreach (GridWall wall in walls)
+                Assert.IsTrue(data.IsOnSide(wall.Position, wall.Side));
+        }
+
+        // The same map as in level_001 (y = 0 is the bottom row, North is up):
+        //
+        //   y=2 | 1 1 1 |
+        //   y=1 | 2 1 1 |
+        //   y=0 | 2 2 1 |
+        //         x=0 1 2
+        private static GridData CreateStairsGrid()
+        {
+            GridCell[,] cells = CreateOneRoomCells(3, 3);
+            cells[0, 0] = new GridCell(2);
+            cells[1, 0] = new GridCell(2);
+            cells[0, 1] = new GridCell(2);
+
+            return new GridData(cells);
+        }
+
+        private static GridData CreateOneRoomGrid(int width, int height)
+        {
+            return new GridData(CreateOneRoomCells(width, height));
+        }
+
+        // Every cell is in room 1.
+        private static GridCell[,] CreateOneRoomCells(int width, int height)
+        {
+            GridCell[,] cells = new GridCell[width, height];
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                    cells[x, y] = new GridCell(1);
+            }
+
+            return cells;
+        }
+
+        private static GridWall CreateWall(int x, int y, Direction side)
+        {
+            return new GridWall(new GridPosition(x, y), side);
+        }
+
+        private static Direction GetOpposite(Direction side)
+        {
+            return side switch
+            {
+                Direction.North => Direction.South,
+                Direction.South => Direction.North,
+                Direction.East => Direction.West,
+                Direction.West => Direction.East,
+                _ => throw new ArgumentOutOfRangeException(nameof(side), "Invalid direction")
+            };
+        }
     }
 }
