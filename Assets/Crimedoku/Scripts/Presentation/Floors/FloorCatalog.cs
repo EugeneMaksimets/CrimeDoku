@@ -8,6 +8,9 @@ namespace Crimedoku.Presentation.Floors
     /// All floor pictures of the game: floor id ("dark_brown_oak") -> sprite.
     /// A room in a level file has only the id (RoomInfo.FloorId), the picture is here,
     /// so the rules of the game never depend on pictures.
+    /// Every season (era) has its own floor catalog, because every era has its own look
+    /// A picture file that fits several eras is stored once,
+    /// in Sprites/Floors, and the catalogs of these seasons both point to it.
     /// The list is filled by hand in the Inspector. Do not rename an id after the release:
     /// the level files use it.
     /// A room without a floor, or with an id that is not here, gets the default floor.

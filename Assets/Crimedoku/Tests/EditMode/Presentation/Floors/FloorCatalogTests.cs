@@ -13,7 +13,7 @@ namespace Crimedoku.Tests.Presentation.Floors
     /// <summary>
     /// Tests for FloorCatalog. The first part checks the code with small catalogs
     /// made in the test. The second part checks every floor catalog asset of the game
-    /// (one for each style pack): they are filled by hand, so a person can make a mistake.
+    /// (one for each season): they are filled by hand, so a person can make a mistake.
     /// The game skips broken entries without an error, so only these tests find them.
     /// </summary>
     [TestFixture]
@@ -105,7 +105,7 @@ namespace Crimedoku.Tests.Presentation.Floors
 
         // ---------- The real assets of the game ----------
 
-        // Without this test an empty project would pass all the other tests.
+        // Without this test an empty project would pass all the other tests of the assets.
         [Test]
         public void Project_HasFloorCatalog()
         {
@@ -173,7 +173,8 @@ namespace Crimedoku.Tests.Presentation.Floors
 
         // A floor that is in no catalog is drawn as the default floor without any error,
         // so this is the only place where such a mistake is found.
-        // A floor must be in at least one pack: which pack a level uses is not decided yet.
+        // When the Season asset exists (step 5V), this test will check that a level
+        // uses only the floors of its own season.
         [Test]
         public void Levels_EveryFloorIsInCatalog()
         {
@@ -200,7 +201,7 @@ namespace Crimedoku.Tests.Presentation.Floors
 
         // ---------- Helpers ----------
 
-        // Every FloorCatalog asset in the project: a new style pack is checked at once.
+        // Every FloorCatalog asset in the project: the catalog of a new season is checked at once.
         private static IEnumerable<string> GetCatalogPaths()
         {
             return AssetDatabase.FindAssets($"t:{nameof(FloorCatalog)}")
