@@ -1,0 +1,16 @@
+<!--
+  Tells the IL2CPP build (Android, iOS) which code must NOT be removed ("stripped").
+
+  Unity removes code that is never called from our code, to make the build smaller.
+  The DTO classes of the level files (LevelDto, RoomDto, ClueDto...) are filled only
+  by Newtonsoft.Json through reflection, so Unity does not see that their setters and
+  constructors are used, and can remove them. Then a level loads in the editor,
+  but not on the phone.
+
+  We keep the whole Crimedoku.Infrastructure assembly: it is small, and a new DTO
+  is safe at once, nobody has to remember an attribute on it.
+  Newtonsoft.Json itself is kept by the link.xml of its own package.
+-->
+<linker>
+    <assembly fullname="Crimedoku.Infrastructure" preserve="all"/>
+</linker>
