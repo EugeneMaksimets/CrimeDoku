@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Crimedoku.Presentation
 {
     /// <summary>
-    /// The start point of the level scene: loads the first level of the season and shows it.
+    /// The start point of the level scene: loads one level of the season and shows it.
     /// The season gives both the level and its pictures, so the level is always drawn
     /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
@@ -41,11 +41,30 @@ namespace Crimedoku.Presentation
         [SerializeField]
         private float _horizontalMargin = 0.25f;
 
+        // To look at any level of the season in Play Mode. Later the number will come
+        // from the level select menu. From 1, like the player and the level editor count.
+        [Header("Testing")]
+        [SerializeField]
+        private int _levelNumber = 1;
+
+        // Only a help for the Inspector: a wrong number is fixed at once.
+        // LoadLevel still checks it, because the catalog can change after that
+        // (a level is removed), and then OnValidate of this scene is not called.
+        private void OnValidate()
+        {
+            if (_season == null || _season.LevelCatalog == null)
+                return;
+
+            // Max: with an empty catalog the number stays 1, not 0.
+            int levelCount = Mathf.Max(1, _season.LevelCatalog.Levels.Count);
+            _levelNumber = Mathf.Clamp(_levelNumber, 1, levelCount);
+        }
+
         private void Start()
         {
             CheckInspectorFields();
 
-            LevelData level = LoadFirstLevel();
+            LevelData level = LoadLevel();
 
             _gridView.Show(level, _season.FloorCatalog);
             _gridWallsView.Show(level.Grid);
@@ -78,15 +97,22 @@ namespace Crimedoku.Presentation
                 throw new InvalidOperationException("GridWallsView is not assigned.");
         }
 
-        private LevelData LoadFirstLevel()
+        private LevelData LoadLevel()
         {
-            if (_season.LevelCatalog.Levels.Count == 0)
-                throw new InvalidOperationException("LevelCatalog contains no levels.");
+            int levelCount = _season.LevelCatalog.Levels.Count;
 
-            TextAsset levelAsset = _season.LevelCatalog.Levels[0];
+            // A clear message instead of ArgumentOutOfRangeException. It also covers
+            // an empty catalog: then no number is correct.
+            if (_levelNumber < 1 || _levelNumber > levelCount)
+            {
+                throw new InvalidOperationException(
+                    $"There is no level {_levelNumber} in the season '{_season.name}': it has {levelCount} levels.");
+            }
+
+            TextAsset levelAsset = _season.LevelCatalog.Levels[_levelNumber - 1];
 
             if (levelAsset == null)
-                throw new InvalidOperationException("The first level in LevelCatalog is empty.");
+                throw new InvalidOperationException($"Level {_levelNumber} in the season '{_season.name}' is empty.");
 
             LevelLoader loader = new LevelLoader(_objectTypeCatalog.CreateTypes());
 
