@@ -12,7 +12,7 @@ namespace Crimedoku.Tests.Domain.Solving
     /// and their time depends on the computer. Run them by hand (select them in the
     /// Test Runner) and read the times in the output.
     /// No Assert on time: a time limit would fail on a slow computer and pass on a fast one.
-    /// Results are written in Architecture, decision "Решатель единственности".
+    /// Results are written in Architecture, "Решатель единственности".
     /// </summary>
     [TestFixture]
     [Explicit("Slow: time measurement, run by hand")]

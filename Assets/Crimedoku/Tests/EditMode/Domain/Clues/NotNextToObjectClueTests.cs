@@ -188,7 +188,7 @@ namespace Crimedoku.Tests.Domain.Clues
             // Arrange
             // A new MapObjectType with the same Id, not TestObjectTypes.Sofa.
             // Like a level loaded from a file: its "sofa" is a different object in memory.
-            // Guards the decision "compare the Ids, not the type objects".
+            // Guards the rule "compare the Ids, not the type objects".
             MapObjectType otherSofaType = new MapObjectType(SofaId, true);
             LevelData level = new LevelBuilder(3, 3)
                 .WithBackgroundRoom(LivingRoom)
@@ -274,9 +274,9 @@ namespace Crimedoku.Tests.Domain.Clues
         {
             // Arrange
             // (1, 0) is on sofa S. Its East neighbour (2, 0) is the same sofa.
-            // Decision 2026-12-11: the cells of the object the character stands on
+            // The cells of the object the character stands on
             // do not count. "Sat on the sofa" and "sat next to the sofa" are different.
-            // So "not next to the sofa" is true here (decision 2026-12-12, variant A).
+            // So "not next to the sofa" is true here.
             LevelData level = CreateLevel((1, 1, 0));
             NotNextToObjectClue clue = new NotNextToObjectClue(1, SofaId);
 

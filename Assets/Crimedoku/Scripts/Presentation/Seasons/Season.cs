@@ -17,9 +17,8 @@ namespace Crimedoku.Presentation.Seasons
     [CreateAssetMenu(fileName = "Season", menuName = "Crimedoku/Season")]
     public sealed class Season : ScriptableObject
     {
-        // For now the season uses the one LevelCatalog of the game (Assets/Crimedoku/Levels):
-        // the level editor and the tests know only this path. A list of levels for every
-        // season comes with the season menu (Stage 10).
+        // A level must be in the LevelCatalog of only one season (SeasonTests check it).
+        // New levels of the level editor go to the catalog in Assets/Crimedoku/Levels.
         [SerializeField]
         private LevelCatalog _levelCatalog;
 

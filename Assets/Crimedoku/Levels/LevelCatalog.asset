@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Crimedoku.Infrastructure::Crimedoku.Infrastructure.LevelCatalog
   _levels:
   - {fileID: 4900000, guid: ba50aa87e23654928b1874c8488b027c, type: 3}
+  - {fileID: 4900000, guid: 4c05d4e5000c14fdfbb169cd414779cb, type: 3}

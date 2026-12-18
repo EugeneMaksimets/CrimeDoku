@@ -8,7 +8,7 @@ namespace Crimedoku.Domain.Clues
 {
     /// <summary>
     /// Clue "the character was NOT on an object of type T", for example "did not sit on the sofa".
-    /// The exact opposite of OnObjectClue (decision 2026-12-12, variant A):
+    /// The exact opposite of OnObjectClue:
     /// on an empty cell or on an object of another type the clue is true.
     /// Any object of this type counts, in any room, and any cell of it.
     /// A type nobody can stand on ("did not sit on the table") makes the clue always

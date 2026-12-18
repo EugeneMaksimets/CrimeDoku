@@ -7,6 +7,7 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
+using Crimedoku.Presentation.Seasons;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -56,6 +57,11 @@ namespace Crimedoku.LevelEditor
 
         private IReadOnlyDictionary<string, MapObjectType> _objectTypes = new Dictionary<string, MapObjectType>();
         private LevelCatalog _catalog;
+
+        // All seasons of the project, and the season of the open level (null = in no season).
+        // The season gives the floors that the author can choose for a room.
+        private IReadOnlyList<Season> _seasons = Array.Empty<Season>();
+        private Season _season;
 
         // The problems of _document.Level now. null = no level is open.
         private LevelCheck _check;
@@ -241,6 +247,7 @@ namespace Crimedoku.LevelEditor
         private string LoadCatalogs()
         {
             _catalog = FindAsset<LevelCatalog>();
+            _seasons = FindAssets<Season>();
             ObjectTypeCatalog objectTypeCatalog = FindAsset<ObjectTypeCatalog>();
 
             if (objectTypeCatalog == null)
@@ -261,9 +268,18 @@ namespace Crimedoku.LevelEditor
 
         private static T FindAsset<T>() where T : ScriptableObject
         {
+            return FindAssets<T>().FirstOrDefault();
+        }
+
+        // Sorted by path, so the order is the same every time.
+        private static IReadOnlyList<T> FindAssets<T>() where T : ScriptableObject
+        {
             return AssetDatabase.FindAssets($"t:{typeof(T).Name}")
-                .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)))
-                .FirstOrDefault(asset => asset != null);
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<T>)
+                .Where(asset => asset != null)
+                .ToList();
         }
 
         // ---------- File ----------
@@ -566,6 +582,8 @@ namespace Crimedoku.LevelEditor
         // because then the map would be made again during a stroke.
         private void ShowLevel()
         {
+            // Here, not in OpenFile: "Add to the game" and a restored level need it too.
+            _season = LevelSeasons.Find(_seasons, _file, _catalog);
             _map = _document != null ? new LevelMap(_document.Level) : null;
             _mapView.Show(_map);
 
@@ -644,7 +662,7 @@ namespace Crimedoku.LevelEditor
             if (mode == EditorMode.Rooms && _rooms.HasSelection)
             {
                 RoomDto room = level.Rooms.First(item => item != null && item.Id == _rooms.SelectedKey);
-                _details.Add(new RoomView(level, room, this));
+                _details.Add(new RoomView(level, room, _season, this));
             }
 
             if (mode == EditorMode.Objects)

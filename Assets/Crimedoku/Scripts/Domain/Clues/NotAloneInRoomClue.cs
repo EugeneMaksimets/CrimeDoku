@@ -9,7 +9,7 @@ namespace Crimedoku.Domain.Clues
     /// Clue "the character was not alone in the room", for example "talked with somebody all evening".
     /// The mirror of AloneInRoomClue: the same counting (RoomHeadcount), the opposite answers.
     /// The clue does not name a room: it is the room where the character stands.
-    /// The victim counts as a person (decision 2026-12-11): with the victim is not alone.
+    /// The victim counts as a person: with the victim is not alone.
     /// Characters are only added from the hand, nobody leaves a room:
     /// - somebody else is in the room -> Satisfied at once, even if the hand is not empty;
     /// - nobody else, but somebody is in the hand -> Unknown (they can still come);

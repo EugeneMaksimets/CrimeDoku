@@ -49,6 +49,9 @@ namespace Crimedoku.Presentation.Floors
         private Dictionary<string, Sprite> _spritesById;
         private IReadOnlyList<string> _floorIds;
 
+        /// <summary>The floor of a room that has no floor of its own.</summary>
+        public string DefaultFloorId => _defaultFloorId;
+
         /// <summary>Ids of all correct entries, in the order of the Inspector.</summary>
         public IReadOnlyList<string> FloorIds
         {

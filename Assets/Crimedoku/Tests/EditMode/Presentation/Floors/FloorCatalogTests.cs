@@ -150,10 +150,9 @@ namespace Crimedoku.Tests.Presentation.Floors
         {
             // Arrange
             FloorCatalog catalog = AssetDatabase.LoadAssetAtPath<FloorCatalog>(path);
-            string defaultId = new SerializedObject(catalog).FindProperty("_defaultFloorId").stringValue;
 
             // Assert
-            CollectionAssert.Contains(catalog.FloorIds, defaultId);
+            CollectionAssert.Contains(catalog.FloorIds, catalog.DefaultFloorId);
         }
 
         // One floor picture must cover exactly one cell (1 cell = 1 unit).

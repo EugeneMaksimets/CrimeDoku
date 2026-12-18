@@ -8,7 +8,7 @@ namespace Crimedoku.Domain.Clues
     /// <summary>
     /// Clue "the character was alone in the room", for example "spent the evening alone".
     /// The clue does not name a room: it is the room where the character stands.
-    /// The victim counts as a person (decision 2026-12-11): alone with the victim is not alone.
+    /// The victim counts as a person: alone with the victim is not alone.
     /// The first clue that depends on other characters and on the hand, so the answer
     /// is often Unknown. Characters are only added from the hand, nobody leaves a room:
     /// - somebody else is in the room -> Violated at once, even if the hand is not empty;

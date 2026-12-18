@@ -11,7 +11,7 @@ namespace Crimedoku.Domain.Clues
     /// (see GridData.GetNeighboursInSameRoom): not on the diagonal, not behind a wall.
     /// Any object of this type counts, and any cell of it (a sofa can take two cells).
     /// Blocked objects count too: "next to the table" is a normal clue.
-    /// The cells of the object the character stands on do not count (decision 2026-12-11):
+    /// The cells of the object the character stands on do not count:
     /// for the player "sat on the sofa" and "sat next to the sofa" are different things.
     /// Another object of the same type next to the character does count.
     /// </summary>

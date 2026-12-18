@@ -9,11 +9,13 @@
   "rooms": [
     {
       "id": 1,
-      "nameKey": "room.hall"
+      "nameKey": "room.hall",
+      "floor": "cream_marble"
     },
     {
       "id": 2,
-      "nameKey": "room.kitchen"
+      "nameKey": "room.kitchen",
+      "floor": "ornamental_marble_tiles_gold_decor"
     }
   ],
   "objects": [

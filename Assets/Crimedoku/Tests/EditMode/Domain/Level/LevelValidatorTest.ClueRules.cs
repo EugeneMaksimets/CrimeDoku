@@ -776,7 +776,7 @@ namespace Crimedoku.Tests.Domain.Level
         public void Validate_NotOnObjectClueAboutTable_ReturnsError()
         {
             // Arrange
-            // "Did not sit on the table" is always true, so it is useless (decision 2026-12-12).
+            // "Did not sit on the table" is always true, so it is useless.
             LevelData level = CreateLevelWithSofaAndTable()
                 .WithSolution(CorrectSolution)
                 .WithClue(new NotOnObjectClue(2, TestObjectTypes.Table.Id))

@@ -203,7 +203,7 @@ namespace Crimedoku.Domain.Level
 
         // Rule 18: the level has a starting character, so the player knows where to begin.
         // A suspect is a starting one if its clues, read alone, leave exactly one cell
-        // (decision 2026-12-12, variant B: the whole card, not one clue - "in a corner
+        // (the whole card, not one clue - "in a corner
         // of the kitchen" is two clues that give one cell only together).
         // One error for the whole level, not one per suspect: most suspects are
         // not starting ones, and that is normal.

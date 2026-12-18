@@ -9,7 +9,7 @@ namespace Crimedoku.Domain.Clues
     /// Clue "the character was to the [side] of another character",
     /// for example "was south of Anna" or "was east of Boris".
     /// One class with a Direction, not four classes: the rule is the same,
-    /// only the axis changes (decision 2026-12-12).
+    /// only the axis changes.
     /// "South of" means any row below, not only the next one (Game Concept).
     /// The other axis does not matter: "south of" says nothing about the column.
     /// The answer depends only on the cells of these two characters.

@@ -108,7 +108,7 @@ namespace Crimedoku.Domain.Level
         }
 
         // "Sat on the table" can never be true: nobody can stand on a table.
-        // "Did not sit on the table" is always true, so it is useless too (decision 2026-12-12).
+        // "Did not sit on the table" is always true, so it is useless too.
         // "Stood next to the table" is fine, so this rule is only for clues about standing
         // ON the object. The clue itself says it (IObjectTypeClue.IsAboutStandingOn),
         // so the rule does not know the exact classes and works for new clues too.
@@ -137,7 +137,7 @@ namespace Crimedoku.Domain.Level
 
         // Rule 17 (first part): the victim owns no clue.
         // The victim has no clue card: "was alone with the killer" is a fixed UI text,
-        // and the victim's room is checked by its own rule (decision 2026-12-10).
+        // and the victim's room is checked by its own rule.
         // "A clue NAMES the victim as the other character" is rule 30, not this one.
         // A clue rule, not a solution rule: it does not read the solution, so it runs
         // even with blocking errors. Not a blocking error itself.

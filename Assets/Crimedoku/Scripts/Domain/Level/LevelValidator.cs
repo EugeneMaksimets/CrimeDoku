@@ -36,7 +36,7 @@ namespace Crimedoku.Domain.Level
         // Rule 17 (second part) and rule 29: how many clues one suspect owns.
         // At least 1: without a clue the suspect's card is empty, the player has nothing to think about.
         // At most 3: all clues of a suspect are joined into one sentence on the card,
-        // and more than 3 do not fit (decision 2026-12-10).
+        // and more than 3 do not fit.
         public const int MinCluesPerSuspect = 1;
         public const int MaxCluesPerSuspect = 3;
 

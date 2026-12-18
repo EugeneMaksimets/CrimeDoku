@@ -8,7 +8,7 @@ namespace Crimedoku.Domain.Clues
     /// <summary>
     /// Clue "the character was NOT next to an object of type T",
     /// for example "did not stand next to the stove".
-    /// The exact opposite of NextToObjectClue (decision 2026-12-12, variant A):
+    /// The exact opposite of NextToObjectClue:
     /// the same rule from ObjectNeighbours, the opposite answer.
     /// So a character ON the sofa is "not next to the sofa": its own object does not count.
     /// The text template must say "not next to", not "did not come to".

@@ -41,6 +41,32 @@ namespace Crimedoku.Tests.Presentation.Seasons
             Assert.IsTrue(isUsed, $"No season uses {LevelCatalogTests.CatalogPath}.");
         }
 
+        // A level of two seasons would have two different sets of floors,
+        // and the level editor (LevelSeasons) would take only the first season.
+        [Test]
+        public void Project_EveryLevelIsInOneSeason()
+        {
+            // Arrange
+            // Two seasons with one LevelCatalog are found too: all its levels are in both.
+            // Distinct: a level added twice to one catalog is another mistake (LevelCatalogTests).
+            List<Season> seasons = GetSeasonPaths().Select(LoadSeason).ToList();
+
+            // Act
+            List<string> levelsInManySeasons = seasons
+                .Where(season => season.LevelCatalog != null)
+                .SelectMany(season => season.LevelCatalog.Levels
+                    .Where(level => level != null)
+                    .Distinct()
+                    .Select(level => (level, season)))
+                .GroupBy(pair => pair.level)
+                .Where(group => group.Count() > 1)
+                .Select(group => $"{group.Key.name}: {string.Join(", ", group.Select(pair => pair.season.name))}")
+                .ToList();
+
+            // Assert
+            CollectionAssert.IsEmpty(levelsInManySeasons);
+        }
+
         // LevelSceneBootstrapper checks this too, but only in Play Mode
         // and only for the season on the scene.
         [TestCaseSource(nameof(GetSeasonPaths))]

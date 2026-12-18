@@ -8,7 +8,7 @@ namespace Crimedoku.Domain.Clues
     /// <summary>
     /// Clue "the character was in the outer column or row on one side of the map",
     /// for example "was in the westmost column" or "was in the top row".
-    /// One class with a Direction, like DirectionFromCharacterClue (decision 2026-12-12).
+    /// One class with a Direction, like DirectionFromCharacterClue.
     /// In a correct solution every outer column and row has exactly one character,
     /// so this clue also says "nobody else is there".
     /// The answer depends only on the cell of this character, so it is final.

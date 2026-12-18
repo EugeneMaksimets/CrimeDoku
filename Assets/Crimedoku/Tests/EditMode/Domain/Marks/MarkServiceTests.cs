@@ -165,8 +165,7 @@ namespace Crimedoku.Tests.Domain.Marks
         }
 
         // ---------- A mark and a character on the same cell ----------
-        // Decisions from the design quiz (Architecture, 2026-12-11):
-        // placing a character does not change marks, and a mark can always be removed.
+        // Placing a character does not change marks, and a mark can always be removed.
 
         [Test]
         public void PlaceCharacterOnMark_MarkStaysUnderCharacter()

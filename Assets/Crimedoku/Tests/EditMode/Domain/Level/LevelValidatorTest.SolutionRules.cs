@@ -191,7 +191,7 @@ namespace Crimedoku.Tests.Domain.Level
 
         // An extra entry on top of a correct solution gives only one error.
         // Character 99 stands on (2, 2): the same row as character 3, the same column
-        // as character 2 and in the victim's room. So this test also checks the decision
+        // as character 2 and in the victim's room. So this test also checks the rule
         // "the other solution rules skip unknown characters": if a future rule
         // (rows, columns, victim's room) counts character 99, this test fails.
         [Test]
@@ -261,7 +261,7 @@ namespace Crimedoku.Tests.Domain.Level
 
         // One error for each character outside the grid.
         // Character 2 leaves the victim's room too. Characters outside the grid are
-        // skipped by the other rules, so the victim's room rule (step 3.6) may report
+        // skipped by the other rules, so the victim's room rule may report
         // that the victim is alone - decide it there.
         [Test]
         public void Validate_TwoCharactersOutsideGrid_ReturnsErrorForEach()
@@ -428,7 +428,7 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         // Two characters on one cell are in the same row AND the same column.
-        // There is no separate rule for it (see the decision log): these two errors are enough.
+        // There is no separate rule for it: these two errors are enough.
         [Test]
         public void Validate_TwoCharactersOnOneCell_ReturnsRowAndColumnErrors()
         {
@@ -616,7 +616,7 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         // Character 2 is outside the grid, so on the grid the victim is alone in room 2.
-        // Decision: the rule reports it too - it says what it sees on the grid,
+        // The rule reports it too - it says what it sees on the grid,
         // and the designer sees that this error comes from the other one.
         [Test]
         public void Validate_KillerOutsideGrid_ReturnsOutsideAndVictimErrors()

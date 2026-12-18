@@ -16,7 +16,7 @@ namespace Crimedoku.Domain.Solving
     /// It tries placements with backtracking: put a character on a cell, check the rules,
     /// go to the next character; if the rules are broken, take the character back
     /// and try the next cell. It stops at the second solution: for uniqueness
-    /// "two" and "a thousand" mean the same (decisions 2026-12-13, Architecture).
+    /// "two" and "a thousand" mean the same.
     /// It does not read level.Solution: it looks for solutions by the rules only.
     /// A broken level does not throw: the solver honestly finds 0, 1 or 2 solutions,
     /// and LevelValidator reports what is wrong.
@@ -133,7 +133,7 @@ namespace Crimedoku.Domain.Solving
                         SolutionCheckResult result = SolutionChecker.Check(level, positions);
 
                         // Pruning: a branch with a violation is thrown away at once.
-                        // It is safe because Violated is final (decision 2026-12-10):
+                        // It is safe because Violated is final:
                         // characters placed later can not make a broken clue true again,
                         // and 3 people in the victim's room stay 3. So no solution is lost.
                         // IsSolved can not be used here: it is false while somebody
