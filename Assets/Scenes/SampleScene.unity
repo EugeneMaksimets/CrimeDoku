@@ -435,7 +435,11 @@ MonoBehaviour:
         m_SelectedSource:
           rid: -2
         m_Provider2DCache:
-          rid: -2
+          rid: 4397332252099608649
+    - rid: 4397332252099608649
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.Light2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache: []
 --- !u!4 &619394802
 Transform:
   m_ObjectHideFlags: 0
@@ -486,6 +490,7 @@ MonoBehaviour:
   _gridView: {fileID: 299663097}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
+  _levelNumber: 2
 --- !u!4 &2013184745
 Transform:
   m_ObjectHideFlags: 0
