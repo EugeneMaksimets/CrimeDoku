@@ -102,6 +102,20 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual("room.kitchen", kitchen.NameKey);
         }
 
+        // In TestLevelJson.Valid the hall has a floor and the kitchen has none.
+        [Test]
+        public void ToLevelData_Rooms_KeepFloorOrNull()
+        {
+            // Act
+            LevelData level = Map();
+
+            // Assert
+            Assert.IsTrue(level.TryGetRoomInfo(1, out var hall));
+            Assert.IsTrue(level.TryGetRoomInfo(2, out var kitchen));
+            Assert.AreEqual("dark_brown_oak", hall.FloorId);
+            Assert.IsNull(kitchen.FloorId);
+        }
+
         [Test]
         public void ToLevelData_Object_GetsTypeFromCatalogAndCellsAsInFile()
         {
@@ -343,6 +357,13 @@ namespace Crimedoku.Tests.Infrastructure
         {
             _dto.Rooms[0].NameKey = "";
             AssertFormatErrorFromDomain("rooms[0]");
+        }
+
+        [Test]
+        public void ToLevelData_EmptyRoomFloor_ThrowsWithPlace()
+        {
+            _dto.Rooms[1].Floor = " ";
+            AssertFormatErrorFromDomain("rooms[1]");
         }
 
         [Test]

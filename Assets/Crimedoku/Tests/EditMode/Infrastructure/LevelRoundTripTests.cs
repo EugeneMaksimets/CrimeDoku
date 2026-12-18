@@ -124,6 +124,19 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual(2, ((JObject)written["clues"][3]).Count);
         }
 
+        // A room without a floor gets no "floor": null in the file:
+        // old files stay the same after the editor saves them.
+        [Test]
+        public void Write_RoomWithoutFloor_HasNoFloorField()
+        {
+            // Act
+            JObject written = JObject.Parse(Write(Read(TestLevelJson.Valid)));
+
+            // Assert
+            Assert.AreEqual("dark_brown_oak", (string)written["rooms"][0]["floor"]);
+            Assert.IsFalse(((JObject)written["rooms"][1]).ContainsKey("floor"));
+        }
+
         // ---------- Bugs in the code ----------
 
         [Test]

@@ -179,7 +179,7 @@ namespace Crimedoku.Infrastructure.Levels
 
         private static RoomInfo CreateRoomInfo(RoomDto dto)
         {
-            return new RoomInfo(dto.Id, dto.NameKey);
+            return new RoomInfo(dto.Id, dto.NameKey, dto.Floor);
         }
 
         private static MapObject CreateMapObject(
@@ -256,7 +256,7 @@ namespace Crimedoku.Infrastructure.Levels
 
         private static RoomDto CreateRoomDto(RoomInfo roomInfo)
         {
-            return new RoomDto { Id = roomInfo.RoomId, NameKey = roomInfo.NameKey };
+            return new RoomDto { Id = roomInfo.RoomId, NameKey = roomInfo.NameKey, Floor = roomInfo.FloorId };
         }
 
         // MapObject does not promise any order of its cells, so we sort them.

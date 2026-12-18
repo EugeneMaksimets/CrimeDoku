@@ -23,7 +23,7 @@ namespace Crimedoku.Tests.Infrastructure
                 [2, 2, 1]
             ],
             'rooms': [
-                { 'id': 1, 'nameKey': 'room.hall' },
+                { 'id': 1, 'nameKey': 'room.hall', 'floor': 'dark_brown_oak' },
                 { 'id': 2, 'nameKey': 'room.kitchen' }
             ],
             'objects': [

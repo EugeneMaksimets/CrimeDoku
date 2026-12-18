@@ -111,6 +111,27 @@ namespace Crimedoku.Tests.Infrastructure
             AssertKeepsJsonError(exception);
         }
 
+        // "floor" is the only field of a room that can be missing: levels made before floors
+        // have no "floor". Writing "floor": null is the same as no field.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Read_RoomWithoutFloor_FloorIsNull(bool writeNull)
+        {
+            // Arrange
+            JObject json = JObject.Parse(TestLevelJson.Valid);
+            JObject hall = (JObject)json["rooms"][0];
+            hall.Remove("floor");
+
+            if (writeNull)
+                hall["floor"] = JValue.CreateNull();
+
+            // Act
+            LevelDto level = LevelJson.Read(json.ToString());
+
+            // Assert
+            Assert.IsNull(level.Rooms[0].Floor);
+        }
+
         // The syntax is correct, but a value is wrong. The author must see this value.
         [TestCase("difficulty", "Eazy")]
         [TestCase("characters[1].role", "Suspct")]
