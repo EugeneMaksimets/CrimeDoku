@@ -10,8 +10,8 @@ namespace Crimedoku.Presentation
 {
     /// <summary>
     /// The start point of the level scene: loads the first level and shows it.
-    /// It only connects the parts: LevelLoader makes a LevelData, GridView draws it,
-    /// GridCameraFitter calculates the camera. There must be no game rules here.
+    /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
+    /// GridWallsView draws the walls, GridCameraFitter calculates the camera. There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
@@ -23,6 +23,9 @@ namespace Crimedoku.Presentation
         private ObjectTypeCatalog _objectTypeCatalog;
 
         [Header("Presentation")]
+        [SerializeField]
+        private GridWallsView _gridWallsView;
+
         [SerializeField]
         private GridView _gridView;
 
@@ -41,6 +44,7 @@ namespace Crimedoku.Presentation
             LevelData level = LoadFirstLevel();
 
             _gridView.Show(level);
+            _gridWallsView.Show(level.Grid);
             FitCamera(level.Grid);
         }
 
@@ -59,6 +63,9 @@ namespace Crimedoku.Presentation
 
             if (_gameCamera == null)
                 throw new InvalidOperationException("Game Camera is not assigned.");
+
+            if (_gridWallsView == null)
+                throw new InvalidOperationException("GridWallsView is not assigned.");
         }
 
         private LevelData LoadFirstLevel()

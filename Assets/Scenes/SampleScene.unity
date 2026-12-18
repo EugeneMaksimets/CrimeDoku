@@ -307,6 +307,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &524388641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 524388643}
+  - component: {fileID: 524388642}
+  m_Layer: 0
+  m_Name: GridWallsView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &524388642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524388641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c73c5862a909c46679debfe34f504d2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.GridWallsView
+  _wallPrefab: {fileID: 3157968716887300740, guid: 5b894187f28b64e7a9c0d17c515b258b, type: 3}
+  _wallThickness: 0.12
+--- !u!4 &524388643
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524388641}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -348,7 +394,7 @@ MonoBehaviour:
   m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
-  m_ApplyToSortingLayers: 00000000i
+  m_ApplyToSortingLayers: 00000000ff995837e9542be5b178f498019a7e11dd9428fb0b7463d9i
   m_LightCookieSprite: {fileID: 0}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
   m_LightOrder: 0
@@ -442,6 +488,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.LevelSceneBootstrapper
   _levelCatalog: {fileID: 11400000, guid: 5a9e426588edb46ca966d61cbe167c01, type: 2}
   _objectTypeCatalog: {fileID: 11400000, guid: 9baf90708b3494fb9a26fc5c8bd623c4, type: 2}
+  _gridWallsView: {fileID: 524388642}
   _gridView: {fileID: 299663097}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
@@ -454,7 +501,7 @@ Transform:
   m_GameObject: {fileID: 2013184743}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.32341, y: 0.25452, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -468,3 +515,4 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 299663098}
   - {fileID: 2013184745}
+  - {fileID: 524388643}

@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -41,3 +41,24 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Floor
+    uniqueID: 3647173643
+    locked: 0
+  - name: Highlight
+    uniqueID: 4213740765
+    locked: 0
+  - name: Object
+    uniqueID: 293509633
+    locked: 0
+  - name: Walls
+    uniqueID: 2566158513
+    locked: 0
+  - name: Cross
+    uniqueID: 3844822249
+    locked: 0
+  - name: Character
+    uniqueID: 928553471
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []
