@@ -149,12 +149,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.GridView
   _cellPrefab: {fileID: 5036962439587918756, guid: 32b380dd33dde4d7183ea6a857ad35c4, type: 3}
-  _roomColors:
-  - {r: 0.78, g: 0.68, b: 0.55, a: 1}
-  - {r: 0.55, g: 0.68, b: 0.76, a: 1}
-  - {r: 0.68, g: 0.75, b: 0.58, a: 1}
-  - {r: 0.76, g: 0.6, b: 0.65, a: 1}
-  - {r: 0.68, g: 0.62, b: 0.78, a: 1}
 --- !u!4 &299663098
 Transform:
   m_ObjectHideFlags: 0
@@ -486,7 +480,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b6341518da8a41d395769f9c668e11d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.LevelSceneBootstrapper
-  _levelCatalog: {fileID: 11400000, guid: 5a9e426588edb46ca966d61cbe167c01, type: 2}
+  _season: {fileID: 11400000, guid: 3275aef5f2fb943d68c30224a8c74750, type: 2}
   _objectTypeCatalog: {fileID: 11400000, guid: 9baf90708b3494fb9a26fc5c8bd623c4, type: 2}
   _gridWallsView: {fileID: 524388642}
   _gridView: {fileID: 299663097}

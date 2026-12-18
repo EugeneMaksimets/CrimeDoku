@@ -4,21 +4,25 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Grid;
+using Crimedoku.Presentation.Seasons;
 using UnityEngine;
 
 namespace Crimedoku.Presentation
 {
     /// <summary>
-    /// The start point of the level scene: loads the first level and shows it.
+    /// The start point of the level scene: loads the first level of the season and shows it.
+    /// The season gives both the level and its pictures, so the level is always drawn
+    /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
     /// GridWallsView draws the walls, GridCameraFitter calculates the camera. There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
-        [Header("Level data")]
+        [Header("Game data")]
         [SerializeField]
-        private LevelCatalog _levelCatalog;
+        private Season _season;
 
+        // Not in the Season: the rules of the objects are the same in every season.
         [SerializeField]
         private ObjectTypeCatalog _objectTypeCatalog;
 
@@ -43,7 +47,7 @@ namespace Crimedoku.Presentation
 
             LevelData level = LoadFirstLevel();
 
-            _gridView.Show(level);
+            _gridView.Show(level, _season.FloorCatalog);
             _gridWallsView.Show(level.Grid);
             FitCamera(level.Grid);
         }
@@ -52,8 +56,14 @@ namespace Crimedoku.Presentation
         // somewhere in the middle of loading.
         private void CheckInspectorFields()
         {
-            if (_levelCatalog == null)
-                throw new InvalidOperationException("LevelCatalog is not assigned.");
+            if (_season == null)
+                throw new InvalidOperationException("Season is not assigned.");
+
+            if (_season.LevelCatalog == null)
+                throw new InvalidOperationException($"LevelCatalog is not assigned in the season '{_season.name}'.");
+
+            if (_season.FloorCatalog == null)
+                throw new InvalidOperationException($"FloorCatalog is not assigned in the season '{_season.name}'.");
 
             if (_objectTypeCatalog == null)
                 throw new InvalidOperationException("ObjectTypeCatalog is not assigned.");
@@ -70,10 +80,10 @@ namespace Crimedoku.Presentation
 
         private LevelData LoadFirstLevel()
         {
-            if (_levelCatalog.Levels.Count == 0)
+            if (_season.LevelCatalog.Levels.Count == 0)
                 throw new InvalidOperationException("LevelCatalog contains no levels.");
 
-            TextAsset levelAsset = _levelCatalog.Levels[0];
+            TextAsset levelAsset = _season.LevelCatalog.Levels[0];
 
             if (levelAsset == null)
                 throw new InvalidOperationException("The first level in LevelCatalog is empty.");

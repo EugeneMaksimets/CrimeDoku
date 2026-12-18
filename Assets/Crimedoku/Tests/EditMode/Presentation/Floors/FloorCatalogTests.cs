@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Presentation.Floors;
-using Crimedoku.Tests.Infrastructure;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +13,7 @@ namespace Crimedoku.Tests.Presentation.Floors
     /// made in the test. The second part checks every floor catalog asset of the game
     /// (one for each season): they are filled by hand, so a person can make a mistake.
     /// The game skips broken entries without an error, so only these tests find them.
+    /// That every floor of a level is in the catalog of its season is checked in SeasonTests.
     /// </summary>
     [TestFixture]
     public class FloorCatalogTests
@@ -169,34 +168,6 @@ namespace Crimedoku.Tests.Presentation.Floors
                 Assert.AreEqual(1f, size.x, Tolerance, $"Floor '{id}' is {size.x} units wide.");
                 Assert.AreEqual(1f, size.y, Tolerance, $"Floor '{id}' is {size.y} units high.");
             }
-        }
-
-        // A floor that is in no catalog is drawn as the default floor without any error,
-        // so this is the only place where such a mistake is found.
-        // When the Season asset exists (step 5V), this test will check that a level
-        // uses only the floors of its own season.
-        [Test]
-        public void Levels_EveryFloorIsInCatalog()
-        {
-            // Arrange
-            HashSet<string> knownIds = new HashSet<string>(
-                GetCatalogPaths().SelectMany(path => AssetDatabase.LoadAssetAtPath<FloorCatalog>(path).FloorIds));
-
-            LevelCatalog levels = AssetDatabase.LoadAssetAtPath<LevelCatalog>(LevelCatalogTests.CatalogPath);
-            Assert.IsTrue(levels != null, $"There is no LevelCatalog at {LevelCatalogTests.CatalogPath}.");
-
-            // Act
-            // Only the file is read, not the whole level: the floors are in the rooms of the file.
-            // Empty slots are checked in LevelCatalogTests.
-            List<string> unknownFloors = levels.Levels
-                .Where(level => level != null)
-                .SelectMany(level => LevelJson.Read(level.text).Rooms
-                    .Where(room => room.Floor != null && !knownIds.Contains(room.Floor))
-                    .Select(room => $"{level.name}, room {room.Id}: '{room.Floor}'"))
-                .ToList();
-
-            // Assert
-            CollectionAssert.IsEmpty(unknownFloors);
         }
 
         // ---------- Helpers ----------

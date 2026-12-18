@@ -14,10 +14,11 @@ namespace Crimedoku.Presentation.Grid
         [SerializeField]
         private SpriteRenderer _floorRenderer;
 
-        // The placeholder sprite is white, so the color of the renderer is the color of the floor.
-        public void SetColor(Color color)
+        // Only the sprite changes. The color of the renderer stays white (set in the prefab):
+        // any other color would tint the picture of the floor.
+        public void SetFloor(Sprite floor)
         {
-            _floorRenderer.color = color;
+            _floorRenderer.sprite = floor;
         }
     }
 }
