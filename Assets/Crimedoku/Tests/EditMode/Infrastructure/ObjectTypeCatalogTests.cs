@@ -103,6 +103,8 @@ namespace Crimedoku.Tests.Infrastructure
         [TestCase("rug", true)]
         [TestCase("table", false)]
         [TestCase("plant", false)]
+        [TestCase("fireplace", false)]
+        [TestCase("officeTable", false)]
         public void RealCatalog_KnownType_HasCorrectCanStandOn(string id, bool expected)
         {
             // Act

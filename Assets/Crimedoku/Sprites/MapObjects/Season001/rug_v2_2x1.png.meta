@@ -1,0 +1,2238 @@
+fileFormatVersion: 2
+guid: f7b0c2b411b63454b926b4d2f52ef8c4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3287315580737768786
+    second: rug_v2_2x1_0
+  - first:
+      213: -5315101994222214555
+    second: rug_v2_2x1_1
+  - first:
+      213: -1515919005200138822
+    second: rug_v2_2x1_2
+  - first:
+      213: 8690846003038008913
+    second: rug_v2_2x1_3
+  - first:
+      213: -5223384280388425205
+    second: rug_v2_2x1_4
+  - first:
+      213: 3818511076652418035
+    second: rug_v2_2x1_5
+  - first:
+      213: -8696670128410992572
+    second: rug_v2_2x1_6
+  - first:
+      213: -1087849861255660850
+    second: rug_v2_2x1_7
+  - first:
+      213: -5481701541796147563
+    second: rug_v2_2x1_8
+  - first:
+      213: 880770668186845011
+    second: rug_v2_2x1_9
+  - first:
+      213: -4598825646073042380
+    second: rug_v2_2x1_10
+  - first:
+      213: 4716801618845670429
+    second: rug_v2_2x1_11
+  - first:
+      213: 5187048454520295355
+    second: rug_v2_2x1_12
+  - first:
+      213: 3187420810238585153
+    second: rug_v2_2x1_13
+  - first:
+      213: 7121002425983010293
+    second: rug_v2_2x1_14
+  - first:
+      213: 2395369976847333071
+    second: rug_v2_2x1_15
+  - first:
+      213: -4828787387109869964
+    second: rug_v2_2x1_16
+  - first:
+      213: 3578763144075781725
+    second: rug_v2_2x1_17
+  - first:
+      213: 8949168198539855767
+    second: rug_v2_2x1_18
+  - first:
+      213: -2066848546915272764
+    second: rug_v2_2x1_19
+  - first:
+      213: -6391023760075945296
+    second: rug_v2_2x1_20
+  - first:
+      213: -2174032897043397132
+    second: rug_v2_2x1_21
+  - first:
+      213: 7080658443258883047
+    second: rug_v2_2x1_22
+  - first:
+      213: 8909779062303741581
+    second: rug_v2_2x1_23
+  - first:
+      213: 2305638151945764807
+    second: rug_v2_2x1_24
+  - first:
+      213: -6556104569009380385
+    second: rug_v2_2x1_25
+  - first:
+      213: 7504817458978641452
+    second: rug_v2_2x1_26
+  - first:
+      213: -5171604317460747357
+    second: rug_v2_2x1_27
+  - first:
+      213: 1728505717144521976
+    second: rug_v2_2x1_28
+  - first:
+      213: 2166142696920526591
+    second: rug_v2_2x1_29
+  - first:
+      213: -5216923187338370406
+    second: rug_v2_2x1_30
+  - first:
+      213: 1070661133305638474
+    second: rug_v2_2x1_31
+  - first:
+      213: -62319195557558792
+    second: rug_v2_2x1_32
+  - first:
+      213: -2577304216521030553
+    second: rug_v2_2x1_33
+  - first:
+      213: -8312117235686324415
+    second: rug_v2_2x1_34
+  - first:
+      213: -7647605547622992373
+    second: rug_v2_2x1_35
+  - first:
+      213: 8488495683071692540
+    second: rug_v2_2x1_36
+  - first:
+      213: 4513812700468361604
+    second: rug_v2_2x1_37
+  - first:
+      213: -3990972283222408121
+    second: rug_v2_2x1_38
+  - first:
+      213: -7557014291115159004
+    second: rug_v2_2x1_39
+  - first:
+      213: -1032444176938493995
+    second: rug_v2_2x1_40
+  - first:
+      213: 8484631129697355339
+    second: rug_v2_2x1_41
+  - first:
+      213: -2911537530519585779
+    second: rug_v2_2x1_42
+  - first:
+      213: 2345828820579124797
+    second: rug_v2_2x1_43
+  - first:
+      213: -1204956464586821073
+    second: rug_v2_2x1_44
+  - first:
+      213: -2481024759959056416
+    second: rug_v2_2x1_45
+  - first:
+      213: -6468650195560528847
+    second: rug_v2_2x1_46
+  - first:
+      213: 3747180727705254186
+    second: rug_v2_2x1_47
+  - first:
+      213: 6105093199784232661
+    second: rug_v2_2x1_48
+  - first:
+      213: -1253962907568810043
+    second: rug_v2_2x1_49
+  - first:
+      213: 4812626822003928493
+    second: rug_v2_2x1_50
+  - first:
+      213: -6562188159601779905
+    second: rug_v2_2x1_51
+  - first:
+      213: 8475495582006288565
+    second: rug_v2_2x1_52
+  - first:
+      213: 1850529948327539608
+    second: rug_v2_2x1_53
+  - first:
+      213: -7855316977288546307
+    second: rug_v2_2x1_54
+  - first:
+      213: 3606704723337329640
+    second: rug_v2_2x1_55
+  - first:
+      213: 2463329321272532790
+    second: rug_v2_2x1_56
+  - first:
+      213: 7310798314046410581
+    second: rug_v2_2x1_57
+  - first:
+      213: -6483017106986080183
+    second: rug_v2_2x1_58
+  - first:
+      213: 5627002925016976787
+    second: rug_v2_2x1_59
+  - first:
+      213: 7199142895854944411
+    second: rug_v2_2x1_60
+  - first:
+      213: -1970807481472205068
+    second: rug_v2_2x1_61
+  - first:
+      213: -3117421862702014176
+    second: rug_v2_2x1_62
+  - first:
+      213: -1860783740540367204
+    second: rug_v2_2x1_63
+  - first:
+      213: -3265472533640142390
+    second: rug_v2_2x1_64
+  - first:
+      213: -6665157736905000003
+    second: rug_v2_2x1_65
+  - first:
+      213: -4560007999255470844
+    second: rug_v2_2x1_66
+  - first:
+      213: -8438644200959329960
+    second: rug_v2_2x1_67
+  - first:
+      213: 32043675236229332
+    second: rug_v2_2x1_68
+  - first:
+      213: -3201957332686235354
+    second: rug_v2_2x1_69
+  - first:
+      213: 5740659805663641595
+    second: rug_v2_2x1_70
+  - first:
+      213: -1671567680358716264
+    second: rug_v2_2x1_71
+  - first:
+      213: -1308903197792803327
+    second: rug_v2_2x1_72
+  - first:
+      213: -2754180633599267288
+    second: rug_v2_2x1_73
+  - first:
+      213: -914506769701283423
+    second: rug_v2_2x1_74
+  - first:
+      213: -1916102928363039634
+    second: rug_v2_2x1_75
+  - first:
+      213: -1023245181133496325
+    second: rug_v2_2x1_76
+  - first:
+      213: -3775888600851406538
+    second: rug_v2_2x1_77
+  - first:
+      213: 3972568780060238795
+    second: rug_v2_2x1_78
+  - first:
+      213: -5480077716898398383
+    second: rug_v2_2x1_79
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rug_v2_2x1_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 848
+        width: 48
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea2b48175eb1162d0800000000000000
+      internalID: -3287315580737768786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 876
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5622a6995e6fc36b0800000000000000
+      internalID: -5315101994222214555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_2
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 854
+        width: 29
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abd38ca42bf56fae0800000000000000
+      internalID: -1515919005200138822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_3
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 813
+        width: 10
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15634b8c4661c9870800000000000000
+      internalID: 8690846003038008913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_4
+      rect:
+        serializedVersion: 2
+        x: 1097
+        y: 829
+        width: 75
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0aa612fbafc287b0800000000000000
+      internalID: -5223384280388425205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1769
+        height: 869
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f303c6c7931ef430800000000000000
+      internalID: 3818511076652418035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_6
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 854
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 440ef4b58983f4780800000000000000
+      internalID: -8696670128410992572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_7
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 850
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecaf5ea905e27e0f0800000000000000
+      internalID: -1087849861255660850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_8
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 848
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59e8784bd751de3b0800000000000000
+      internalID: -5481701541796147563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_9
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 858
+        width: 45
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35f3cd59140293c00800000000000000
+      internalID: 880770668186845011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_10
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 856
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a2cd5c070bd20c0800000000000000
+      internalID: -4598825646073042380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_11
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 827
+        width: 98
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c9847e412757140800000000000000
+      internalID: 4716801618845670429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_12
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 824
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbfcb6456191cf740800000000000000
+      internalID: 5187048454520295355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_13
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 817
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14965f7d65efb3c20800000000000000
+      internalID: 3187420810238585153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_14
+      rect:
+        serializedVersion: 2
+        x: 1387
+        y: 821
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5896d4af1e2d260800000000000000
+      internalID: 7121002425983010293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_15
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 802
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc6fe9f7d401e3120800000000000000
+      internalID: 2395369976847333071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_16
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 799
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476fd679473bcfcb0800000000000000
+      internalID: -4828787387109869964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_17
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 797
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56a5e15e125aa130800000000000000
+      internalID: 3578763144075781725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_18
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 787
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 797c035df05d13c70800000000000000
+      internalID: 8949168198539855767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_19
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 792
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c7359c72341153e0800000000000000
+      internalID: -2066848546915272764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_20
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 805
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ba879550c58e47a0800000000000000
+      internalID: -6391023760075945296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_21
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 801
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f507b1499844d1e0800000000000000
+      internalID: -2174032897043397132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_22
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 757
+        width: 52
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ebe056d65d834260800000000000000
+      internalID: 7080658443258883047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_23
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 785
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d86d3d3e9d4e5ab70800000000000000
+      internalID: 8909779062303741581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_24
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 773
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cfb053fea54fff10800000000000000
+      internalID: 2305638151945764807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_25
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 775
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd361e551a90405a0800000000000000
+      internalID: -6556104569009380385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_26
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 771
+        width: 52
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c26529a77b7762860800000000000000
+      internalID: 7504817458978641452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_27
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 781
+        width: 22
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ab20ea0645ca38b0800000000000000
+      internalID: -5171604317460747357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_28
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 776
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fc81aeaac2ecf710800000000000000
+      internalID: 1728505717144521976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_29
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 783
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe21ce5e4faf0e10800000000000000
+      internalID: 2166142696920526591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_30
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 785
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a92a2366004c997b0800000000000000
+      internalID: -5216923187338370406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_31
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 779
+        width: 23
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4eef7dc0a0cbde00800000000000000
+      internalID: 1070661133305638474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_32
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 781
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f58a169509922ff0800000000000000
+      internalID: -62319195557558792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_33
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 765
+        width: 17
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 764c52068739b3cd0800000000000000
+      internalID: -2577304216521030553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_34
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 769
+        width: 41
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 147c383e96d65ac80800000000000000
+      internalID: -8312117235686324415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_35
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 781
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b06ff9fe54f3ed590800000000000000
+      internalID: -7647605547622992373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_36
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 770
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfeccea89d13dc570800000000000000
+      internalID: 8488495683071692540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_37
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 775
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48930126cb844ae30800000000000000
+      internalID: 4513812700468361604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_38
+      rect:
+        serializedVersion: 2
+        x: 1417
+        y: 779
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 744491e7ad73d98c0800000000000000
+      internalID: -3990972283222408121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_39
+      rect:
+        serializedVersion: 2
+        x: 1427
+        y: 784
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 422d78f7a87102790800000000000000
+      internalID: -7557014291115159004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_40
+      rect:
+        serializedVersion: 2
+        x: 1433
+        y: 775
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d7192fbd750ca1f0800000000000000
+      internalID: -1032444176938493995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_41
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 757
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4605d71f077fb570800000000000000
+      internalID: 8484631129697355339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_42
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 759
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0c792fba042897d0800000000000000
+      internalID: -2911537530519585779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_43
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 767
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d360e7232ee0e8020800000000000000
+      internalID: 2345828820579124797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_44
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 759
+        width: 20
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f22fd76ca72274fe0800000000000000
+      internalID: -1204956464586821073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_45
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 765
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ef01b73021a19dd0800000000000000
+      internalID: -2481024759959056416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_46
+      rect:
+        serializedVersion: 2
+        x: 1143
+        y: 763
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1348a556becba36a0800000000000000
+      internalID: -6468650195560528847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_47
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 759
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a29bf08b409a00430800000000000000
+      internalID: 3747180727705254186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_48
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 96
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d6cac54be5a9b450800000000000000
+      internalID: 6105093199784232661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_49
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 90
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c758dc1167099ee0800000000000000
+      internalID: -1253962907568810043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_50
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 80
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dadaf02a892e9c240800000000000000
+      internalID: 4812626822003928493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_51
+      rect:
+        serializedVersion: 2
+        x: 1083
+        y: 90
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3b59a503ac6ee4a0800000000000000
+      internalID: -6562188159601779905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_52
+      rect:
+        serializedVersion: 2
+        x: 1113
+        y: 95
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b0a0e4a3520f9570800000000000000
+      internalID: 8475495582006288565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_53
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 76
+        width: 32
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 893f848fe276ea910800000000000000
+      internalID: 1850529948327539608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_54
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 79
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df7fe9214de4cf290800000000000000
+      internalID: -7855316977288546307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_55
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 63
+        width: 30
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ebbe3436d69d0230800000000000000
+      internalID: 3606704723337329640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_56
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 86
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63fd04767f08f2220800000000000000
+      internalID: 2463329321272532790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_57
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 80
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55fc245155c257560800000000000000
+      internalID: 7310798314046410581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_58
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 63
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94860592a42b706a0800000000000000
+      internalID: -6483017106986080183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_59
+      rect:
+        serializedVersion: 2
+        x: 1314
+        y: 78
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d88bfd851271e40800000000000000
+      internalID: 5627002925016976787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_60
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 78
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9006b2325e78e360800000000000000
+      internalID: 7199142895854944411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_61
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 64
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4feba22990946a4e0800000000000000
+      internalID: -1970807481472205068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_62
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 66
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0212c9a2551bcb4d0800000000000000
+      internalID: -3117421862702014176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_63
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 63
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ec44dfb0b2d26e0800000000000000
+      internalID: -1860783740540367204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_64
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 67
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac1a5982806bea2d0800000000000000
+      internalID: -3265472533640142390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_65
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 66
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbbb4df0a5a9083a0800000000000000
+      internalID: -6665157736905000003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_66
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 63
+        width: 14
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40d107772e897b0c0800000000000000
+      internalID: -4560007999255470844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_67
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 65
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 859b8ef1fc9e3ea80800000000000000
+      internalID: -8438644200959329960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_68
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 65
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d0e0c78d87d17000800000000000000
+      internalID: 32043675236229332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_69
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 37
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629974745cc5093d0800000000000000
+      internalID: -3201957332686235354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_70
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 34
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bffb1fc8dabeaaf40800000000000000
+      internalID: 5740659805663641595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_71
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 15
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89ce1321d066dc8e0800000000000000
+      internalID: -1671567680358716264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_72
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 37
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 106ef2af977d5dde0800000000000000
+      internalID: -1308903197792803327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_73
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 33
+        width: 17
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82e2e075e4f27c9d0800000000000000
+      internalID: -2754180633599267288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_74
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 33
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a9d34f20f40f43f0800000000000000
+      internalID: -914506769701283423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_75
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 31
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e64d5d1e982a865e0800000000000000
+      internalID: -1916102928363039634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_76
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 39
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bff586cdde3bcc1f0800000000000000
+      internalID: -1023245181133496325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_77
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 39
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6312ec2b259599bc0800000000000000
+      internalID: -3775888600851406538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_78
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 31
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc32c450246612730800000000000000
+      internalID: 3972568780060238795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rug_v2_2x1_79
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 31
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15fbcb6e95ad2f3b0800000000000000
+      internalID: -5480077716898398383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      rug_v2_2x1_0: -3287315580737768786
+      rug_v2_2x1_1: -5315101994222214555
+      rug_v2_2x1_10: -4598825646073042380
+      rug_v2_2x1_11: 4716801618845670429
+      rug_v2_2x1_12: 5187048454520295355
+      rug_v2_2x1_13: 3187420810238585153
+      rug_v2_2x1_14: 7121002425983010293
+      rug_v2_2x1_15: 2395369976847333071
+      rug_v2_2x1_16: -4828787387109869964
+      rug_v2_2x1_17: 3578763144075781725
+      rug_v2_2x1_18: 8949168198539855767
+      rug_v2_2x1_19: -2066848546915272764
+      rug_v2_2x1_2: -1515919005200138822
+      rug_v2_2x1_20: -6391023760075945296
+      rug_v2_2x1_21: -2174032897043397132
+      rug_v2_2x1_22: 7080658443258883047
+      rug_v2_2x1_23: 8909779062303741581
+      rug_v2_2x1_24: 2305638151945764807
+      rug_v2_2x1_25: -6556104569009380385
+      rug_v2_2x1_26: 7504817458978641452
+      rug_v2_2x1_27: -5171604317460747357
+      rug_v2_2x1_28: 1728505717144521976
+      rug_v2_2x1_29: 2166142696920526591
+      rug_v2_2x1_3: 8690846003038008913
+      rug_v2_2x1_30: -5216923187338370406
+      rug_v2_2x1_31: 1070661133305638474
+      rug_v2_2x1_32: -62319195557558792
+      rug_v2_2x1_33: -2577304216521030553
+      rug_v2_2x1_34: -8312117235686324415
+      rug_v2_2x1_35: -7647605547622992373
+      rug_v2_2x1_36: 8488495683071692540
+      rug_v2_2x1_37: 4513812700468361604
+      rug_v2_2x1_38: -3990972283222408121
+      rug_v2_2x1_39: -7557014291115159004
+      rug_v2_2x1_4: -5223384280388425205
+      rug_v2_2x1_40: -1032444176938493995
+      rug_v2_2x1_41: 8484631129697355339
+      rug_v2_2x1_42: -2911537530519585779
+      rug_v2_2x1_43: 2345828820579124797
+      rug_v2_2x1_44: -1204956464586821073
+      rug_v2_2x1_45: -2481024759959056416
+      rug_v2_2x1_46: -6468650195560528847
+      rug_v2_2x1_47: 3747180727705254186
+      rug_v2_2x1_48: 6105093199784232661
+      rug_v2_2x1_49: -1253962907568810043
+      rug_v2_2x1_5: 3818511076652418035
+      rug_v2_2x1_50: 4812626822003928493
+      rug_v2_2x1_51: -6562188159601779905
+      rug_v2_2x1_52: 8475495582006288565
+      rug_v2_2x1_53: 1850529948327539608
+      rug_v2_2x1_54: -7855316977288546307
+      rug_v2_2x1_55: 3606704723337329640
+      rug_v2_2x1_56: 2463329321272532790
+      rug_v2_2x1_57: 7310798314046410581
+      rug_v2_2x1_58: -6483017106986080183
+      rug_v2_2x1_59: 5627002925016976787
+      rug_v2_2x1_6: -8696670128410992572
+      rug_v2_2x1_60: 7199142895854944411
+      rug_v2_2x1_61: -1970807481472205068
+      rug_v2_2x1_62: -3117421862702014176
+      rug_v2_2x1_63: -1860783740540367204
+      rug_v2_2x1_64: -3265472533640142390
+      rug_v2_2x1_65: -6665157736905000003
+      rug_v2_2x1_66: -4560007999255470844
+      rug_v2_2x1_67: -8438644200959329960
+      rug_v2_2x1_68: 32043675236229332
+      rug_v2_2x1_69: -3201957332686235354
+      rug_v2_2x1_7: -1087849861255660850
+      rug_v2_2x1_70: 5740659805663641595
+      rug_v2_2x1_71: -1671567680358716264
+      rug_v2_2x1_72: -1308903197792803327
+      rug_v2_2x1_73: -2754180633599267288
+      rug_v2_2x1_74: -914506769701283423
+      rug_v2_2x1_75: -1916102928363039634
+      rug_v2_2x1_76: -1023245181133496325
+      rug_v2_2x1_77: -3775888600851406538
+      rug_v2_2x1_78: 3972568780060238795
+      rug_v2_2x1_79: -5480077716898398383
+      rug_v2_2x1_8: -5481701541796147563
+      rug_v2_2x1_9: 880770668186845011
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

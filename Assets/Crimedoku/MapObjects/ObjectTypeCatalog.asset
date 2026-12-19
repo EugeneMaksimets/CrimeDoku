@@ -61,3 +61,11 @@ MonoBehaviour:
     _canStandOn: 0
   - _id: streetLamp
     _canStandOn: 0
+  - _id: fireplace
+    _canStandOn: 0
+  - _id: billiards
+    _canStandOn: 0
+  - _id: coffeeTable
+    _canStandOn: 0
+  - _id: officeTable
+    _canStandOn: 0

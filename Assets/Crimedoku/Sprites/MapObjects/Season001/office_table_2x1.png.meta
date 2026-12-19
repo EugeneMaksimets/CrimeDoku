@@ -1,0 +1,1276 @@
+fileFormatVersion: 2
+guid: 770548dbd96504cd48e7ab72d5cc186a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8801106607164710229
+    second: office_table_2x1_0
+  - first:
+      213: -9029488614365546687
+    second: office_table_2x1_1
+  - first:
+      213: 5349211555315769501
+    second: office_table_2x1_2
+  - first:
+      213: 6914162874830469796
+    second: office_table_2x1_3
+  - first:
+      213: 4567828467246460563
+    second: office_table_2x1_4
+  - first:
+      213: -7940829844712911242
+    second: office_table_2x1_5
+  - first:
+      213: -3104795984801150545
+    second: office_table_2x1_6
+  - first:
+      213: -9156595172679551883
+    second: office_table_2x1_7
+  - first:
+      213: 6922869732956643308
+    second: office_table_2x1_8
+  - first:
+      213: -4881160658911508652
+    second: office_table_2x1_9
+  - first:
+      213: -8572464640081387105
+    second: office_table_2x1_10
+  - first:
+      213: 3339251622619904348
+    second: office_table_2x1_11
+  - first:
+      213: 7884638272650490003
+    second: office_table_2x1_12
+  - first:
+      213: -4269767907147886489
+    second: office_table_2x1_13
+  - first:
+      213: 7587964845004828423
+    second: office_table_2x1_14
+  - first:
+      213: -2780934378906111845
+    second: office_table_2x1_15
+  - first:
+      213: 8591686592513733427
+    second: office_table_2x1_16
+  - first:
+      213: -6136069431641658498
+    second: office_table_2x1_17
+  - first:
+      213: 4071038902544986979
+    second: office_table_2x1_18
+  - first:
+      213: 3998122466777244513
+    second: office_table_2x1_19
+  - first:
+      213: 8478534660208510069
+    second: office_table_2x1_20
+  - first:
+      213: 3135489282033872505
+    second: office_table_2x1_21
+  - first:
+      213: -5204175598790903385
+    second: office_table_2x1_22
+  - first:
+      213: 476574973873157944
+    second: office_table_2x1_23
+  - first:
+      213: 2848069885789504359
+    second: office_table_2x1_24
+  - first:
+      213: -3924131286618349472
+    second: office_table_2x1_25
+  - first:
+      213: -4099412878251314342
+    second: office_table_2x1_26
+  - first:
+      213: 8035418550272316449
+    second: office_table_2x1_27
+  - first:
+      213: -8892532854773366440
+    second: office_table_2x1_28
+  - first:
+      213: -5039545219899924698
+    second: office_table_2x1_29
+  - first:
+      213: -4187448558562242584
+    second: office_table_2x1_30
+  - first:
+      213: 2186536260507182739
+    second: office_table_2x1_31
+  - first:
+      213: 2815693066018970648
+    second: office_table_2x1_32
+  - first:
+      213: 3389610826464831855
+    second: office_table_2x1_33
+  - first:
+      213: 6631823292751021017
+    second: office_table_2x1_34
+  - first:
+      213: 7575179206293784749
+    second: office_table_2x1_35
+  - first:
+      213: 8021719137681578108
+    second: office_table_2x1_36
+  - first:
+      213: 3797806736408287091
+    second: office_table_2x1_37
+  - first:
+      213: -8369373842555685434
+    second: office_table_2x1_38
+  - first:
+      213: 5370620318016780247
+    second: office_table_2x1_39
+  - first:
+      213: 4698978262678735350
+    second: office_table_2x1_40
+  - first:
+      213: -6475605962762726543
+    second: office_table_2x1_41
+  - first:
+      213: 7824930482243942172
+    second: office_table_2x1_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: office_table_2x1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 438
+        width: 415
+        height: 449
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d556634dfc32a70800000000000000
+      internalID: 8801106607164710229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 392
+        width: 66
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 147be4d02ffc0b280800000000000000
+      internalID: -9029488614365546687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 231
+        width: 5
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d90e20771973c3a40800000000000000
+      internalID: 5349211555315769501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_3
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 364
+        width: 36
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aab679708a04ff50800000000000000
+      internalID: 6914162874830469796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_4
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 1624
+        height: 887
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39e64212acf246f30800000000000000
+      internalID: 4567828467246460563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_5
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 380
+        width: 655
+        height: 507
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67e011c14518cc190800000000000000
+      internalID: -7940829844712911242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_6
+      rect:
+        serializedVersion: 2
+        x: 1685
+        y: 362
+        width: 26
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa94ed1708c89e4d0800000000000000
+      internalID: -3104795984801150545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_7
+      rect:
+        serializedVersion: 2
+        x: 1687
+        y: 485
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 574f064443d3de080800000000000000
+      internalID: -9156595172679551883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_8
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 380
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cef1f2bd759f21060800000000000000
+      internalID: 6922869732956643308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_9
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 384
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 457c7f10e32a24cb0800000000000000
+      internalID: -4881160658911508652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_10
+      rect:
+        serializedVersion: 2
+        x: 1715
+        y: 487
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f912a5624dc780980800000000000000
+      internalID: -8572464640081387105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_11
+      rect:
+        serializedVersion: 2
+        x: 1764
+        y: 457
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c59f7ed98a7675e20800000000000000
+      internalID: 3339251622619904348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_12
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 309
+        width: 34
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39038cffbbcdb6d60800000000000000
+      internalID: 7884638272650490003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_13
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 334
+        width: 48
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 760561de5bcbeb4c0800000000000000
+      internalID: -4269767907147886489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_14
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 319
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70f2aa2e2dddd4960800000000000000
+      internalID: 7587964845004828423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_15
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 285
+        width: 44
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9031a99ae22869d0800000000000000
+      internalID: -2780934378906111845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_16
+      rect:
+        serializedVersion: 2
+        x: 1669
+        y: 160
+        width: 92
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33374486f6dcb3770800000000000000
+      internalID: 8591686592513733427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_17
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 184
+        width: 58
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7badd9bc5d48daa0800000000000000
+      internalID: -6136069431641658498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_18
+      rect:
+        serializedVersion: 2
+        x: 1679
+        y: 162
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3637df4005c3f7830800000000000000
+      internalID: 4071038902544986979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_19
+      rect:
+        serializedVersion: 2
+        x: 1748
+        y: 209
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16324c8533f2c7730800000000000000
+      internalID: 3998122466777244513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_20
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 128
+        width: 38
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 574c09d2a5ec9a570800000000000000
+      internalID: 8478534660208510069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_21
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 135
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97e6ca4b3ee738b20800000000000000
+      internalID: 3135489282033872505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_22
+      rect:
+        serializedVersion: 2
+        x: 1722
+        y: 108
+        width: 45
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a9ff45addd07c7b0800000000000000
+      internalID: -5204175598790903385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 104
+        width: 5
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 837fc8ae9622d9600800000000000000
+      internalID: 476574973873157944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 74
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76388fda870668720800000000000000
+      internalID: 2848069885789504359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_25
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 49
+        width: 46
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 060ed11c26faa89c0800000000000000
+      internalID: -3924131286618349472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_26
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 78
+        width: 34
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a533b24f4b5fb17c0800000000000000
+      internalID: -4099412878251314342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_27
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 29
+        width: 20
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124d096199a838f60800000000000000
+      internalID: 8035418550272316449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_28
+      rect:
+        serializedVersion: 2
+        x: 1683
+        y: 58
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8514eb5bb70679480800000000000000
+      internalID: -8892532854773366440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_29
+      rect:
+        serializedVersion: 2
+        x: 1689
+        y: 90
+        width: 44
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62fd85ab250ff0ab0800000000000000
+      internalID: -5039545219899924698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_30
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 47
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ef0da7d8b133e5c0800000000000000
+      internalID: -4187448558562242584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_31
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 0
+        width: 67
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 396aa08e423285e10800000000000000
+      internalID: 2186536260507182739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_32
+      rect:
+        serializedVersion: 2
+        x: 1728
+        y: 99
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81c5794ece9531720800000000000000
+      internalID: 2815693066018970648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_33
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 24
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f69214676115a0f20800000000000000
+      internalID: 3389610826464831855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_34
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 23
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d30699d528f80c50800000000000000
+      internalID: 6631823292751021017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_35
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 6
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da801156a51702960800000000000000
+      internalID: 7575179206293784749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_36
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 7
+        width: 22
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7896790e0fd25f60800000000000000
+      internalID: 8021719137681578108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_37
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 9
+        width: 30
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3779339ea1584b430800000000000000
+      internalID: 3797806736408287091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_38
+      rect:
+        serializedVersion: 2
+        x: 1665
+        y: 27
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c5b50245d20adb80800000000000000
+      internalID: -8369373842555685434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_39
+      rect:
+        serializedVersion: 2
+        x: 1682
+        y: 29
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d7b2e679b6488a40800000000000000
+      internalID: 5370620318016780247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_40
+      rect:
+        serializedVersion: 2
+        x: 1699
+        y: 25
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f98f3a65df163140800000000000000
+      internalID: 4698978262678735350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_41
+      rect:
+        serializedVersion: 2
+        x: 1701
+        y: 23
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1735024afa60226a0800000000000000
+      internalID: -6475605962762726543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: office_table_2x1_42
+      rect:
+        serializedVersion: 2
+        x: 1766
+        y: 34
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c17b64ab0dcb79c60800000000000000
+      internalID: 7824930482243942172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      office_table_2x1_0: 8801106607164710229
+      office_table_2x1_1: -9029488614365546687
+      office_table_2x1_10: -8572464640081387105
+      office_table_2x1_11: 3339251622619904348
+      office_table_2x1_12: 7884638272650490003
+      office_table_2x1_13: -4269767907147886489
+      office_table_2x1_14: 7587964845004828423
+      office_table_2x1_15: -2780934378906111845
+      office_table_2x1_16: 8591686592513733427
+      office_table_2x1_17: -6136069431641658498
+      office_table_2x1_18: 4071038902544986979
+      office_table_2x1_19: 3998122466777244513
+      office_table_2x1_2: 5349211555315769501
+      office_table_2x1_20: 8478534660208510069
+      office_table_2x1_21: 3135489282033872505
+      office_table_2x1_22: -5204175598790903385
+      office_table_2x1_23: 476574973873157944
+      office_table_2x1_24: 2848069885789504359
+      office_table_2x1_25: -3924131286618349472
+      office_table_2x1_26: -4099412878251314342
+      office_table_2x1_27: 8035418550272316449
+      office_table_2x1_28: -8892532854773366440
+      office_table_2x1_29: -5039545219899924698
+      office_table_2x1_3: 6914162874830469796
+      office_table_2x1_30: -4187448558562242584
+      office_table_2x1_31: 2186536260507182739
+      office_table_2x1_32: 2815693066018970648
+      office_table_2x1_33: 3389610826464831855
+      office_table_2x1_34: 6631823292751021017
+      office_table_2x1_35: 7575179206293784749
+      office_table_2x1_36: 8021719137681578108
+      office_table_2x1_37: 3797806736408287091
+      office_table_2x1_38: -8369373842555685434
+      office_table_2x1_39: 5370620318016780247
+      office_table_2x1_4: 4567828467246460563
+      office_table_2x1_40: 4698978262678735350
+      office_table_2x1_41: -6475605962762726543
+      office_table_2x1_42: 7824930482243942172
+      office_table_2x1_5: -7940829844712911242
+      office_table_2x1_6: -3104795984801150545
+      office_table_2x1_7: -9156595172679551883
+      office_table_2x1_8: 6922869732956643308
+      office_table_2x1_9: -4881160658911508652
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

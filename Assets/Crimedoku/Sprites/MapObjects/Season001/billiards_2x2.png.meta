@@ -1,0 +1,1250 @@
+fileFormatVersion: 2
+guid: b790fa01ef9c04c1480489e0998ca79c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4636311727034442275
+    second: billiards_2x2_0
+  - first:
+      213: -7560730813704257953
+    second: billiards_2x2_1
+  - first:
+      213: 8543597010040791224
+    second: billiards_2x2_2
+  - first:
+      213: 5717604233564076060
+    second: billiards_2x2_3
+  - first:
+      213: -4873610430198070584
+    second: billiards_2x2_4
+  - first:
+      213: 7383589865943173006
+    second: billiards_2x2_5
+  - first:
+      213: -1475090368331191240
+    second: billiards_2x2_6
+  - first:
+      213: 8939416071376219565
+    second: billiards_2x2_7
+  - first:
+      213: 4585358840010475159
+    second: billiards_2x2_8
+  - first:
+      213: -8762204669593173837
+    second: billiards_2x2_9
+  - first:
+      213: -6991502073331323099
+    second: billiards_2x2_10
+  - first:
+      213: 7228842521684112723
+    second: billiards_2x2_11
+  - first:
+      213: -3627442473266148886
+    second: billiards_2x2_12
+  - first:
+      213: 2168431411308120248
+    second: billiards_2x2_13
+  - first:
+      213: 5071578327602629400
+    second: billiards_2x2_14
+  - first:
+      213: 8637666238979238212
+    second: billiards_2x2_15
+  - first:
+      213: 8863551172990174873
+    second: billiards_2x2_16
+  - first:
+      213: 1712681664013883664
+    second: billiards_2x2_17
+  - first:
+      213: -8803443063080546411
+    second: billiards_2x2_18
+  - first:
+      213: -2939144409869391428
+    second: billiards_2x2_19
+  - first:
+      213: 1345673006349148949
+    second: billiards_2x2_20
+  - first:
+      213: 6333869972513238842
+    second: billiards_2x2_21
+  - first:
+      213: 6103080507535395964
+    second: billiards_2x2_22
+  - first:
+      213: -5429131127677787389
+    second: billiards_2x2_23
+  - first:
+      213: -8951431503602356300
+    second: billiards_2x2_24
+  - first:
+      213: -1008353086185703125
+    second: billiards_2x2_25
+  - first:
+      213: -7887823038950482646
+    second: billiards_2x2_26
+  - first:
+      213: -8737682133139172338
+    second: billiards_2x2_27
+  - first:
+      213: -6771507553940090504
+    second: billiards_2x2_28
+  - first:
+      213: -7011562775695839303
+    second: billiards_2x2_29
+  - first:
+      213: 4736935915103748613
+    second: billiards_2x2_30
+  - first:
+      213: 3436983127731529448
+    second: billiards_2x2_31
+  - first:
+      213: 1345484666973956232
+    second: billiards_2x2_32
+  - first:
+      213: 2290242902052465430
+    second: billiards_2x2_33
+  - first:
+      213: 1483569929934551578
+    second: billiards_2x2_34
+  - first:
+      213: -3132805636002389238
+    second: billiards_2x2_35
+  - first:
+      213: -8942378010155337190
+    second: billiards_2x2_36
+  - first:
+      213: 1970733019038259419
+    second: billiards_2x2_37
+  - first:
+      213: 791035256050486753
+    second: billiards_2x2_38
+  - first:
+      213: 3360731342475811277
+    second: billiards_2x2_39
+  - first:
+      213: -1547903842982500864
+    second: billiards_2x2_40
+  - first:
+      213: 2340955150218003982
+    second: billiards_2x2_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: billiards_2x2_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1223
+        height: 1222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 322add593fc775040800000000000000
+      internalID: 4636311727034442275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_1
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1245
+        width: 25
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ebec62263e21790800000000000000
+      internalID: -7560730813704257953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_2
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 1229
+        width: 80
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b02297f634f09670800000000000000
+      internalID: 8543597010040791224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_3
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 1233
+        width: 23
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c183bdbd1c2095f40800000000000000
+      internalID: 5717604233564076060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_4
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 1199
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c2c76e92257d5cb0800000000000000
+      internalID: -4873610430198070584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_5
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 1219
+        width: 86
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8787b6fcd7c77660800000000000000
+      internalID: 7383589865943173006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_6
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 1191
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ce408102d678be0800000000000000
+      internalID: -1475090368331191240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_7
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 1187
+        width: 14
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dad2cc9cd8f2f0c70800000000000000
+      internalID: 8939416071376219565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_8
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1205
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 796858a129772af30800000000000000
+      internalID: 4585358840010475159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_9
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 1193
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b041a3f645666680800000000000000
+      internalID: -8762204669593173837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_10
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 1192
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52feda828e139fe90800000000000000
+      internalID: -6991502073331323099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_11
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1173
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 355783239f1025460800000000000000
+      internalID: 7228842521684112723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_12
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 1156
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae98ec12a4cb8adc0800000000000000
+      internalID: -3627442473266148886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_13
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 1159
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b8c1d631e0d71e10800000000000000
+      internalID: 2168431411308120248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_14
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 1156
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b035b5e9dd16640800000000000000
+      internalID: 5071578327602629400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_15
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 1138
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 449edb61ea72fd770800000000000000
+      internalID: 8637666238979238212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_16
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 1120
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 996839aa4d8a10b70800000000000000
+      internalID: 8863551172990174873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_17
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 83
+        width: 5
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0195fd436eaa4c710800000000000000
+      internalID: 1712681664013883664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_18
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 87
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59f05b04d23e3d580800000000000000
+      internalID: -8803443063080546411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_19
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 72
+        width: 31
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9e8224bbf0637d0800000000000000
+      internalID: -2939144409869391428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_20
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 69
+        width: 30
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 513e547387acca210800000000000000
+      internalID: 1345673006349148949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_21
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 83
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3f2a258e2d66e750800000000000000
+      internalID: 6333869972513238842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_22
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 77
+        width: 26
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7c0247d26f72b450800000000000000
+      internalID: 6103080507535395964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_23
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 85
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 303efbf010ad7a4b0800000000000000
+      internalID: -5429131127677787389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_24
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 79
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bf6a84697026c380800000000000000
+      internalID: -8951431503602356300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_25
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 79
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b297bb9e53c9102f0800000000000000
+      internalID: -1008353086185703125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_26
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2dd630dcb2d88290800000000000000
+      internalID: -7887823038950482646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_27
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 70
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0456f5e4648db680800000000000000
+      internalID: -8737682133139172338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_28
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 61
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871d685b1c5c602a0800000000000000
+      internalID: -6771507553940090504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_29
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 71
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bf2c4aedcce1be90800000000000000
+      internalID: -7011562775695839303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_30
+      rect:
+        serializedVersion: 2
+        x: 1189
+        y: 61
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5028c8f0e1afcb140800000000000000
+      internalID: 4736935915103748613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_31
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 36
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e6e27bd1fd92bf20800000000000000
+      internalID: 3436983127731529448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_32
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 43
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 888a7b90d2f1ca210800000000000000
+      internalID: 1345484666973956232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_33
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 39
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61b623209c398cf10800000000000000
+      internalID: 2290242902052465430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_34
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 39
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1a3331bdf2b69410800000000000000
+      internalID: 1483569929934551578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_35
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 41
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a036cb35fd90684d0800000000000000
+      internalID: -3132805636002389238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_36
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 34
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1a3d69149a46e380800000000000000
+      internalID: -8942378010155337190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_37
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 15
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd898ea4d33795b10800000000000000
+      internalID: 1970733019038259419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_38
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 19
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ed03b1df525afa00800000000000000
+      internalID: 791035256050486753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_39
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 23
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc9dacd9957b3ae20800000000000000
+      internalID: 3360731342475811277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_40
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 18
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006e09ce7adb48ae0800000000000000
+      internalID: -1547903842982500864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: billiards_2x2_41
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 7
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e068dd36e4ebc7020800000000000000
+      internalID: 2340955150218003982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      billiards_2x2_0: 4636311727034442275
+      billiards_2x2_1: -7560730813704257953
+      billiards_2x2_10: -6991502073331323099
+      billiards_2x2_11: 7228842521684112723
+      billiards_2x2_12: -3627442473266148886
+      billiards_2x2_13: 2168431411308120248
+      billiards_2x2_14: 5071578327602629400
+      billiards_2x2_15: 8637666238979238212
+      billiards_2x2_16: 8863551172990174873
+      billiards_2x2_17: 1712681664013883664
+      billiards_2x2_18: -8803443063080546411
+      billiards_2x2_19: -2939144409869391428
+      billiards_2x2_2: 8543597010040791224
+      billiards_2x2_20: 1345673006349148949
+      billiards_2x2_21: 6333869972513238842
+      billiards_2x2_22: 6103080507535395964
+      billiards_2x2_23: -5429131127677787389
+      billiards_2x2_24: -8951431503602356300
+      billiards_2x2_25: -1008353086185703125
+      billiards_2x2_26: -7887823038950482646
+      billiards_2x2_27: -8737682133139172338
+      billiards_2x2_28: -6771507553940090504
+      billiards_2x2_29: -7011562775695839303
+      billiards_2x2_3: 5717604233564076060
+      billiards_2x2_30: 4736935915103748613
+      billiards_2x2_31: 3436983127731529448
+      billiards_2x2_32: 1345484666973956232
+      billiards_2x2_33: 2290242902052465430
+      billiards_2x2_34: 1483569929934551578
+      billiards_2x2_35: -3132805636002389238
+      billiards_2x2_36: -8942378010155337190
+      billiards_2x2_37: 1970733019038259419
+      billiards_2x2_38: 791035256050486753
+      billiards_2x2_39: 3360731342475811277
+      billiards_2x2_4: -4873610430198070584
+      billiards_2x2_40: -1547903842982500864
+      billiards_2x2_41: 2340955150218003982
+      billiards_2x2_5: 7383589865943173006
+      billiards_2x2_6: -1475090368331191240
+      billiards_2x2_7: 8939416071376219565
+      billiards_2x2_8: 4585358840010475159
+      billiards_2x2_9: -8762204669593173837
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,704 @@
+fileFormatVersion: 2
+guid: bd784b408480d489e8bef1b4e7e9a325
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5514045048336562578
+    second: bush_hedge_1x1_0
+  - first:
+      213: -6049768638676942326
+    second: bush_hedge_1x1_1
+  - first:
+      213: 3460335588982077577
+    second: bush_hedge_1x1_2
+  - first:
+      213: 2043059200109484024
+    second: bush_hedge_1x1_3
+  - first:
+      213: -7731252368689215825
+    second: bush_hedge_1x1_4
+  - first:
+      213: 1079484486195549386
+    second: bush_hedge_1x1_5
+  - first:
+      213: 6240959874520407324
+    second: bush_hedge_1x1_6
+  - first:
+      213: 7590158018860307194
+    second: bush_hedge_1x1_7
+  - first:
+      213: 4395082779094890459
+    second: bush_hedge_1x1_8
+  - first:
+      213: -8033183489815914312
+    second: bush_hedge_1x1_9
+  - first:
+      213: -3932120265673002478
+    second: bush_hedge_1x1_10
+  - first:
+      213: -7301301923877927729
+    second: bush_hedge_1x1_11
+  - first:
+      213: 3598795952462667315
+    second: bush_hedge_1x1_12
+  - first:
+      213: -3421991526996155472
+    second: bush_hedge_1x1_13
+  - first:
+      213: 7310834982768701243
+    second: bush_hedge_1x1_14
+  - first:
+      213: -7289949664895078454
+    second: bush_hedge_1x1_15
+  - first:
+      213: -6788696113848441586
+    second: bush_hedge_1x1_16
+  - first:
+      213: 5977852515699153295
+    second: bush_hedge_1x1_17
+  - first:
+      213: -2185150310897067243
+    second: bush_hedge_1x1_18
+  - first:
+      213: 9017303251190587697
+    second: bush_hedge_1x1_19
+  - first:
+      213: -4204351623212757770
+    second: bush_hedge_1x1_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bush_hedge_1x1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1237
+        height: 1219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e66c5624e3d2a73b0800000000000000
+      internalID: -5514045048336562578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_1
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 1047
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a02cc56e977ea0ca0800000000000000
+      internalID: -6049768638676942326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_2
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 1044
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9883be072e4950030800000000000000
+      internalID: 3460335588982077577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_3
+      rect:
+        serializedVersion: 2
+        x: 1097
+        y: 401
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f79e9594876a5c10800000000000000
+      internalID: 2043059200109484024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_4
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 401
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa6c16fbee215b490800000000000000
+      internalID: -7731252368689215825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_5
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 369
+        width: 25
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac41b3cbb691bfe00800000000000000
+      internalID: 1079484486195549386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_6
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 390
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d514a90f75c9650800000000000000
+      internalID: 6240959874520407324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_7
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 371
+        width: 14
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af25047f088a55960800000000000000
+      internalID: 7590158018860307194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_8
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 319
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd7336e50887efc30800000000000000
+      internalID: 4395082779094890459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_9
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 224
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b85df97d26648090800000000000000
+      internalID: -8033183489815914312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_10
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 208
+        width: 12
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 212327e937d4e69c0800000000000000
+      internalID: -3932120265673002478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_11
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 214
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc4416d85909caa90800000000000000
+      internalID: -7301301923877927729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_12
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 208
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33e96adf9dd71f130800000000000000
+      internalID: 3598795952462667315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_13
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 198
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b36ff036d4a280d0800000000000000
+      internalID: -3421991526996155472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_14
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 207
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3f6d6faead457560800000000000000
+      internalID: 7310834982768701243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_15
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 176
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acf63715765e4da90800000000000000
+      internalID: -7289949664895078454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_16
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 180
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e052dfd3ad4b9c1a0800000000000000
+      internalID: -6788696113848441586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_17
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 179
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f895ce5e03995f250800000000000000
+      internalID: 5977852515699153295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_18
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 176
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51b5522ae59cca1e0800000000000000
+      internalID: -2185150310897067243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_19
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 164
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 131a03ff785e32d70800000000000000
+      internalID: 9017303251190587697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_hedge_1x1_20
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 136
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fc019b697427a5c0800000000000000
+      internalID: -4204351623212757770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bush_hedge_1x1_0: -5514045048336562578
+      bush_hedge_1x1_1: -6049768638676942326
+      bush_hedge_1x1_10: -3932120265673002478
+      bush_hedge_1x1_11: -7301301923877927729
+      bush_hedge_1x1_12: 3598795952462667315
+      bush_hedge_1x1_13: -3421991526996155472
+      bush_hedge_1x1_14: 7310834982768701243
+      bush_hedge_1x1_15: -7289949664895078454
+      bush_hedge_1x1_16: -6788696113848441586
+      bush_hedge_1x1_17: 5977852515699153295
+      bush_hedge_1x1_18: -2185150310897067243
+      bush_hedge_1x1_19: 9017303251190587697
+      bush_hedge_1x1_2: 3460335588982077577
+      bush_hedge_1x1_20: -4204351623212757770
+      bush_hedge_1x1_3: 2043059200109484024
+      bush_hedge_1x1_4: -7731252368689215825
+      bush_hedge_1x1_5: 1079484486195549386
+      bush_hedge_1x1_6: 6240959874520407324
+      bush_hedge_1x1_7: 7590158018860307194
+      bush_hedge_1x1_8: 4395082779094890459
+      bush_hedge_1x1_9: -8033183489815914312
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

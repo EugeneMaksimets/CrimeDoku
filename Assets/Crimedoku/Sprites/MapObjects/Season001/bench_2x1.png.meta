@@ -1,0 +1,964 @@
+fileFormatVersion: 2
+guid: e9c88fed8cfc54359a4810e230e59e0b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8704093642054123374
+    second: bench_2x1_0
+  - first:
+      213: -6528087243793280765
+    second: bench_2x1_1
+  - first:
+      213: -2940009189183626554
+    second: bench_2x1_2
+  - first:
+      213: -8171585640682709417
+    second: bench_2x1_3
+  - first:
+      213: -3931683577589700304
+    second: bench_2x1_4
+  - first:
+      213: -6096301075682736546
+    second: bench_2x1_5
+  - first:
+      213: -5437445623399419451
+    second: bench_2x1_6
+  - first:
+      213: 718083943055049311
+    second: bench_2x1_7
+  - first:
+      213: 2036443382917469400
+    second: bench_2x1_8
+  - first:
+      213: -7038131288977279650
+    second: bench_2x1_9
+  - first:
+      213: 5316506441628208276
+    second: bench_2x1_10
+  - first:
+      213: -5466827721782918354
+    second: bench_2x1_11
+  - first:
+      213: -1737458340615198741
+    second: bench_2x1_12
+  - first:
+      213: 7449509712796539435
+    second: bench_2x1_13
+  - first:
+      213: 6657411622573386762
+    second: bench_2x1_14
+  - first:
+      213: -5961257602141334678
+    second: bench_2x1_15
+  - first:
+      213: 4897134661008566518
+    second: bench_2x1_16
+  - first:
+      213: 713440768439303951
+    second: bench_2x1_17
+  - first:
+      213: 4390304617677535541
+    second: bench_2x1_18
+  - first:
+      213: -2208474857126327138
+    second: bench_2x1_19
+  - first:
+      213: 841405086800009874
+    second: bench_2x1_20
+  - first:
+      213: -9154251782708834623
+    second: bench_2x1_21
+  - first:
+      213: -4161551075277748062
+    second: bench_2x1_22
+  - first:
+      213: 6157417548499502742
+    second: bench_2x1_23
+  - first:
+      213: 3067092013275472597
+    second: bench_2x1_24
+  - first:
+      213: 4505473680223766525
+    second: bench_2x1_25
+  - first:
+      213: -3289159501991160889
+    second: bench_2x1_26
+  - first:
+      213: 5188745828468828573
+    second: bench_2x1_27
+  - first:
+      213: 6435321126190175
+    second: bench_2x1_28
+  - first:
+      213: 3228476708781862573
+    second: bench_2x1_29
+  - first:
+      213: -7316148376322771929
+    second: bench_2x1_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bench_2x1_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 1735
+        height: 879
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 290c0a5e2f8d43780800000000000000
+      internalID: -8704093642054123374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_1
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 872
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30151f23d339765a0800000000000000
+      internalID: -6528087243793280765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_2
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 870
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c26352283df237d0800000000000000
+      internalID: -2940009189183626554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_3
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 868
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75e9c6b9722b89e80800000000000000
+      internalID: -8171585640682709417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_4
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 862
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039678cfd9adf69c0800000000000000
+      internalID: -3931683577589700304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_5
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 872
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e564914a876956ba0800000000000000
+      internalID: -6096301075682736546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_6
+      rect:
+        serializedVersion: 2
+        x: 1314
+        y: 853
+        width: 32
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c176cba3005a84b0800000000000000
+      internalID: -5437445623399419451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_7
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 860
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5245b8aa8527f900800000000000000
+      internalID: 718083943055049311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_8
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 854
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d49dfb9776e24c10800000000000000
+      internalID: 2036443382917469400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_9
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 854
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5572fdd1e8835e90800000000000000
+      internalID: -7038131288977279650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_10
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 857
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c435bc07608c940800000000000000
+      internalID: 5316506441628208276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_11
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 855
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e230fdac62de124b0800000000000000
+      internalID: -5466827721782918354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_12
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 860
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7679b38de43e7e0800000000000000
+      internalID: -1737458340615198741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_13
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 862
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2a5f065d99f16760800000000000000
+      internalID: 7449509712796539435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_14
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 838
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0c2b072990e36c50800000000000000
+      internalID: 6657411622573386762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_15
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 840
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a63d4c18bcb554da0800000000000000
+      internalID: -5961257602141334678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_16
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 838
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f82bae270e16f340800000000000000
+      internalID: 4897134661008566518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_17
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 842
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0f3b135996a6e900800000000000000
+      internalID: 713440768439303951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_18
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 832
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5393d68f9ce7dec30800000000000000
+      internalID: 4390304617677535541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_19
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 838
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9c8a9581dbe951e0800000000000000
+      internalID: -2208474857126327138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_20
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 834
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29adbeee7754dab00800000000000000
+      internalID: 841405086800009874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_21
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 825
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ce4723418095f080800000000000000
+      internalID: -9154251782708834623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_22
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 808
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a8cc6b88533f36c0800000000000000
+      internalID: -4161551075277748062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_23
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 781
+        width: 31
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 696c11013aa837550800000000000000
+      internalID: 6157417548499502742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_24
+      rect:
+        serializedVersion: 2
+        x: 1234
+        y: 821
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d2e8b89fef709a20800000000000000
+      internalID: 3067092013275472597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_25
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 65
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df70c9ee078a68e30800000000000000
+      internalID: 4505473680223766525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_26
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 23
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c357321cde8a52d0800000000000000
+      internalID: -3289159501991160889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_27
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 32
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99acaff6d0220840800000000000000
+      internalID: 5188745828468828573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_28
+      rect:
+        serializedVersion: 2
+        x: 1143
+        y: 14
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5cfdb5f3ecd61000800000000000000
+      internalID: 6435321126190175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_29
+      rect:
+        serializedVersion: 2
+        x: 1159
+        y: 14
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: daea090267addcc20800000000000000
+      internalID: 3228476708781862573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bench_2x1_30
+      rect:
+        serializedVersion: 2
+        x: 1347
+        y: 17
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 724fa3970d1d77a90800000000000000
+      internalID: -7316148376322771929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bench_2x1_0: -8704093642054123374
+      bench_2x1_1: -6528087243793280765
+      bench_2x1_10: 5316506441628208276
+      bench_2x1_11: -5466827721782918354
+      bench_2x1_12: -1737458340615198741
+      bench_2x1_13: 7449509712796539435
+      bench_2x1_14: 6657411622573386762
+      bench_2x1_15: -5961257602141334678
+      bench_2x1_16: 4897134661008566518
+      bench_2x1_17: 713440768439303951
+      bench_2x1_18: 4390304617677535541
+      bench_2x1_19: -2208474857126327138
+      bench_2x1_2: -2940009189183626554
+      bench_2x1_20: 841405086800009874
+      bench_2x1_21: -9154251782708834623
+      bench_2x1_22: -4161551075277748062
+      bench_2x1_23: 6157417548499502742
+      bench_2x1_24: 3067092013275472597
+      bench_2x1_25: 4505473680223766525
+      bench_2x1_26: -3289159501991160889
+      bench_2x1_27: 5188745828468828573
+      bench_2x1_28: 6435321126190175
+      bench_2x1_29: 3228476708781862573
+      bench_2x1_3: -8171585640682709417
+      bench_2x1_30: -7316148376322771929
+      bench_2x1_4: -3931683577589700304
+      bench_2x1_5: -6096301075682736546
+      bench_2x1_6: -5437445623399419451
+      bench_2x1_7: 718083943055049311
+      bench_2x1_8: 2036443382917469400
+      bench_2x1_9: -7038131288977279650
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
