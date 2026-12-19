@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Seasons.Season
   _levelCatalog: {fileID: 11400000, guid: 5a9e426588edb46ca966d61cbe167c01, type: 2}
   _floorCatalog: {fileID: 11400000, guid: 0ff994812309448fd98f1528fbc90b91, type: 2}
+  _objectSpriteCatalog: {fileID: 11400000, guid: 2e10def91172e4bec9e9cddf1c7f6da2, type: 2}

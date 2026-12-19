@@ -183,6 +183,12 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.ObjectDisconnected, objectId: objectId);
         }
 
+        // A connected object that does not fill its rectangle, for example an L of 3 cells.
+        public static LevelValidationError ObjectNotRectangle(int objectId)
+        {
+            return new LevelValidationError(LevelErrorCode.ObjectNotRectangle, objectId: objectId);
+        }
+
         public static LevelValidationError CharacterNotInSolution(int characterId)
         {
             return new LevelValidationError(LevelErrorCode.CharacterNotInSolution, characterId: characterId);
@@ -325,6 +331,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.ObjectsOverlap => $"Cell {Position} has more than one object.",
                 LevelErrorCode.ObjectInSeveralRooms => $"Object {ObjectId} is in more than one room.",
                 LevelErrorCode.ObjectDisconnected => $"Object {ObjectId} is not connected.",
+                LevelErrorCode.ObjectNotRectangle => $"Object {ObjectId} is not a rectangle.",
                 LevelErrorCode.RoomHasNoName => $"Room {RoomId} has no name.",
                 LevelErrorCode.RoomInfoWithoutRoom => $"Room info {RoomId} has no room in the grid.",
                 LevelErrorCode.DuplicateRoomInfo => $"Room {RoomId} has more than one name.",

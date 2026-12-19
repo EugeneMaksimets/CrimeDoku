@@ -24,6 +24,7 @@ namespace Crimedoku.Domain.Level
         ObjectsOverlap,
         ObjectInSeveralRooms,
         ObjectDisconnected,
+        ObjectNotRectangle,
         RoomHasNoName,
         RoomInfoWithoutRoom,
         DuplicateRoomInfo,

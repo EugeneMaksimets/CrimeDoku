@@ -15,7 +15,7 @@
     {
       "id": 1,
       "nameKey": "room.hall",
-      "floor": "cream_marble_gold_veins"
+      "floor": "cream_marble_art_deco_border"
     },
     {
       "id": 2,
@@ -25,7 +25,7 @@
     {
       "id": 3,
       "nameKey": "room.sleep",
-      "floor": "burgundy_marble_gold_ornament"
+      "floor": "decorative_oak_tiles_bronze_frame"
     },
     {
       "id": 4,
@@ -35,20 +35,164 @@
     {
       "id": 5,
       "nameKey": "room.street",
-      "floor": "grass"
+      "floor": "rock"
     },
     {
       "id": 6,
       "nameKey": "room.underroom",
-      "floor": "dark_brown_oak"
+      "floor": "vintage_oak_panel_bronze_frame"
     }
   ],
   "objects": [
     {
-      "id": 6,
-      "type": "sofa",
+      "id": 1,
+      "type": "bench",
       "cells": [
+        [6, 2],
         [7, 2]
+      ],
+      "look": "marble_bench"
+    },
+    {
+      "id": 3,
+      "type": "streetLamp",
+      "cells": [
+        [5, 2]
+      ]
+    },
+    {
+      "id": 4,
+      "type": "bed",
+      "cells": [
+        [3, 7],
+        [3, 6],
+        [4, 6],
+        [4, 7]
+      ]
+    },
+    {
+      "id": 5,
+      "type": "officeChair",
+      "cells": [
+        [5, 4]
+      ],
+      "look": "office_chair_side_v1"
+    },
+    {
+      "id": 6,
+      "type": "statue",
+      "cells": [
+        [0, 0]
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "cells": [
+        [1, 5],
+        [2, 5],
+        [2, 4],
+        [1, 4]
+      ]
+    },
+    {
+      "id": 8,
+      "type": "nightstand",
+      "cells": [
+        [5, 7]
+      ],
+      "look": "nightstand"
+    },
+    {
+      "id": 9,
+      "type": "stove",
+      "cells": [
+        [1, 7]
+      ],
+      "look": "stove_v2"
+    },
+    {
+      "id": 10,
+      "type": "sink",
+      "cells": [
+        [6, 7]
+      ],
+      "look": "sink_v2"
+    },
+    {
+      "id": 11,
+      "type": "bathtub",
+      "cells": [
+        [6, 5],
+        [7, 5]
+      ]
+    },
+    {
+      "id": 12,
+      "type": "coatRack",
+      "cells": [
+        [0, 2]
+      ]
+    },
+    {
+      "id": 13,
+      "type": "bench",
+      "cells": [
+        [2, 2],
+        [2, 1]
+      ],
+      "look": "bench_v2"
+    },
+    {
+      "id": 14,
+      "type": "bush",
+      "cells": [
+        [5, 0]
+      ],
+      "look": "bush_v1"
+    },
+    {
+      "id": 15,
+      "type": "officeTable",
+      "cells": [
+        [7, 4],
+        [6, 4]
+      ]
+    },
+    {
+      "id": 16,
+      "type": "shelf",
+      "cells": [
+        [3, 2],
+        [3, 3]
+      ]
+    },
+    {
+      "id": 17,
+      "type": "billiards",
+      "cells": [
+        [3, 1],
+        [4, 1],
+        [4, 0],
+        [3, 0]
+      ]
+    },
+    {
+      "id": 18,
+      "type": "fountain",
+      "cells": [
+        [6, 1],
+        [7, 1],
+        [7, 0],
+        [6, 0]
+      ]
+    },
+    {
+      "id": 19,
+      "type": "wardrobe",
+      "cells": [
+        [4, 3],
+        [5, 3]
       ]
     }
   ],
@@ -142,21 +286,36 @@
       "characterId": 6
     },
     {
-      "type": "aloneInRoom",
-      "characterId": 5
+      "type": "notAloneInRoom",
+      "characterId": 4
     },
     {
       "type": "onObject",
       "characterId": 5,
-      "objectType": "sofa"
+      "objectType": "bench"
     },
     {
-      "type": "notOnObject",
+      "type": "nextToObject",
+      "characterId": 5,
+      "objectType": "streetLamp"
+    },
+    {
+      "type": "onObject",
       "characterId": 4,
-      "objectType": "sofa"
+      "objectType": "bed"
     },
     {
-      "type": "notAloneInRoom",
+      "type": "nextToObject",
+      "characterId": 7,
+      "objectType": "bed"
+    },
+    {
+      "type": "nextToObject",
+      "characterId": 3,
+      "objectType": "stove"
+    },
+    {
+      "type": "notRoomCorner",
       "characterId": 4
     }
   ],
@@ -179,11 +338,11 @@
     },
     {
       "characterId": 5,
-      "cell": [7, 2]
+      "cell": [6, 2]
     },
     {
       "characterId": 6,
-      "cell": [6, 3]
+      "cell": [7, 3]
     },
     {
       "characterId": 7,

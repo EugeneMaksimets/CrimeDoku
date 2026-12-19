@@ -355,6 +355,19 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void ObjectNotRectangle_SetsCodeAndObjectId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.ObjectNotRectangle(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.ObjectNotRectangle, error.Code);
+            Assert.AreEqual(5, error.ObjectId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.CharacterId);
+        }
+
+        [Test]
         public void RoomHasNoName_SetsCodeAndRoomId()
         {
             // Act
@@ -639,6 +652,14 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Object 5 is not connected.",
                 LevelValidationError.ObjectDisconnected(5).ToString());
+        }
+
+        [Test]
+        public void ToString_ObjectNotRectangle_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Object 5 is not a rectangle.",
+                LevelValidationError.ObjectNotRectangle(5).ToString());
         }
 
         [Test]

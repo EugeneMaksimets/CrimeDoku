@@ -453,8 +453,9 @@ namespace Crimedoku.Tests.Domain.Level
             AssertValid(result);
         }
 
+        // Connected, but not a rectangle: rule 6 reports it, rule 5 does not.
         [Test]
-        public void Validate_ObjectShapedLikeL_ReturnsValidResult()
+        public void Validate_ObjectShapedLikeL_ReturnsOnlyRectangleError()
         {
             // Arrange
             // North is up, y=0 is the bottom row (South).
@@ -472,7 +473,7 @@ namespace Crimedoku.Tests.Domain.Level
             LevelValidationResult result = _validator.Validate(level);
 
             // Assert
-            AssertValid(result);
+            AssertSingleError(result, LevelValidationError.ObjectNotRectangle(1));
         }
 
         [Test]
@@ -538,6 +539,88 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.ObjectOutsideGrid(1));
             AssertHasError(result, LevelValidationError.ObjectDisconnected(1));
+        }
+
+        // Rule 6: an object is a rectangle.
+        // The same map as for rule 5: room 1 is the cell (2, 2), the rest is room 100.
+
+        [Test]
+        public void Validate_ObjectTwoByTwo_ReturnsValidResult()
+        {
+            // Arrange
+            // y=2:  .   .   1
+            // y=1:  S   S   .
+            // y=0:  S   S   .
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (1, 0), (0, 1), (1, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_VerticalObject_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (0, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        // A disconnected object is never a rectangle, but it gets only the error of rule 5.
+        [Test]
+        public void Validate_DisconnectedObject_ReturnsNoRectangleError()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0), (2, 0))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.ObjectDisconnected(1));
+        }
+
+        // The rule does not use the grid, so an L outside the grid is reported too.
+        [Test]
+        public void Validate_ObjectShapedLikeLOutsideGrid_ReturnsBothErrors()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithRoom(1, (2, 2))
+                .WithBackgroundRoom(100)
+                .WithObject(1, TestObjectTypes.Sofa, (3, 0), (4, 0), (4, 1))
+                .WithSolution((1, 0, 0), (2, 1, 1), (3, 2, 2))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected 2 errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.ObjectOutsideGrid(1));
+            AssertHasError(result, LevelValidationError.ObjectNotRectangle(1));
         }
     }
 }

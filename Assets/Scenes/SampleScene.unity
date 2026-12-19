@@ -164,6 +164,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &377926632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 377926634}
+  - component: {fileID: 377926633}
+  m_Layer: 0
+  m_Name: MapObjectsView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &377926633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377926632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dbd6b9991be4518a56b71a669c24df5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.MapObjects.MapObjectsView
+  _objectPrefab: {fileID: 1207720485137782680, guid: 15735887e718f4282a12fa54ad7b600e, type: 3}
+  _placeholderSprite: {fileID: 21300000, guid: cdff54e04da084052922c63791b6311c, type: 3}
+  _placeholderColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.9}
+--- !u!4 &377926634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377926632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -488,6 +535,7 @@ MonoBehaviour:
   _objectTypeCatalog: {fileID: 11400000, guid: 9baf90708b3494fb9a26fc5c8bd623c4, type: 2}
   _gridWallsView: {fileID: 524388642}
   _gridView: {fileID: 299663097}
+  _mapObjectsView: {fileID: 377926633}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
   _levelNumber: 2
@@ -515,3 +563,4 @@ SceneRoots:
   - {fileID: 299663098}
   - {fileID: 2013184745}
   - {fileID: 524388643}
+  - {fileID: 377926634}

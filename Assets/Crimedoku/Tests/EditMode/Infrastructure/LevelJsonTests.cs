@@ -132,6 +132,27 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.IsNull(level.Rooms[0].Floor);
         }
 
+        // "look" of an object can be missing too: levels made before looks have no "look".
+        [Test]
+        public void Read_ObjectWithoutLook_LookIsNull()
+        {
+            Assert.IsNull(LevelJson.Read(TestLevelJson.Valid).Objects[0].Look);
+        }
+
+        [Test]
+        public void Read_ObjectWithLook_KeepsLook()
+        {
+            // Arrange
+            JObject json = JObject.Parse(TestLevelJson.Valid);
+            json["objects"][0]["look"] = "green_sofa";
+
+            // Act
+            LevelDto level = LevelJson.Read(json.ToString());
+
+            // Assert
+            Assert.AreEqual("green_sofa", level.Objects[0].Look);
+        }
+
         // The syntax is correct, but a value is wrong. The author must see this value.
         [TestCase("difficulty", "Eazy")]
         [TestCase("characters[1].role", "Suspct")]

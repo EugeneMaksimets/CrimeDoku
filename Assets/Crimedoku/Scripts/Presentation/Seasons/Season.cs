@@ -1,5 +1,6 @@
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Presentation.Floors;
+using Crimedoku.Presentation.MapObjects;
 using UnityEngine;
 
 namespace Crimedoku.Presentation.Seasons
@@ -10,7 +11,7 @@ namespace Crimedoku.Presentation.Seasons
     /// A level does not know its season (there is no season in the level file):
     /// the season knows its levels. So a level of a season is always drawn with the
     /// pictures of this season and can not take a floor of another era.
-    /// Now only the floors are here. Objects, portraits and the screen design of the season
+    /// Now the floors and the objects are here. Portraits and the screen design of the season
     /// will be new fields of this class, so the scene and the editor do not change.
     /// The rules of the objects (ObjectTypeCatalog) are not here: they are the same in every season.
     /// </summary>
@@ -25,7 +26,13 @@ namespace Crimedoku.Presentation.Seasons
         [SerializeField]
         private FloorCatalog _floorCatalog;
 
+        // Only the pictures: "can a character stand on it" is in ObjectTypeCatalog,
+        // the same for every season.
+        [SerializeField]
+        private ObjectSpriteCatalog _objectSpriteCatalog;
+
         public LevelCatalog LevelCatalog => _levelCatalog;
         public FloorCatalog FloorCatalog => _floorCatalog;
+        public ObjectSpriteCatalog ObjectSpriteCatalog => _objectSpriteCatalog;
     }
 }

@@ -102,6 +102,31 @@ namespace Crimedoku.Domain.Level
             }
         }
 
+        // Rule: an object fills a whole rectangle (1x1, 2x1, 2x2...), an L or a T is not allowed.
+        // Every object is drawn with one picture of its size, and a picture is always
+        // a rectangle: an L of 3 cells would be drawn as a 2x2 picture over a free cell.
+        // A disconnected object is skipped: ValidateObjectIsConnected already reported it,
+        // and a second error about the same mistake would only confuse.
+        // It does not use the grid, so objects outside the grid are checked too.
+        private static void ValidateObjectIsRectangle(LevelData level, List<LevelValidationError> errors)
+        {
+            foreach (MapObject mapObject in level.Objects)
+            {
+                if (IsConnected(mapObject.Positions) && !IsRectangle(mapObject.Positions))
+                    errors.Add(LevelValidationError.ObjectNotRectangle(mapObject.Id));
+            }
+        }
+
+        // The cells fill their bounding box exactly when there are width * height of them.
+        // Positions has no repeats (MapObject removes them), so counting is enough.
+        private static bool IsRectangle(IReadOnlyList<GridPosition> positions)
+        {
+            int width = positions.Max(position => position.X) - positions.Min(position => position.X) + 1;
+            int height = positions.Max(position => position.Y) - positions.Min(position => position.Y) + 1;
+
+            return positions.Count == width * height;
+        }
+
         // True if ALL cells of the object are inside the grid. One cell outside is enough for false.
         private static bool IsObjectInsideGrid(GridData grid, MapObject mapObject)
         {

@@ -120,6 +120,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateObjectIsConnected(level, errors);
 
+            ValidateObjectIsRectangle(level, errors);
+
             ValidateCharacterCount(level, errors);
 
             ValidateVictimCount(level, errors);

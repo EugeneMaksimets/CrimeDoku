@@ -671,7 +671,10 @@ namespace Crimedoku.LevelEditor
                 _details.Add(EditorControls.CreateHelp(
                     "One stroke on the map makes one object: click for a chair, drag over two cells for a sofa. "
                     + "Start on an object of the same type to make it longer. The eraser removes the whole object.\n\n"
-                    + "Green: a character can stand on it. Brown: nobody can stand there."));
+                    + "Green: a character can stand on it. Brown: nobody can stand there.\n\n"
+                    + "An object must be a rectangle (1x1, 2x1, 2x2...): every object is drawn with one picture."));
+
+                _details.Add(new ObjectLooksView(level, _season, this));
             }
 
             if (mode == EditorMode.Characters && _characters.HasSelection)

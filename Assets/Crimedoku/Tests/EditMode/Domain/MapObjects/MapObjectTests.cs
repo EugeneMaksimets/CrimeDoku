@@ -174,5 +174,42 @@ namespace Crimedoku.Tests.Domain.MapObjects
             // Assert
             Assert.IsFalse(mapObject.Contains(positionThree));
         }
+
+        [Test]
+        public void Constructor_NoLook_LookIdIsNull()
+        {
+            // Act
+            MapObject mapObject = new MapObject(1, new MapObjectType("bench", true), new[] { new GridPosition(0, 0) });
+
+            // Assert
+            Assert.IsNull(mapObject.LookId);
+        }
+
+        [Test]
+        public void Constructor_Look_KeepsLookId()
+        {
+            // Act
+            MapObject mapObject = new MapObject(
+                1, new MapObjectType("bench", true), new[] { new GridPosition(0, 0) }, "garden_bench");
+
+            // Assert
+            Assert.AreEqual("garden_bench", mapObject.LookId);
+        }
+
+        // An empty look is a mistake in the file: it must not become "no look" silently.
+        [TestCase("")]
+        [TestCase("  ")]
+        public void Constructor_EmptyLook_ThrowsArgumentException(string lookId)
+        {
+            // Arrange
+            MapObjectType type = new MapObjectType("bench", true);
+
+            // Act
+            ArgumentException exception = Assert.Throws<ArgumentException>(
+                () => new MapObject(1, type, new[] { new GridPosition(0, 0) }, lookId));
+
+            // Assert
+            Assert.AreEqual("lookId", exception.ParamName);
+        }
     }
 }

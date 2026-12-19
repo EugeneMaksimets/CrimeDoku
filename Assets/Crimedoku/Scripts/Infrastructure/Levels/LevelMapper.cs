@@ -194,7 +194,7 @@ namespace Crimedoku.Infrastructure.Levels
             for (int i = 0; i < dto.Cells.Length; i++)
                 positions.Add(MapCell(dto.Cells[i], $"Object {dto.Id}, cell {i}"));
 
-            return new MapObject(dto.Id, type, positions);
+            return new MapObject(dto.Id, type, positions, dto.Look);
         }
 
         private static CharacterData CreateCharacter(CharacterDto dto)
@@ -271,7 +271,8 @@ namespace Crimedoku.Infrastructure.Levels
                     .OrderBy(position => position.X)
                     .ThenBy(position => position.Y)
                     .Select(CreateCell)
-                    .ToArray()
+                    .ToArray(),
+                Look = mapObject.LookId
             };
         }
 

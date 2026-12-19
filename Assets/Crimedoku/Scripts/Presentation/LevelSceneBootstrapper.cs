@@ -4,6 +4,7 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Grid;
+using Crimedoku.Presentation.MapObjects;
 using Crimedoku.Presentation.Seasons;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace Crimedoku.Presentation
     /// The season gives both the level and its pictures, so the level is always drawn
     /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
-    /// GridWallsView draws the walls, GridCameraFitter calculates the camera. There must be no game rules here.
+    /// MapObjectsView draws the objects, GridWallsView draws the walls, GridCameraFitter calculates the camera. There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
@@ -32,6 +33,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private GridView _gridView;
+
+        [SerializeField]
+        private MapObjectsView _mapObjectsView;
 
         [SerializeField]
         private Camera _gameCamera;
@@ -67,6 +71,7 @@ namespace Crimedoku.Presentation
             LevelData level = LoadLevel();
 
             _gridView.Show(level, _season.FloorCatalog);
+            _mapObjectsView.Show(level, _season.ObjectSpriteCatalog);
             _gridWallsView.Show(level.Grid);
             FitCamera(level.Grid);
         }
@@ -84,11 +89,17 @@ namespace Crimedoku.Presentation
             if (_season.FloorCatalog == null)
                 throw new InvalidOperationException($"FloorCatalog is not assigned in the season '{_season.name}'.");
 
+            if (_season.ObjectSpriteCatalog == null)
+                throw new InvalidOperationException($"ObjectSpriteCatalog is not assigned in the season '{_season.name}'.");
+
             if (_objectTypeCatalog == null)
                 throw new InvalidOperationException("ObjectTypeCatalog is not assigned.");
 
             if (_gridView == null)
                 throw new InvalidOperationException("GridView is not assigned.");
+
+            if (_mapObjectsView == null)
+                throw new InvalidOperationException("MapObjectsView is not assigned.");
 
             if (_gameCamera == null)
                 throw new InvalidOperationException("Game Camera is not assigned.");

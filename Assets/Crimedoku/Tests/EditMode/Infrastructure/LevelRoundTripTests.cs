@@ -137,6 +137,31 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.IsFalse(((JObject)written["rooms"][1]).ContainsKey("floor"));
         }
 
+        // Like the floor: an object without a look gets no "look": null in the file.
+        [Test]
+        public void Write_ObjectWithoutLook_HasNoLookField()
+        {
+            // Act
+            JObject written = JObject.Parse(Write(Read(TestLevelJson.Valid)));
+
+            // Assert
+            Assert.IsFalse(((JObject)written["objects"][0]).ContainsKey("look"));
+        }
+
+        [Test]
+        public void Write_ObjectWithLook_LookIsInFile()
+        {
+            // Arrange
+            JObject json = JObject.Parse(TestLevelJson.Valid);
+            json["objects"][0]["look"] = "green_sofa";
+
+            // Act
+            JObject written = JObject.Parse(Write(Read(json.ToString())));
+
+            // Assert
+            Assert.AreEqual("green_sofa", (string)written["objects"][0]["look"]);
+        }
+
         // ---------- Bugs in the code ----------
 
         [Test]

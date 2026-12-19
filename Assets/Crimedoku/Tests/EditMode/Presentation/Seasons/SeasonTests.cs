@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using Crimedoku.Domain.Grid;
 using Crimedoku.Infrastructure.Levels;
+using Crimedoku.Presentation.MapObjects;
 using Crimedoku.Presentation.Seasons;
 using Crimedoku.Tests.Infrastructure;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Crimedoku.Tests.Presentation.Seasons
 {
@@ -80,6 +83,7 @@ namespace Crimedoku.Tests.Presentation.Seasons
             // a C# object that is not a real null.
             Assert.IsTrue(season.LevelCatalog != null, "LevelCatalog is not assigned.");
             Assert.IsTrue(season.FloorCatalog != null, "FloorCatalog is not assigned.");
+            Assert.IsTrue(season.ObjectSpriteCatalog != null, "ObjectSpriteCatalog is not assigned.");
         }
 
         // The main rule of the seasons: a level uses only the floors of its own season.
@@ -106,6 +110,45 @@ namespace Crimedoku.Tests.Presentation.Seasons
 
             // Assert
             CollectionAssert.IsEmpty(wrongFloors, $"Floors that are not in {season.FloorCatalog.name}.");
+        }
+
+        // Without a picture of its size an object is drawn as a gray placeholder,
+        // without any error in the game. So this is the only place where it is found.
+        // A look that does not fit (another season, another type, or the object was made
+        // longer after the look was chosen) is reported too: the game would quietly take
+        // another look, and the author would not see the chosen one.
+        [TestCaseSource(nameof(GetSeasonPaths))]
+        public void Season_EveryObjectOfItsLevelsHasPictureOfItsSize(string path)
+        {
+            // Arrange
+            Season season = LoadSeason(path);
+            Assume.That(season.LevelCatalog != null && season.ObjectSpriteCatalog != null,
+                "The season has no catalogs: Season_HasAllCatalogs reports it.");
+
+            ObjectSpriteCatalog catalog = season.ObjectSpriteCatalog;
+            List<string> problems = new List<string>();
+
+            // Act
+            foreach (TextAsset level in season.LevelCatalog.Levels.Where(item => item != null))
+            {
+                foreach (ObjectDto mapObject in LevelJson.Read(level.text).Objects)
+                {
+                    MapObjectArea area = MapObjectArea.Of(mapObject.Cells
+                        .Select(cell => new GridPosition(cell[0], cell[1]))
+                        .ToList());
+
+                    string place = $"{level.name}, object {mapObject.Id} {mapObject.Type} {area.Width}x{area.Height}";
+                    IReadOnlyList<string> fittingLooks = catalog.GetLookIds(mapObject.Type, area.Width, area.Height);
+
+                    if (fittingLooks.Count == 0)
+                        problems.Add($"{place}: no picture of this size");
+                    else if (mapObject.Look != null && !fittingLooks.Contains(mapObject.Look))
+                        problems.Add($"{place}: look '{mapObject.Look}' does not fit");
+                }
+            }
+
+            // Assert
+            CollectionAssert.IsEmpty(problems, $"Objects without a picture in {catalog.name}.");
         }
 
         // ---------- Helpers ----------

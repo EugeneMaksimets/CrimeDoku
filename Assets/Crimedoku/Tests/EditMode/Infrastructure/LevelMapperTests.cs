@@ -134,6 +134,23 @@ namespace Crimedoku.Tests.Infrastructure
         }
 
         [Test]
+        public void ToLevelData_ObjectWithLook_KeepsLook()
+        {
+            // Arrange
+            _dto.Objects[0].Look = "green_sofa";
+
+            // Act & Assert
+            Assert.AreEqual("green_sofa", Map().Objects.Single().LookId);
+        }
+
+        // In TestLevelJson.Valid the sofa has no look.
+        [Test]
+        public void ToLevelData_ObjectWithoutLook_LookIsNull()
+        {
+            Assert.IsNull(Map().Objects.Single().LookId);
+        }
+
+        [Test]
         public void ToLevelData_Characters_KeepDataAndOrder()
         {
             // Act
@@ -364,6 +381,13 @@ namespace Crimedoku.Tests.Infrastructure
         {
             _dto.Rooms[1].Floor = " ";
             AssertFormatErrorFromDomain("rooms[1]");
+        }
+
+        [Test]
+        public void ToLevelData_EmptyObjectLook_ThrowsWithPlace()
+        {
+            _dto.Objects[0].Look = " ";
+            AssertFormatErrorFromDomain("objects[0]");
         }
 
         [Test]

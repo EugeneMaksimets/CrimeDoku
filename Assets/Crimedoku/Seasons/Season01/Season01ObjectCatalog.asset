@@ -1,0 +1,217 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0df00eebfe44039e93b1d7aa9ed727, type: 3}
+  m_Name: Season01ObjectCatalog
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.MapObjects.ObjectSpriteCatalog
+  _looks:
+  - _id: armchair_green
+    _objectType: armchair
+    _sprites:
+    - {fileID: 21300000, guid: 8db8f27dbf42b493ab86fa8f9cb63d32, type: 3}
+  - _id: armchair_red_v1
+    _objectType: armchair
+    _sprites:
+    - {fileID: 21300000, guid: 82d94c88631814c9bbe1d67c96374a2a, type: 3}
+  - _id: armchair_red_v2
+    _objectType: armchair
+    _sprites:
+    - {fileID: 21300000, guid: 11cd6dcc24c554f9e81d446868fb56a2, type: 3}
+  - _id: bathtub
+    _objectType: bathtub
+    _sprites:
+    - {fileID: 21300000, guid: 7450bae49cbb24e6698ef3bd3fc1a92d, type: 3}
+    - {fileID: 21300000, guid: eb64f226b4cf44766b7278efddb81d9a, type: 3}
+  - _id: bed
+    _objectType: bed
+    _sprites:
+    - {fileID: 21300000, guid: 477f7274b13814ad2a9cbf9b763ed591, type: 3}
+    - {fileID: 21300000, guid: 6f77a906e699c4955a261b246375fa3b, type: 3}
+    - {fileID: 21300000, guid: f69c0d18d98fc472cb1f3e9b29643d1e, type: 3}
+  - _id: bed_v2
+    _objectType: bed
+    _sprites:
+    - {fileID: 21300000, guid: 1c25d968c67c43c28b65f2a3c984ab18, type: 3}
+  - _id: bench
+    _objectType: bench
+    _sprites:
+    - {fileID: 21300000, guid: e9c88fed8cfc54359a4810e230e59e0b, type: 3}
+  - _id: bench_v1
+    _objectType: bench
+    _sprites:
+    - {fileID: 21300000, guid: 88753e700acc14577871a386d311a0de, type: 3}
+  - _id: bench_v2
+    _objectType: bench
+    _sprites:
+    - {fileID: 21300000, guid: 4a8f27a905767498693be112b4f3cd83, type: 3}
+  - _id: garden_bench
+    _objectType: bench
+    _sprites:
+    - {fileID: 21300000, guid: 726fc77fe448647499a4a7b0c6155e3b, type: 3}
+    - {fileID: 21300000, guid: b75d7170cd6154f9c90e2b36b0fe0f8e, type: 3}
+  - _id: marble_bench
+    _objectType: bench
+    _sprites:
+    - {fileID: 21300000, guid: 50a21a367383e4f6aa5d69a7342282e7, type: 3}
+    - {fileID: 21300000, guid: 5cfe55eb9b8124b52a51d2794510f922, type: 3}
+  - _id: billiards
+    _objectType: billiards
+    _sprites:
+    - {fileID: 21300000, guid: b790fa01ef9c04c1480489e0998ca79c, type: 3}
+  - _id: bush_hedge
+    _objectType: bush
+    _sprites:
+    - {fileID: 21300000, guid: bd784b408480d489e8bef1b4e7e9a325, type: 3}
+  - _id: bush_v1
+    _objectType: bush
+    _sprites:
+    - {fileID: 21300000, guid: 9e232e43225db4b8e904520550fe15a1, type: 3}
+  - _id: bush_v2
+    _objectType: bush
+    _sprites:
+    - {fileID: 21300000, guid: e87c10cf9c05f444797605ffbab7a9c2, type: 3}
+  - _id: campfire
+    _objectType: campfire
+    _sprites:
+    - {fileID: 21300000, guid: eb8401008e1ac40a3ac7e0722be3009c, type: 3}
+  - _id: car_green
+    _objectType: car
+    _sprites:
+    - {fileID: 21300000, guid: 2fe2f5006371647e593597bb3066d458, type: 3}
+    - {fileID: 21300000, guid: e11aa5f50bc0b4494859eb649a4ef3dd, type: 3}
+  - _id: car_red
+    _objectType: car
+    _sprites:
+    - {fileID: 21300000, guid: d93f0c1043eac498f90f4f74debad1d9, type: 3}
+    - {fileID: 21300000, guid: ef30231be8b11473891c82fb49118c79, type: 3}
+  - _id: chair
+    _objectType: chair
+    _sprites:
+    - {fileID: 21300000, guid: 6170fa60233d64bedb58835708f6e81c, type: 3}
+  - _id: coat_rack
+    _objectType: coatRack
+    _sprites:
+    - {fileID: 21300000, guid: a02376ca0054f41a48202dcb6d87d0bd, type: 3}
+  - _id: coat_rack_v2
+    _objectType: coatRack
+    _sprites:
+    - {fileID: 21300000, guid: 7b183292bd1941738eaf9f6ec8d7d9fe, type: 3}
+  - _id: coffee_table
+    _objectType: coffeeTable
+    _sprites:
+    - {fileID: 21300000, guid: c7647af68d4a44c76889485d47a1b7b5, type: 3}
+  - _id: fireplace
+    _objectType: fireplace
+    _sprites:
+    - {fileID: 21300000, guid: d245fbe866b3340fb84c74267c9448e6, type: 3}
+  - _id: fireplace_v2
+    _objectType: fireplace
+    _sprites:
+    - {fileID: 21300000, guid: e6a71382d0ca4f6199da6f76f608d2d0, type: 3}
+  - _id: fountain
+    _objectType: fountain
+    _sprites:
+    - {fileID: 21300000, guid: 5bcce24d085d84e369adb2fcd57882bc, type: 3}
+  - _id: nightstand
+    _objectType: nightstand
+    _sprites:
+    - {fileID: 21300000, guid: 5fd8f353eb9d843a1a2d0f0622952095, type: 3}
+  - _id: nightstand_v2
+    _objectType: nightstand
+    _sprites:
+    - {fileID: 21300000, guid: eae3757012974777a293ff95f736f7a3, type: 3}
+  - _id: office_chair_front
+    _objectType: officeChair
+    _sprites:
+    - {fileID: 21300000, guid: f161757b29f6d48368c5a4ecc84e2595, type: 3}
+  - _id: office_chair_side_v1
+    _objectType: officeChair
+    _sprites:
+    - {fileID: 21300000, guid: 093cab6a1c35c47a386fb14c9ea6f13f, type: 3}
+  - _id: office_chair_side_v2
+    _objectType: officeChair
+    _sprites:
+    - {fileID: 21300000, guid: ed9ffc7b62b614a56913a29cf4ae80da, type: 3}
+  - _id: office_table
+    _objectType: officeTable
+    _sprites:
+    - {fileID: 21300000, guid: c4813d6db0fc6450d875521d82360e22, type: 3}
+    - {fileID: 21300000, guid: 770548dbd96504cd48e7ab72d5cc186a, type: 3}
+  - _id: plant
+    _objectType: plant
+    _sprites:
+    - {fileID: 21300000, guid: f53394d56016d41499fccc67b4e8c684, type: 3}
+  - _id: pool
+    _objectType: pool
+    _sprites:
+    - {fileID: 21300000, guid: 2f97ca45969b64e28b1dc3821f0ac1df, type: 3}
+  - _id: rug
+    _objectType: rug
+    _sprites:
+    - {fileID: 21300000, guid: beac07403c6b744c3a8cecd1fcbff7ce, type: 3}
+    - {fileID: 21300000, guid: 520bcef631af84245aac832e65af7711, type: 3}
+  - _id: rug_v1
+    _objectType: rug
+    _sprites:
+    - {fileID: 21300000, guid: 9e5a8e835c7574c02b0952b3330c7912, type: 3}
+  - _id: rug_v2
+    _objectType: rug
+    _sprites:
+    - {fileID: 21300000, guid: f7b0c2b411b63454b926b4d2f52ef8c4, type: 3}
+  - _id: shelf
+    _objectType: shelf
+    _sprites:
+    - {fileID: 21300000, guid: bbf7adaf6f988499099b75cfd3b35fa9, type: 3}
+    - {fileID: 21300000, guid: e7bf5d75bad494166bdb052961f5add3, type: 3}
+  - _id: sink
+    _objectType: sink
+    _sprites:
+    - {fileID: 21300000, guid: d2d12df86fc8842d99a1312a76f9ee8b, type: 3}
+  - _id: sink_v2
+    _objectType: sink
+    _sprites:
+    - {fileID: 21300000, guid: adad2643dba742c4975954a1d41eae6a, type: 3}
+  - _id: sofa
+    _objectType: sofa
+    _sprites:
+    - {fileID: 21300000, guid: 0759c25c6b2f94053b26692688993c15, type: 3}
+    - {fileID: 21300000, guid: 275a2c185b37a44419e2d8a443b4f725, type: 3}
+  - _id: statue
+    _objectType: statue
+    _sprites:
+    - {fileID: 21300000, guid: 8d318cdcf72194b6a8139b9ab0411c05, type: 3}
+  - _id: stove_v1
+    _objectType: stove
+    _sprites:
+    - {fileID: 21300000, guid: da17bcaa9a5364279819dadb73d503e6, type: 3}
+  - _id: stove_v2
+    _objectType: stove
+    _sprites:
+    - {fileID: 21300000, guid: 1be9cf3dd03ac473a974755b12974c3a, type: 3}
+  - _id: street_lamp
+    _objectType: streetLamp
+    _sprites:
+    - {fileID: 21300000, guid: 89e60342f136d4463a51c626572075ac, type: 3}
+  - _id: table
+    _objectType: table
+    _sprites:
+    - {fileID: 21300000, guid: 30115a4dd5b5f4b40bf63448ed53eb3a, type: 3}
+    - {fileID: 21300000, guid: 65dd7367e88e5426a8aa96331e3ad635, type: 3}
+    - {fileID: 21300000, guid: 5b00aa578abc04bffbb910c2fa1da2b2, type: 3}
+  - _id: tree
+    _objectType: tree
+    _sprites:
+    - {fileID: 21300000, guid: 92f31f18aaf314b21b8e8258468e00a1, type: 3}
+  - _id: wardrobe
+    _objectType: wardrobe
+    _sprites:
+    - {fileID: 21300000, guid: 2efbb8ebe44674649a5cc78766df6121, type: 3}
+    - {fileID: 21300000, guid: f9da923c8f2aa48149a0269305289b54, type: 3}

@@ -24,10 +24,19 @@ namespace Crimedoku.Domain.MapObjects
         // The order of positions is not defined. Do not rely on it.
         public IReadOnlyList<GridPosition> Positions { get; }
 
+        // Which picture of its type the object has, for example "garden_bench" for a bench.
+        // Only the picture uses it: the rules and the clues read only Type
+        // ("sat on a bench" is true for every look of a bench).
+        // null means "no look is set": the game then takes the first look of the type
+        // that fits the size of the object, so old levels still work.
+        // Domain does not know the pictures, so it does not check that this look exists:
+        // a test checks it for all levels of the game.
+        public string LookId { get; }
+
         // The same positions as in Positions, but Contains() on a HashSet is very fast.
         private readonly HashSet<GridPosition> _positions;
 
-        public MapObject(int id, MapObjectType type, IEnumerable<GridPosition> positions)
+        public MapObject(int id, MapObjectType type, IEnumerable<GridPosition> positions, string lookId = null)
         {
             if (id <= 0)
                 throw new ArgumentOutOfRangeException(nameof(id));
@@ -47,8 +56,14 @@ namespace Crimedoku.Domain.MapObjects
                     "Map object must contain at least one position.",
                     nameof(positions));
 
+            // null is allowed (no look), but "" or "  " is a mistake in the file,
+            // like an empty floor id of a room. Turned into null, it would be lost silently.
+            if (lookId != null && string.IsNullOrWhiteSpace(lookId))
+                throw new ArgumentException("Look id cannot be empty, use null for no look", nameof(lookId));
+
             Id = id;
             Type = type;
+            LookId = lookId;
 
             _positions = objectPositions;
 
