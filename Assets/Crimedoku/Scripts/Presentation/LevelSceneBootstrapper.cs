@@ -3,6 +3,7 @@ using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
+using Crimedoku.Presentation.Background;
 using Crimedoku.Presentation.Grid;
 using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
@@ -18,7 +19,8 @@ namespace Crimedoku.Presentation
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
     /// GridLinesView draws the cell grid over it,
     /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
-    /// GridCameraFitter calculates the camera. There must be no game rules here.
+    /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
+    /// with the stone paving around the house. There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
@@ -33,6 +35,9 @@ namespace Crimedoku.Presentation
         [Header("Presentation")]
         [SerializeField]
         private GridWallsView _gridWallsView;
+
+        [SerializeField]
+        private BackgroundView _backgroundView;
 
         [SerializeField]
         private GridView _gridView;
@@ -84,7 +89,10 @@ namespace Crimedoku.Presentation
             _mapObjectsView.Show(level, _season.ObjectSpriteCatalog);
             _gridWallsView.Show(level.Grid);
             _roomLightsView.Show(level.Grid);
-            FitCamera(level.Grid);
+
+            // The background needs to know what the camera sees, so it goes after FitCamera.
+            GridCameraLayout cameraLayout = FitCamera(level.Grid);
+            _backgroundView.Show(cameraLayout, _gameCamera.aspect);
         }
 
         // A clear message at the start is better than a NullReferenceException
@@ -123,6 +131,9 @@ namespace Crimedoku.Presentation
 
             if (_roomLightsView == null)
                 throw new InvalidOperationException("RoomLightsView is not assigned.");
+
+            if (_backgroundView == null)
+                throw new InvalidOperationException("BackgroundView is not assigned.");
         }
 
         private LevelData LoadLevel()
@@ -147,7 +158,7 @@ namespace Crimedoku.Presentation
             return loader.Load(levelAsset.text);
         }
 
-        private void FitCamera(GridData grid)
+        private GridCameraLayout FitCamera(GridData grid)
         {
             GridCameraLayout layout = GridCameraFitter.Calculate(
                 grid.Width,
@@ -166,6 +177,8 @@ namespace Crimedoku.Presentation
 
             _gameCamera.orthographic = true;
             _gameCamera.orthographicSize = layout.OrthographicSize;
+
+            return layout;
         }
     }
 }
