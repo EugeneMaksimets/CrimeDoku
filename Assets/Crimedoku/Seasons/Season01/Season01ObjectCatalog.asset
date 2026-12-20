@@ -153,19 +153,23 @@ MonoBehaviour:
     _objectType: pool
     _sprites:
     - {fileID: 21300000, guid: 2f97ca45969b64e28b1dc3821f0ac1df, type: 3}
+    _flat: 1
   - _id: rug
     _objectType: rug
     _sprites:
     - {fileID: 21300000, guid: beac07403c6b744c3a8cecd1fcbff7ce, type: 3}
     - {fileID: 21300000, guid: 520bcef631af84245aac832e65af7711, type: 3}
+    _flat: 1
   - _id: rug_v1
     _objectType: rug
     _sprites:
     - {fileID: 21300000, guid: 9e5a8e835c7574c02b0952b3330c7912, type: 3}
+    _flat: 1
   - _id: rug_v2
     _objectType: rug
     _sprites:
     - {fileID: 21300000, guid: f7b0c2b411b63454b926b4d2f52ef8c4, type: 3}
+    _flat: 1
   - _id: shelf
     _objectType: shelf
     _sprites:

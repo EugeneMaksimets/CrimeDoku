@@ -181,7 +181,44 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             CollectionAssert.IsEmpty(catalog.GetLookIds("", 1, 1));
         }
 
+        [Test]
+        public void IsFlat_PicturesOfFlatLook_True_OthersFalse()
+        {
+            // Arrange
+            Sprite rug = CreateCellSprite(2, 1);
+            Sprite sofa = CreateCellSprite(2, 1);
+            ObjectSpriteCatalog catalog = CreateCatalog(
+                ("rug", "rug", new[] { rug }),
+                ("sofa", "sofa", new[] { sofa }));
+            SetFlat(catalog, 0);
+
+            // Act & Assert
+            Assert.IsTrue(catalog.IsFlat(rug));
+            Assert.IsFalse(catalog.IsFlat(sofa));
+            Assert.IsFalse(catalog.IsFlat(CreateCellSprite(1, 1)), "A picture that is not in the catalog.");
+            Assert.IsFalse(catalog.IsFlat(null));
+        }
+
         // ---------- The real assets of the game ----------
+
+        // A rug or a pool with a shadow looks like a thick board lying on the floor.
+        [TestCaseSource(nameof(GetCatalogPaths))]
+        public void Catalog_RugsAndPoolsAreFlat(string path)
+        {
+            // Arrange
+            ObjectSpriteCatalog catalog = AssetDatabase.LoadAssetAtPath<ObjectSpriteCatalog>(path);
+            string[] flatTypes = { "rug", "pool" };
+
+            // Act
+            List<string> notFlat = ReadLooks(path)
+                .Where(look => flatTypes.Contains(look.type))
+                .Where(look => look.sprites.Any(sprite => sprite != null && !catalog.IsFlat(sprite)))
+                .Select(look => look.id)
+                .ToList();
+
+            // Assert
+            CollectionAssert.IsEmpty(notFlat);
+        }
 
         // Without this test an empty project would pass all the other tests of the assets.
         [Test]
@@ -343,6 +380,13 @@ namespace Crimedoku.Tests.Presentation.MapObjects
 
             serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
             return catalog;
+        }
+
+        private static void SetFlat(ObjectSpriteCatalog catalog, int lookIndex)
+        {
+            SerializedObject serializedCatalog = new SerializedObject(catalog);
+            serializedCatalog.FindProperty("_looks").GetArrayElementAtIndex(lookIndex).FindPropertyRelative("_flat").boolValue = true;
+            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // A picture of width x height cells, 4 pixels per cell: small and fast.

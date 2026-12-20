@@ -133,11 +133,17 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // It does not change room ids: call WithRoom or WithBackgroundRoom for the rooms.
         public LevelBuilder WithObject(int id, MapObjectType type, params (int x, int y)[] positions)
         {
+            return WithObject(id, type, null, positions);
+        }
+
+        // An object with a chosen look (MapObject.LookId), for tests of the pictures.
+        public LevelBuilder WithObject(int id, MapObjectType type, string lookId, params (int x, int y)[] positions)
+        {
             GridPosition[] objectPositions = new GridPosition[positions.Length];
             for (int i = 0; i < positions.Length; i++)
                 objectPositions[i] = new GridPosition(positions[i].x, positions[i].y);
 
-            _objects.Add(new MapObject(id, type, objectPositions));
+            _objects.Add(new MapObject(id, type, objectPositions, lookId));
             return this;
         }
 

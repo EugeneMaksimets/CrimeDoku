@@ -40,9 +40,14 @@ namespace Crimedoku.Presentation.MapObjects
             [SerializeField]
             private List<Sprite> _sprites = new List<Sprite>();
 
+            // A flat thing on the floor (a rug, a pool): it has no height, so it casts no shadow.
+            [SerializeField]
+            private bool _flat;
+
             public string Id => _id;
             public string ObjectType => _objectType;
             public IReadOnlyList<Sprite> Sprites => _sprites;
+            public bool Flat => _flat;
         }
 
         // A correct look after EnsureLookup: the broken pictures are already skipped.
@@ -66,12 +71,14 @@ namespace Crimedoku.Presentation.MapObjects
         // Made from _looks on the first call, like in FloorCatalog. null = must be made again.
         private Dictionary<string, LookData> _looksById;
         private Dictionary<string, List<LookData>> _looksByType;
+        private HashSet<Sprite> _flatSprites;
 
         // The Inspector changed the list: forget the old lookup, the next call makes a new one.
         private void OnValidate()
         {
             _looksById = null;
             _looksByType = null;
+            _flatSprites = null;
         }
 
         /// <summary>
@@ -161,6 +168,17 @@ namespace Crimedoku.Presentation.MapObjects
             return false;
         }
 
+        /// <summary>
+        /// true for a picture of a flat look (a rug, a pool): MapObjectsView draws no shadow under it.
+        /// By the picture, not by the type: one type can have a flat look and a high one.
+        /// </summary>
+        public bool IsFlat(Sprite sprite)
+        {
+            EnsureLookup();
+
+            return sprite != null && _flatSprites.Contains(sprite);
+        }
+
         private void EnsureLookup()
         {
             if (_looksById != null)
@@ -168,6 +186,7 @@ namespace Crimedoku.Presentation.MapObjects
 
             Dictionary<string, LookData> looksById = new Dictionary<string, LookData>(StringComparer.Ordinal);
             Dictionary<string, List<LookData>> looksByType = new Dictionary<string, List<LookData>>(StringComparer.Ordinal);
+            HashSet<Sprite> flatSprites = new HashSet<Sprite>();
 
             foreach (Look look in _looks)
             {
@@ -189,7 +208,12 @@ namespace Crimedoku.Presentation.MapObjects
                     // An empty slot, a picture that is not whole cells, or a second picture
                     // of the same size: skipped, the first picture of a size wins.
                     if (TryGetCellSize(sprite, out Vector2Int size) && !data.SpritesBySize.ContainsKey(size))
+                    {
                         data.SpritesBySize.Add(size, sprite);
+
+                        if (look.Flat)
+                            flatSprites.Add(sprite);
+                    }
                 }
 
                 looksById.Add(data.Id, data);
@@ -205,6 +229,7 @@ namespace Crimedoku.Presentation.MapObjects
 
             _looksById = looksById;
             _looksByType = looksByType;
+            _flatSprites = flatSprites;
         }
     }
 }

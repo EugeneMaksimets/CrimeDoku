@@ -13,6 +13,8 @@ namespace Crimedoku.Presentation.MapObjects
     /// If the season has no picture of this size for the type, every cell of the object
     /// gets a gray placeholder: the player must still see where nobody can stand.
     /// SeasonTests find such objects, so a missing picture is found before a release.
+    /// Under every picture lies a soft shadow (ObjectShadowLayout), except for flat looks
+    /// like rugs. A placeholder gets no shadow: it is only a mark, not a thing in the room.
     /// </summary>
     public sealed class MapObjectsView : MonoBehaviour
     {
@@ -27,7 +29,27 @@ namespace Crimedoku.Presentation.MapObjects
         [SerializeField]
         private Color _placeholderColor = new Color(0.35f, 0.35f, 0.35f, 0.9f);
 
-        // We remember the pictures to remove them when another level is shown.
+        // A soft rectangle (a 9-slice sprite) on the sorting layer Object with a lower
+        // order than the objects: every shadow is under every object, also under its neighbours.
+        [Header("Shadow")]
+        [SerializeField]
+        private SpriteRenderer _shadowPrefab;
+
+        // Dark warm brown, not black: on a brown wooden floor black looks like a hole.
+        [SerializeField]
+        private Color _shadowColor = new Color(0.08f, 0.04f, 0.02f, 0.45f);
+
+        // To the right and down, because the light in the pictures comes from the top-left.
+        [SerializeField]
+        private Vector2 _shadowOffset = new Vector2(0.04f, -0.03f);
+
+        [SerializeField, Min(0f)]
+        private float _shadowSpread = 0.03f;
+
+        [SerializeField, Range(0f, 0.9f)]
+        private float _shadowTopCut = 0.4f;
+
+        // We remember the pictures and their shadows to remove them when another level is shown.
         private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
 
         // The catalog is a parameter, like the floor catalog of GridView:
@@ -46,6 +68,9 @@ namespace Crimedoku.Presentation.MapObjects
             if (_placeholderSprite == null)
                 throw new InvalidOperationException("Placeholder Sprite is not assigned.");
 
+            if (_shadowPrefab == null)
+                throw new InvalidOperationException("Shadow Prefab is not assigned.");
+
             Clear();
 
             foreach (MapObject mapObject in level.Objects)
@@ -53,18 +78,42 @@ namespace Crimedoku.Presentation.MapObjects
                 MapObjectArea area = MapObjectArea.Of(mapObject.Positions);
 
                 if (catalog.TryGetSprite(mapObject.Type.Id, mapObject.LookId, area.Width, area.Height, out Sprite sprite))
-                    ShowPicture(sprite, area);
+                {
+                    Vector3 center = new Vector3(area.CenterX, area.CenterY, 0f);
+
+                    if (!catalog.IsFlat(sprite))
+                        ShowShadow(sprite, center);
+
+                    ShowPicture(sprite, center);
+                }
                 else
                     ShowPlaceholder(mapObject);
             }
         }
 
-        private void ShowPicture(Sprite sprite, MapObjectArea area)
+        private void ShowPicture(Sprite sprite, Vector3 center)
         {
-            // The picture is already area.Width x area.Height units (512 px per cell,
+            // The picture is already as big as its cells (512 px per cell,
             // 512 Pixels Per Unit), so it is not scaled.
-            SpriteRenderer objectRenderer = Create(sprite, new Vector3(area.CenterX, area.CenterY, 0f));
+            SpriteRenderer objectRenderer = Create(_objectPrefab, sprite, center);
             objectRenderer.color = Color.white;
+        }
+
+        private void ShowShadow(Sprite objectSprite, Vector3 objectCenter)
+        {
+            Rect shadow = ObjectShadowLayout.Calculate(
+                ObjectShadowLayout.GetContentRect(objectSprite),
+                _shadowOffset,
+                _shadowSpread,
+                _shadowTopCut);
+
+            Vector3 center = objectCenter + new Vector3(shadow.center.x, shadow.center.y, 0f);
+            SpriteRenderer shadowRenderer = Create(_shadowPrefab, _shadowPrefab.sprite, center);
+
+            // Sliced: the soft edges keep their width, only the middle is stretched.
+            shadowRenderer.drawMode = SpriteDrawMode.Sliced;
+            shadowRenderer.size = shadow.size;
+            shadowRenderer.color = _shadowColor;
         }
 
         // One square for each cell, not one big square: it shows the real cells of the object.
@@ -72,14 +121,14 @@ namespace Crimedoku.Presentation.MapObjects
         {
             foreach (GridPosition position in mapObject.Positions)
             {
-                SpriteRenderer placeholder = Create(_placeholderSprite, new Vector3(position.X, position.Y, 0f));
+                SpriteRenderer placeholder = Create(_objectPrefab, _placeholderSprite, new Vector3(position.X, position.Y, 0f));
                 placeholder.color = _placeholderColor;
             }
         }
 
-        private SpriteRenderer Create(Sprite sprite, Vector3 localPosition)
+        private SpriteRenderer Create(SpriteRenderer prefab, Sprite sprite, Vector3 localPosition)
         {
-            SpriteRenderer objectRenderer = Instantiate(_objectPrefab, transform);
+            SpriteRenderer objectRenderer = Instantiate(prefab, transform);
 
             // Local position: if we move the view, all objects move with it.
             objectRenderer.transform.localPosition = localPosition;

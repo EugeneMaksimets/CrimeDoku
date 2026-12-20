@@ -196,6 +196,11 @@ MonoBehaviour:
   _objectPrefab: {fileID: 1207720485137782680, guid: 15735887e718f4282a12fa54ad7b600e, type: 3}
   _placeholderSprite: {fileID: 21300000, guid: cdff54e04da084052922c63791b6311c, type: 3}
   _placeholderColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.9}
+  _shadowPrefab: {fileID: 6927502695582610480, guid: 357aa45c93cff414ab5db674b3a0c0c4, type: 3}
+  _shadowColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.45}
+  _shadowOffset: {x: 0.04, y: -0.03}
+  _shadowSpread: 0.09
+  _shadowTopCut: 0.4
 --- !u!4 &377926634
 Transform:
   m_ObjectHideFlags: 0
@@ -261,7 +266,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -431,8 +436,8 @@ MonoBehaviour:
   m_SelectionSources:
     rid: 4397332231001210953
   m_FalloffIntensity: 0.5
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 1, g: 0.94, b: 0.86, a: 1}
+  m_Intensity: 0.85
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000ff995837e9542be5b178f498019a7e11dd9428fb0b7463d9i
@@ -502,6 +507,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1599346156
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1599346158}
+  - component: {fileID: 1599346157}
+  m_Layer: 0
+  m_Name: RoomLightsView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1599346157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599346156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4862e50760fa4606823c85d83075cbc2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Lighting.RoomLightsView
+  _lightPrefab: {fileID: 3306115872210496998, guid: da08bd18e86fb43c49ad05e1ff605267, type: 3}
+  _innerRadiusShare: 0.15
+--- !u!4 &1599346158
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599346156}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2013184743
 GameObject:
   m_ObjectHideFlags: 0
@@ -536,6 +587,7 @@ MonoBehaviour:
   _gridWallsView: {fileID: 524388642}
   _gridView: {fileID: 299663097}
   _mapObjectsView: {fileID: 377926633}
+  _roomLightsView: {fileID: 1599346157}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
   _levelNumber: 2
@@ -554,6 +606,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2033548445
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2033548447}
+  - component: {fileID: 2033548446}
+  m_Layer: 0
+  m_Name: Global Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2033548446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033548445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 174679b4447074cd1b13233330b3ddb3, type: 2}
+--- !u!4 &2033548447
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033548445}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -564,3 +665,5 @@ SceneRoots:
   - {fileID: 2013184745}
   - {fileID: 524388643}
   - {fileID: 377926634}
+  - {fileID: 1599346158}
+  - {fileID: 2033548447}

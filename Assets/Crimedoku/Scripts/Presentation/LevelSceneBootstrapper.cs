@@ -4,6 +4,7 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Grid;
+using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
 using Crimedoku.Presentation.Seasons;
 using UnityEngine;
@@ -15,7 +16,8 @@ namespace Crimedoku.Presentation
     /// The season gives both the level and its pictures, so the level is always drawn
     /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
-    /// MapObjectsView draws the objects, GridWallsView draws the walls, GridCameraFitter calculates the camera. There must be no game rules here.
+    /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
+    /// GridCameraFitter calculates the camera. There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
@@ -36,6 +38,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private MapObjectsView _mapObjectsView;
+
+        [SerializeField]
+        private RoomLightsView _roomLightsView;
 
         [SerializeField]
         private Camera _gameCamera;
@@ -73,6 +78,7 @@ namespace Crimedoku.Presentation
             _gridView.Show(level, _season.FloorCatalog);
             _mapObjectsView.Show(level, _season.ObjectSpriteCatalog);
             _gridWallsView.Show(level.Grid);
+            _roomLightsView.Show(level.Grid);
             FitCamera(level.Grid);
         }
 
@@ -106,6 +112,9 @@ namespace Crimedoku.Presentation
 
             if (_gridWallsView == null)
                 throw new InvalidOperationException("GridWallsView is not assigned.");
+
+            if (_roomLightsView == null)
+                throw new InvalidOperationException("RoomLightsView is not assigned.");
         }
 
         private LevelData LoadLevel()

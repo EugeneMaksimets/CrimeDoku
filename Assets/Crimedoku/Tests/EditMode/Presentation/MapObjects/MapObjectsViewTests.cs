@@ -23,12 +23,15 @@ namespace Crimedoku.Tests.Presentation.MapObjects
     public class MapObjectsViewTests
     {
         private const string PrefabPath = "Assets/Crimedoku/Prefabs/MapObject.prefab";
+        private const string ShadowPrefabPath = "Assets/Crimedoku/Prefabs/ObjectShadow.prefab";
 
         private readonly List<Object> _created = new List<Object>();
 
         private MapObjectsView _view;
         private Sprite _placeholder;
         private Sprite _sofa;
+        private Sprite _rug;
+        private SpriteRenderer _shadowPrefab;
         private ObjectSpriteCatalog _catalog;
 
         [SetUp]
@@ -37,14 +40,19 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             SpriteRenderer prefab = AssetDatabase.LoadAssetAtPath<SpriteRenderer>(PrefabPath);
             Assert.IsTrue(prefab != null, $"There is no SpriteRenderer at {PrefabPath}.");
 
+            _shadowPrefab = AssetDatabase.LoadAssetAtPath<SpriteRenderer>(ShadowPrefabPath);
+            Assert.IsTrue(_shadowPrefab != null, $"There is no SpriteRenderer at {ShadowPrefabPath}.");
+
             _view = new GameObject("MapObjectsView").AddComponent<MapObjectsView>();
             _placeholder = CreateSprite(1, 1);
             _sofa = CreateSprite(2, 1);
+            _rug = CreateSprite(2, 1);
 
             // The fields are private, so we fill them like the Inspector does.
             SerializedObject serializedView = new SerializedObject(_view);
             serializedView.FindProperty("_objectPrefab").objectReferenceValue = prefab;
             serializedView.FindProperty("_placeholderSprite").objectReferenceValue = _placeholder;
+            serializedView.FindProperty("_shadowPrefab").objectReferenceValue = _shadowPrefab;
             serializedView.ApplyModifiedPropertiesWithoutUndo();
 
             _catalog = ScriptableObject.CreateInstance<ObjectSpriteCatalog>();
@@ -52,13 +60,11 @@ namespace Crimedoku.Tests.Presentation.MapObjects
 
             SerializedObject serializedCatalog = new SerializedObject(_catalog);
             SerializedProperty looks = serializedCatalog.FindProperty("_looks");
-            looks.arraySize = 1;
-            SerializedProperty look = looks.GetArrayElementAtIndex(0);
-            look.FindPropertyRelative("_id").stringValue = "green_sofa";
-            look.FindPropertyRelative("_objectType").stringValue = TestObjectTypes.Sofa.Id;
-            SerializedProperty sprites = look.FindPropertyRelative("_sprites");
-            sprites.arraySize = 1;
-            sprites.GetArrayElementAtIndex(0).objectReferenceValue = _sofa;
+            looks.arraySize = 2;
+            FillLook(looks.GetArrayElementAtIndex(0), "green_sofa", _sofa, false);
+
+            // A flat look of the same type and size: a test chooses it with the look id.
+            FillLook(looks.GetArrayElementAtIndex(1), "sofa_rug", _rug, true);
             serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -140,6 +146,91 @@ namespace Crimedoku.Tests.Presentation.MapObjects
         }
 
         [Test]
+        public void Show_ObjectWithPicture_ShadowUnderIt_MovedRightAndDown()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 2), (2, 2))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog);
+
+            // Assert
+            SpriteRenderer sofa = GetRenderers().Single();
+            SpriteRenderer shadow = GetShadows().Single();
+            Assert.AreEqual(sofa.sortingLayerID, shadow.sortingLayerID);
+            Assert.Less(shadow.sortingOrder, sofa.sortingOrder, "The shadow must be under the object.");
+            Assert.AreEqual(SpriteDrawMode.Sliced, shadow.drawMode);
+            Assert.Greater(shadow.transform.localPosition.x, sofa.transform.localPosition.x);
+            Assert.Less(shadow.transform.localPosition.y, sofa.transform.localPosition.y);
+            Assert.Less(shadow.color.a, 1f, "A shadow is half transparent.");
+        }
+
+        [Test]
+        public void Show_FlatLook_NoShadow()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, "sofa_rug", (1, 2), (2, 2))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog);
+
+            // Assert
+            Assert.AreSame(_rug, GetRenderers().Single().sprite);
+            CollectionAssert.IsEmpty(GetShadows());
+        }
+
+        [Test]
+        public void Show_Placeholder_NoShadow()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithBlockedCell(1, (0, 0))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog);
+
+            // Assert
+            CollectionAssert.IsEmpty(GetShadows());
+        }
+
+        // Floor < shadows < objects: every shadow is under every object.
+        [Test]
+        public void ShadowPrefab_IsOnSortingLayerObject_UnderObjects()
+        {
+            SpriteRenderer objectPrefab = AssetDatabase.LoadAssetAtPath<SpriteRenderer>(PrefabPath);
+
+            Assert.AreEqual("Object", _shadowPrefab.sortingLayerName);
+            Assert.Less(_shadowPrefab.sortingOrder, objectPrefab.sortingOrder);
+            Assert.IsTrue(_shadowPrefab.sprite != null, "The shadow prefab has no picture.");
+            Assert.AreNotEqual(Vector4.zero, _shadowPrefab.sprite.border, "The shadow picture has no 9-slice border.");
+        }
+
+        [Test]
+        public void Show_NoShadowPrefab_ThrowsClearMessage()
+        {
+            // Arrange
+            SerializedObject serializedView = new SerializedObject(_view);
+            serializedView.FindProperty("_shadowPrefab").objectReferenceValue = null;
+            serializedView.ApplyModifiedPropertiesWithoutUndo();
+            LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+
+            // Act
+            InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+                () => _view.Show(level, _catalog));
+
+            // Assert
+            StringAssert.Contains("Shadow Prefab", exception.Message);
+        }
+
+        [Test]
         public void Show_NullArguments_Throw()
         {
             // Arrange
@@ -167,9 +258,29 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             StringAssert.Contains("Object Prefab", exception.Message);
         }
 
+        // The objects and placeholders, without the shadows.
         private IReadOnlyList<SpriteRenderer> GetRenderers()
         {
-            return _view.GetComponentsInChildren<SpriteRenderer>();
+            return _view.GetComponentsInChildren<SpriteRenderer>()
+                .Where(item => item.sprite != _shadowPrefab.sprite)
+                .ToList();
+        }
+
+        private IReadOnlyList<SpriteRenderer> GetShadows()
+        {
+            return _view.GetComponentsInChildren<SpriteRenderer>()
+                .Where(item => item.sprite == _shadowPrefab.sprite)
+                .ToList();
+        }
+
+        private static void FillLook(SerializedProperty look, string id, Sprite sprite, bool flat)
+        {
+            look.FindPropertyRelative("_id").stringValue = id;
+            look.FindPropertyRelative("_objectType").stringValue = TestObjectTypes.Sofa.Id;
+            look.FindPropertyRelative("_flat").boolValue = flat;
+            SerializedProperty sprites = look.FindPropertyRelative("_sprites");
+            sprites.arraySize = 1;
+            sprites.GetArrayElementAtIndex(0).objectReferenceValue = sprite;
         }
 
         // A picture of width x height cells, 4 pixels per cell.
