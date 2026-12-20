@@ -185,6 +185,19 @@ namespace Crimedoku.Domain.Grid
         }
 
         // Is there a wall on this side of the cell: the edge of the map or another room?
+        // The same rule as GetWalls, so the drawing (objects pushed to a wall) and
+        // the walls on the screen always agree.
+        // Throws for a position outside the grid and for an unknown Direction:
+        // both are bugs in the code. Call IsInside first if the position can be outside.
+        public bool HasWall(GridPosition position, Direction side)
+        {
+            int roomId = GetCell(position).RoomId;
+
+            // Neighbour throws for an unknown Direction, so the side is checked there.
+            return HasWallOn(position, roomId, side);
+        }
+
+        // Is there a wall on this side of the cell: the edge of the map or another room?
         // roomId is the room of the cell. The caller has already read it,
         // so we do not read the same cell four times.
         // A NoRoom neighbour of a room is a wall too: it is not our room.

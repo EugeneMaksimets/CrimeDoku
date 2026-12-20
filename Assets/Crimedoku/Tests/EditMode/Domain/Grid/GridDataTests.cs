@@ -725,6 +725,108 @@ namespace Crimedoku.Tests.Domain.Grid
                 Assert.IsTrue(data.IsOnSide(wall.Position, wall.Side));
         }
 
+        // ---------- HasWall ----------
+        // CreateCornerGrid: room 1 is an L shape, room 2 is the top-right part.
+        //
+        //   y=2 | 1 1 2 2 |
+        //   y=1 | 1 1 1 2 |
+        //   y=0 | 1 1 1 1 |
+        //         x=0 1 2 3
+
+        // (0, 0): the map edge in the South and in the West.
+        // (2, 1): room 2 in the North and in the East.
+        // (1, 1): only cells of room 1 around it.
+        [TestCase(0, 0, Direction.South, true)]
+        [TestCase(0, 0, Direction.West, true)]
+        [TestCase(0, 0, Direction.North, false)]
+        [TestCase(0, 0, Direction.East, false)]
+        [TestCase(2, 1, Direction.North, true)]
+        [TestCase(2, 1, Direction.East, true)]
+        [TestCase(2, 1, Direction.South, false)]
+        [TestCase(2, 1, Direction.West, false)]
+        [TestCase(1, 1, Direction.North, false)]
+        [TestCase(1, 1, Direction.South, false)]
+        [TestCase(1, 1, Direction.East, false)]
+        [TestCase(1, 1, Direction.West, false)]
+        public void HasWall_MapEdgeOrOtherRoom_IsWall(int x, int y, Direction side, bool expected)
+        {
+            // Arrange
+            GridData data = CreateCornerGrid();
+
+            // Act
+            bool hasWall = data.HasWall(new GridPosition(x, y), side);
+
+            // Assert
+            Assert.AreEqual(expected, hasWall);
+        }
+
+        // HasWall must say the same as GetWalls for every side of every cell:
+        // the objects are pushed to the walls that are drawn.
+        [Test]
+        public void HasWall_SameAsGetWalls()
+        {
+            // Arrange
+            GridData data = CreateStairsGrid();
+            HashSet<(int, int, int, int)> drawn = new HashSet<(int, int, int, int)>();
+
+            foreach (GridWall wall in data.GetWalls())
+            {
+                // A wall between two cells is in GetWalls only once,
+                // so we remember it from both sides.
+                GridPosition other = wall.Position.Neighbour(wall.Side);
+                drawn.Add(Key(wall.Position, other));
+                drawn.Add(Key(other, wall.Position));
+            }
+
+            // Act && Assert
+            for (int x = 0; x < data.Width; x++)
+            {
+                for (int y = 0; y < data.Height; y++)
+                {
+                    GridPosition position = new GridPosition(x, y);
+
+                    foreach (Direction side in Directions.All)
+                    {
+                        bool expected = drawn.Contains(Key(position, position.Neighbour(side)));
+                        Assert.AreEqual(expected, data.HasWall(position, side), $"Cell {position}, side {side}.");
+                    }
+                }
+            }
+        }
+
+        // Between two cells without a room there is no wall.
+        [Test]
+        public void HasWall_TwoCellsWithoutRoom_NoWall()
+        {
+            // Arrange: new GridCell[,] is filled with NoRoom cells.
+            GridData data = new GridData(new GridCell[2, 1]);
+
+            // Act && Assert
+            Assert.IsFalse(data.HasWall(new GridPosition(0, 0), Direction.East));
+            Assert.IsTrue(data.HasWall(new GridPosition(0, 0), Direction.West));
+        }
+
+        [Test]
+        public void HasWall_PositionOutsideGrid_Throws()
+        {
+            GridData data = CreateOneRoomGrid(2, 2);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => data.HasWall(new GridPosition(5, 0), Direction.North));
+        }
+
+        [Test]
+        public void HasWall_UnknownDirection_Throws()
+        {
+            GridData data = CreateOneRoomGrid(2, 2);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => data.HasWall(new GridPosition(0, 0), (Direction)99));
+        }
+
+        private static (int, int, int, int) Key(GridPosition from, GridPosition to)
+        {
+            return (from.X, from.Y, to.X, to.Y);
+        }
+
         // The same map as in level_001 (y = 0 is the bottom row, North is up):
         //
         //   y=2 | 1 1 1 |

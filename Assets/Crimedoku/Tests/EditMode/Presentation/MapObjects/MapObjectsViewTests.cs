@@ -24,6 +24,12 @@ namespace Crimedoku.Tests.Presentation.MapObjects
     {
         private const string PrefabPath = "Assets/Crimedoku/Prefabs/MapObject.prefab";
         private const string ShadowPrefabPath = "Assets/Crimedoku/Prefabs/ObjectShadow.prefab";
+        private const float WallThickness = 0.15f;
+        private const float Tolerance = 0.0001f;
+
+        // A one-cell object stands against a wall: its drawn part goes to the inner edge
+        // of the wall, 0.5 - 0.15 / 2 = 0.425 from the center of the cell.
+        private const float WallInnerEdge = 0.5f - WallThickness / 2f;
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -31,6 +37,8 @@ namespace Crimedoku.Tests.Presentation.MapObjects
         private Sprite _placeholder;
         private Sprite _sofa;
         private Sprite _rug;
+        private Sprite _smallSofa;
+        private Sprite _smallRug;
         private SpriteRenderer _shadowPrefab;
         private ObjectSpriteCatalog _catalog;
 
@@ -47,6 +55,8 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             _placeholder = CreateSprite(1, 1);
             _sofa = CreateSprite(2, 1);
             _rug = CreateSprite(2, 1);
+            _smallSofa = CreateSmallSprite();
+            _smallRug = CreateSmallSprite();
 
             // The fields are private, so we fill them like the Inspector does.
             SerializedObject serializedView = new SerializedObject(_view);
@@ -60,11 +70,15 @@ namespace Crimedoku.Tests.Presentation.MapObjects
 
             SerializedObject serializedCatalog = new SerializedObject(_catalog);
             SerializedProperty looks = serializedCatalog.FindProperty("_looks");
-            looks.arraySize = 2;
+            looks.arraySize = 4;
             FillLook(looks.GetArrayElementAtIndex(0), "green_sofa", _sofa, false);
 
             // A flat look of the same type and size: a test chooses it with the look id.
             FillLook(looks.GetArrayElementAtIndex(1), "sofa_rug", _rug, true);
+
+            // One-cell looks: the first one is the default look of a 1x1 sofa.
+            FillLook(looks.GetArrayElementAtIndex(2), "small_sofa", _smallSofa, false);
+            FillLook(looks.GetArrayElementAtIndex(3), "small_rug", _smallRug, true);
             serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -90,7 +104,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             SpriteRenderer sofa = GetRenderers().Single();
@@ -110,7 +124,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             // WithBlockedCell puts a 1x1 table on each cell, and the catalog has no tables.
@@ -131,7 +145,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             Assert.AreEqual(new Vector3(10.5f, 20f), GetRenderers().Single().transform.position);
@@ -155,7 +169,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             SpriteRenderer sofa = GetRenderers().Single();
@@ -178,7 +192,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             Assert.AreSame(_rug, GetRenderers().Single().sprite);
@@ -195,7 +209,7 @@ namespace Crimedoku.Tests.Presentation.MapObjects
                 .Build();
 
             // Act
-            _view.Show(level, _catalog);
+            _view.Show(level, _catalog, WallThickness);
 
             // Assert
             CollectionAssert.IsEmpty(GetShadows());
@@ -224,10 +238,118 @@ namespace Crimedoku.Tests.Presentation.MapObjects
 
             // Act
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-                () => _view.Show(level, _catalog));
+                () => _view.Show(level, _catalog, WallThickness));
 
             // Assert
             StringAssert.Contains("Shadow Prefab", exception.Message);
+        }
+
+        // ---------- Objects against the walls ----------
+        // A 3 x 3 map with one room: walls only on the edges of the map.
+
+        [Test]
+        public void Show_OneCellObjectInMiddleOfRoom_StaysInCenter()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 1))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog, WallThickness);
+
+            // Assert
+            AssertPosition(new Vector2(1f, 1f), GetRenderers().Single());
+        }
+
+        // The middle of the North edge: a wall only in the North.
+        [Test]
+        public void Show_OneCellObjectAtNorthWall_MovesToWall()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 2))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog, WallThickness);
+
+            // Assert
+            Rect content = GetSmallSofaContent();
+            AssertPosition(new Vector2(1f, 2f + WallInnerEdge - content.yMax), GetRenderers().Single());
+        }
+
+        // The South-West corner: walls in the South and in the West.
+        [Test]
+        public void Show_OneCellObjectInCorner_MovesToBothWalls()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (0, 0))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog, WallThickness);
+
+            // Assert
+            Rect content = GetSmallSofaContent();
+            AssertPosition(new Vector2(-WallInnerEdge - content.xMin, -WallInnerEdge - content.yMin), GetRenderers().Single());
+        }
+
+        // The shadow stays at the same place under the object after the move:
+        // it is moved from the object exactly as the shadow of an object that is not moved.
+        [Test]
+        public void Show_OneCellObjectAtWall_ShadowMovesWithIt()
+        {
+            // Arrange: one object in the middle of the room, one in the corner.
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, (1, 1))
+                .WithObject(2, TestObjectTypes.Sofa, (0, 0))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog, WallThickness);
+
+            // Assert: everything of the middle object is to the right of x = 0.5.
+            Vector3 middleObject = GetRenderers().Single(item => item.transform.localPosition.x > 0.5f).transform.localPosition;
+            Vector3 cornerObject = GetRenderers().Single(item => item.transform.localPosition.x < 0.5f).transform.localPosition;
+            Vector3 middleShadow = GetShadows().Single(item => item.transform.localPosition.x > 0.5f).transform.localPosition;
+            Vector3 cornerShadow = GetShadows().Single(item => item.transform.localPosition.x < 0.5f).transform.localPosition;
+
+            Assert.AreEqual(middleShadow.x - middleObject.x, cornerShadow.x - cornerObject.x, Tolerance);
+            Assert.AreEqual(middleShadow.y - middleObject.y, cornerShadow.y - cornerObject.y, Tolerance);
+        }
+
+        // A rug lies on the floor, it does not stand against a wall.
+        [Test]
+        public void Show_FlatOneCellObjectAtWall_StaysInCenter()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3)
+                .WithBackgroundRoom(1)
+                .WithObject(1, TestObjectTypes.Sofa, "small_rug", (0, 0))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog, WallThickness);
+
+            // Assert
+            AssertPosition(new Vector2(0f, 0f), GetRenderers().Single());
+        }
+
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void Show_WrongWallThickness_Throws(float thickness)
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
+
+            // Act & Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => _view.Show(level, _catalog, thickness));
         }
 
         [Test]
@@ -237,8 +359,8 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             LevelData level = new LevelBuilder(3, 3).WithBackgroundRoom(1).Build();
 
             // Act & Assert
-            Assert.Throws<ArgumentNullException>(() => _view.Show(null, _catalog));
-            Assert.Throws<ArgumentNullException>(() => _view.Show(level, null));
+            Assert.Throws<ArgumentNullException>(() => _view.Show(null, _catalog, WallThickness));
+            Assert.Throws<ArgumentNullException>(() => _view.Show(level, null, WallThickness));
         }
 
         [Test]
@@ -252,10 +374,16 @@ namespace Crimedoku.Tests.Presentation.MapObjects
 
             // Act
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-                () => _view.Show(level, _catalog));
+                () => _view.Show(level, _catalog, WallThickness));
 
             // Assert
             StringAssert.Contains("Object Prefab", exception.Message);
+        }
+
+        private static void AssertPosition(Vector2 expected, SpriteRenderer renderer)
+        {
+            Assert.AreEqual(expected.x, renderer.transform.localPosition.x, Tolerance);
+            Assert.AreEqual(expected.y, renderer.transform.localPosition.y, Tolerance);
         }
 
         // The objects and placeholders, without the shadows.
@@ -281,6 +409,52 @@ namespace Crimedoku.Tests.Presentation.MapObjects
             SerializedProperty sprites = look.FindPropertyRelative("_sprites");
             sprites.arraySize = 1;
             sprites.GetArrayElementAtIndex(0).objectReferenceValue = sprite;
+        }
+
+        // The drawn part of the one-cell sofa. The tests check that it is really smaller
+        // than the cell, or "the object moves to the wall" would test nothing.
+        private Rect GetSmallSofaContent()
+        {
+            Rect content = ObjectShadowLayout.GetContentRect(_smallSofa);
+            Assert.Less(content.yMax, WallInnerEdge, "The test picture must have an empty margin.");
+            Assert.Greater(content.xMin, -WallInnerEdge, "The test picture must have an empty margin.");
+
+            return content;
+        }
+
+        // A one-cell picture where only the middle half is drawn, like a real armchair
+        // with an empty margin. Tight: Unity makes the mesh around the pixels that are
+        // not transparent, the same as for the real pictures, and GetContentRect reads it.
+        // 64 px, not less: for a very small picture Unity makes no tight mesh, only a full square.
+        private Sprite CreateSmallSprite()
+        {
+            const int size = 64;
+            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[size * size];
+
+            for (int x = 0; x < size; x++)
+            {
+                for (int y = 0; y < size; y++)
+                {
+                    bool middle = x >= 16 && x < 48 && y >= 16 && y < 48;
+                    pixels[y * size + x] = middle ? Color.white : Color.clear;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply();
+
+            Sprite sprite = Sprite.Create(
+                texture,
+                new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f),
+                size,
+                0,
+                SpriteMeshType.Tight);
+
+            _created.Add(sprite);
+            _created.Add(texture);
+            return sprite;
         }
 
         // A picture of width x height cells, 4 pixels per cell.

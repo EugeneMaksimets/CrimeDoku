@@ -86,7 +86,7 @@ namespace Crimedoku.Presentation
 
             _gridView.Show(level, _season.FloorCatalog);
             _gridLinesView.Show(level, _season.FloorCatalog);
-            _mapObjectsView.Show(level, _season.ObjectSpriteCatalog);
+            _mapObjectsView.Show(level, _season.ObjectSpriteCatalog, _gridWallsView.WallThickness);
             _gridWallsView.Show(level.Grid);
             _roomLightsView.Show(level.Grid);
 

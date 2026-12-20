@@ -15,6 +15,9 @@ namespace Crimedoku.Presentation.MapObjects
     /// SeasonTests find such objects, so a missing picture is found before a release.
     /// Under every picture lies a soft shadow (ObjectShadowLayout), except for flat looks
     /// like rugs. A placeholder gets no shadow: it is only a mark, not a thing in the room.
+    /// A one-cell object next to a wall stands against it (ObjectWallSnapLayout), and its
+    /// shadow goes with it. Flat looks stay in the middle: a rug lies on the floor, it does
+    /// not stand against a wall.
     /// </summary>
     public sealed class MapObjectsView : MonoBehaviour
     {
@@ -49,12 +52,19 @@ namespace Crimedoku.Presentation.MapObjects
         [SerializeField, Range(0f, 0.9f)]
         private float _shadowTopCut = 0.4f;
 
+        // An empty space between an object and the wall it stands against, in units.
+        [Header("Walls")]
+        [SerializeField, Min(0f)]
+        private float _wallGap = 0f;
+
         // We remember the pictures and their shadows to remove them when another level is shown.
         private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
 
         // The catalog is a parameter, like the floor catalog of GridView:
         // it comes from the season of the level.
-        public void Show(LevelData level, ObjectSpriteCatalog catalog)
+        // wallThickness: the thickness of the walls on the screen (GridWallsView.WallThickness),
+        // a parameter and not a field here, so there is only one number for it in the scene.
+        public void Show(LevelData level, ObjectSpriteCatalog catalog, float wallThickness)
         {
             if (level == null)
                 throw new ArgumentNullException(nameof(level));
@@ -71,6 +81,9 @@ namespace Crimedoku.Presentation.MapObjects
             if (_shadowPrefab == null)
                 throw new InvalidOperationException("Shadow Prefab is not assigned.");
 
+            if (wallThickness <= 0f || wallThickness >= 1f)
+                throw new ArgumentOutOfRangeException(nameof(wallThickness), "The wall must be thinner than a cell.");
+
             Clear();
 
             foreach (MapObject mapObject in level.Objects)
@@ -80,8 +93,12 @@ namespace Crimedoku.Presentation.MapObjects
                 if (catalog.TryGetSprite(mapObject.Type.Id, mapObject.LookId, area.Width, area.Height, out Sprite sprite))
                 {
                     Vector3 center = new Vector3(area.CenterX, area.CenterY, 0f);
+                    bool flat = catalog.IsFlat(sprite);
 
-                    if (!catalog.IsFlat(sprite))
+                    if (!flat && area.Width == 1 && area.Height == 1)
+                        center += (Vector3)GetWallOffset(level.Grid, mapObject.Positions[0], sprite, wallThickness);
+
+                    if (!flat)
                         ShowShadow(sprite, center);
 
                     ShowPicture(sprite, center);
@@ -97,6 +114,17 @@ namespace Crimedoku.Presentation.MapObjects
             // 512 Pixels Per Unit), so it is not scaled.
             SpriteRenderer objectRenderer = Create(_objectPrefab, sprite, center);
             objectRenderer.color = Color.white;
+        }
+
+        // Objects on two or more cells fill their cells, so only one-cell objects are moved.
+        private Vector2 GetWallOffset(GridData grid, GridPosition position, Sprite sprite, float wallThickness)
+        {
+            return ObjectWallSnapLayout.Calculate(
+                grid,
+                position,
+                ObjectShadowLayout.GetContentRect(sprite),
+                wallThickness,
+                _wallGap);
         }
 
         private void ShowShadow(Sprite objectSprite, Vector3 objectCenter)

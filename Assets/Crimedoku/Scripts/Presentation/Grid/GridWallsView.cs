@@ -51,6 +51,10 @@ namespace Crimedoku.Presentation.Grid
         // We remember the sprites to remove them when another level is shown.
         private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
 
+        // MapObjectsView needs it to put objects against the walls: one number in the scene,
+        // so the objects and the walls always agree.
+        public float WallThickness => _wallThickness;
+
         public void Show(GridData grid)
         {
             if (grid == null)
