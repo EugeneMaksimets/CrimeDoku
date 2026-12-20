@@ -20,7 +20,8 @@ namespace Crimedoku.Presentation
     /// GridLinesView draws the cell grid over it,
     /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
-    /// with the stone paving around the house. There must be no game rules here.
+    /// with the stone paving around the house, HouseShadowView puts a soft shadow under the house.
+    /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
@@ -38,6 +39,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private BackgroundView _backgroundView;
+
+        [SerializeField]
+        private HouseShadowView _houseShadowView;
 
         [SerializeField]
         private GridView _gridView;
@@ -89,6 +93,7 @@ namespace Crimedoku.Presentation
             _mapObjectsView.Show(level, _season.ObjectSpriteCatalog, _gridWallsView.WallThickness);
             _gridWallsView.Show(level.Grid);
             _roomLightsView.Show(level.Grid);
+            _houseShadowView.Show(level.Grid);
 
             // The background needs to know what the camera sees, so it goes after FitCamera.
             GridCameraLayout cameraLayout = FitCamera(level.Grid);
@@ -134,6 +139,9 @@ namespace Crimedoku.Presentation
 
             if (_backgroundView == null)
                 throw new InvalidOperationException("BackgroundView is not assigned.");
+
+            if (_houseShadowView == null)
+                throw new InvalidOperationException("HouseShadowView is not assigned.");
         }
 
         private LevelData LoadLevel()
