@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
+using Crimedoku.Domain.Solving;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Seasons;
@@ -34,6 +36,9 @@ namespace Crimedoku.LevelEditor
         private static readonly Color BlockedColor = new Color(0.45f, 0.25f, 0.2f);
         private static readonly Color SuspectColor = new Color(0.25f, 0.35f, 0.5f);
         private static readonly Color VictimColor = new Color(0.5f, 0.2f, 0.25f);
+
+        // Light green: it is seen on the blue and the red buttons of the characters.
+        private static readonly Color PlacedCharacterTextColor = new Color(0.6f, 1f, 0.6f);
 
         // Unity keeps [SerializeField] fields when scripts are compiled again.
         // All other fields become null then, so CreateGUI opens this file once more.
@@ -69,6 +74,9 @@ namespace Crimedoku.LevelEditor
         // What the current stroke does. null = there is no stroke, or nothing to paint with.
         private IMapBrush _brush;
         private bool _isChangedByStroke;
+
+        // The frames on the map. Made again after every check and every answer of the solver.
+        private MapHighlights _highlights = MapHighlights.None;
 
         private ObjectField _fileField;
         private Button _undoButton;
@@ -106,6 +114,7 @@ namespace Crimedoku.LevelEditor
 
             CreateToolbar();
             CreateLevelArea();
+            CreateHotkeys();
 
             string error = LoadCatalogs();
 
@@ -207,6 +216,9 @@ namespace Crimedoku.LevelEditor
             _mapView.style.minHeight = 100;
             _mapView.style.marginTop = 4;
             _mapView.HasCross = HasCross;
+            _mapView.GetHighlight = (x, y) => _highlights.Get(x, y);
+            _mapView.CanStandOn = typeId =>
+                _objectTypes.TryGetValue(typeId, out MapObjectType type) ? type.CanStandOn : (bool?)null;
             _mapView.StrokeStarted += StartStroke;
             _mapView.CellTouched += TouchCell;
             _mapView.StrokeEnded += EndStroke;
@@ -234,6 +246,7 @@ namespace Crimedoku.LevelEditor
             top.Add(_details);
 
             _checkView = new LevelCheckView();
+            _checkView.ResultChanged += ShowHighlights;
 
             _levelArea = new VisualElement();
             _levelArea.style.flexGrow = 1;
@@ -241,6 +254,65 @@ namespace Crimedoku.LevelEditor
             _levelArea.Add(_checkView);
 
             rootVisualElement.Add(_levelArea);
+        }
+
+        // TrickleDown: the window hears the key before the button or the palette that has the focus.
+        // The root is focusable, so the keys work also when nothing else has the focus.
+        private void CreateHotkeys()
+        {
+            rootVisualElement.focusable = true;
+            rootVisualElement.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            rootVisualElement.RegisterCallback<PointerDownEvent>(FocusWindowRoot, TrickleDown.TrickleDown);
+        }
+
+        // A click on the map does not give the focus to anything, so we give it to the root.
+        // Then a text field loses the focus and sends its text, like after Enter.
+        // A click into a text field is not changed: the author must be able to type "1" in a name.
+        private void FocusWindowRoot(PointerDownEvent pointerEvent)
+        {
+            if (!IsTyping(pointerEvent.target as VisualElement))
+                rootVisualElement.Focus();
+        }
+
+        private void OnKeyDown(KeyDownEvent keyEvent)
+        {
+            if (_document == null || _brush != null || IsTyping(keyEvent.target as VisualElement))
+                return;
+
+            // Ctrl on Windows, and Ctrl or Cmd on a Mac.
+            bool isCommand = keyEvent.ctrlKey || keyEvent.commandKey;
+            EditorHotkey hotkey = EditorHotkeys.Find(keyEvent.keyCode, isCommand);
+
+            if (hotkey == EditorHotkey.None)
+                return;
+
+            if (EditorHotkeys.TryGetMode(hotkey, out EditorMode mode))
+            {
+                _modes.Select(mode);
+                ChangeMode();
+            }
+            else if (hotkey == EditorHotkey.Undo && _document.CanUndo)
+            {
+                UndoChange();
+            }
+            else if (hotkey == EditorHotkey.Save && hasUnsavedChanges)
+            {
+                SaveFile();
+            }
+
+            // The key is ours, so Unity and the other controls must not use it too.
+            keyEvent.StopImmediatePropagation();
+        }
+
+        private static bool IsTyping(VisualElement element)
+        {
+            for (VisualElement current = element; current != null; current = current.parent)
+            {
+                if (current is TextField)
+                    return true;
+            }
+
+            return false;
         }
 
         // Returns an error, or null if both catalogs are found.
@@ -479,10 +551,10 @@ namespace Crimedoku.LevelEditor
 
             // Everything that shows names, but not the panel with the text fields.
             ShowPalettes();
-            _mapView.UpdateCells();
             _details.Query<PopupField<int>>().ForEach(popup => popup.SetValueWithoutNotify(popup.value));
             CheckLevel();
             _characterView?.ShowPossibleCells(_check);
+            ShowHighlights();
             RefreshButtons();
         }
 
@@ -620,17 +692,20 @@ namespace Crimedoku.LevelEditor
             int[] cell = LevelCharacters.FindCell(level, character.Id);
             string place = cell != null ? $"({string.Join(", ", cell)})" : "(no cell)";
 
+            // A character with a cell in the solution has green text,
+            // so the author sees at once who is still not placed.
             return new PaletteItem<int>(
                 character.Id,
                 $"{LevelNames.OfCharacter(level, character.Id)} {place}",
-                character.Role == CharacterRole.Victim ? VictimColor : SuspectColor);
+                character.Role == CharacterRole.Victim ? VictimColor : SuspectColor,
+                cell != null ? PlacedCharacterTextColor : Color.white);
         }
 
-        // The crosses on the map are only for the characters, so the map changes too.
+        // The crosses and the yellow frames on the map are only for the characters, so the map changes too.
         private void ChangeMode()
         {
             ShowDetails();
-            _mapView.UpdateCells();
+            ShowHighlights();
         }
 
         private bool HasCross(int x, int y)
@@ -686,6 +761,27 @@ namespace Crimedoku.LevelEditor
                 _details.Add(_characterView);
                 _characterView.ShowPossibleCells(_check);
             }
+
+            // Another character was chosen: its yellow frames are different.
+            ShowHighlights();
+        }
+
+        // Pink frames: the cells where two solutions are different (only after the solver found them).
+        // Yellow frames: where the chosen character can stand by its own clues (only in the mode of characters).
+        private void ShowHighlights()
+        {
+            IReadOnlyList<GridPosition> possibleCells = Array.Empty<GridPosition>();
+
+            if (_check != null && _modes.SelectedKey == EditorMode.Characters && _characters.HasSelection)
+                possibleCells = _check.FindPossibleCells(_characters.SelectedKey);
+
+            UniquenessResult result = _checkView.Result;
+            IReadOnlyList<GridPosition> otherSolutionCells = result != null
+                ? SolverReport.FindDifferentCells(result)
+                : Array.Empty<GridPosition>();
+
+            _highlights = new MapHighlights(possibleCells, otherSolutionCells);
+            _mapView.UpdateCells();
         }
 
         // Call it before ShowDetails: the panel of a character uses the result.

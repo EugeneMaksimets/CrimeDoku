@@ -57,6 +57,7 @@ namespace Crimedoku.LevelEditor
             {
                 _buttons[item.Key].text = item.Text;
                 _buttons[item.Key].style.backgroundColor = item.Color;
+                _buttons[item.Key].style.color = item.TextColor;
             }
 
             if (_keys.Count == 0)
@@ -92,8 +93,6 @@ namespace Crimedoku.LevelEditor
                     Select(key);
                     Clicked?.Invoke();
                 });
-
-                button.style.color = Color.white;
 
                 // Every button has a frame, but only the chosen one is visible.
                 // If we added it only there, the buttons would move on every click.

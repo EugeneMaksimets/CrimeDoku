@@ -6,7 +6,8 @@ namespace Crimedoku.LevelEditor
 {
     /// <summary>
     /// Draws the map of a level: one colour for each room, and in every cell the room id,
-    /// the object type and [the character of the solution]. The North is on top, like in the file.
+    /// the object type (bold green or red: can a character stand on it) and [the character of the solution]
+    /// in bold blue. The North is on top, like in the file.
     /// The numbers of columns and rows are the same as in the errors of LevelValidator.
     /// It also tells what the mouse does on the map, but it never changes the level:
     /// the window decides what a stroke means (see IMapBrush).
@@ -23,6 +24,19 @@ namespace Crimedoku.LevelEditor
         public const string CellClass = "level-map-cell";
 
         private static readonly Color EmptyCellColor = new Color(0.25f, 0.25f, 0.25f);
+
+        // The frames of CellHighlight. Yellow and pink are not room colours, so they are seen on every room.
+        public static readonly Color PossibleCellColor = new Color(1f, 0.85f, 0.2f);
+        public static readonly Color OtherSolutionColor = new Color(1f, 0.3f, 0.8f);
+        private const float HighlightWidth = 3f;
+
+        // Light blue: no room has such a light colour (see RoomColors), so the text is seen on all of them.
+        private const string CharacterColor = "#8FD3FF";
+
+        // Objects: green = a character can stand on it, red = nobody can stand there.
+        // The same meaning as the colours of the object palette, but light, to be read on the rooms.
+        private const string StandObjectColor = "#9CFF9C";
+        private const string BlockedObjectColor = "#FF8A8A";
 
         private readonly ScrollView _scrollView;
 
@@ -46,6 +60,14 @@ namespace Crimedoku.LevelEditor
         // The view asks it for every cell (x, y): must it have a cross? null = no crosses.
         // The window knows the answer, because it depends on the mode of the editor.
         public Func<int, int, bool> HasCross { get; set; }
+
+        // The view asks it for every cell (x, y): which frame must it have? null = no frames.
+        public Func<int, int, CellHighlight> GetHighlight { get; set; }
+
+        // The view asks it for every object type on the map: can a character stand on it?
+        // null answer = the type is unknown (a mistake in the file), then the text has no colour.
+        // null = objects have no colour.
+        public Func<string, bool?> CanStandOn { get; set; }
 
         public LevelMapView()
         {
@@ -117,18 +139,58 @@ namespace Crimedoku.LevelEditor
             string text = hasRoom ? roomId.ToString() : string.Empty;
 
             if (objectTypeId != null)
-                text += $"\n{objectTypeId}";
+                text += $"\n{FormatObject(objectTypeId, CanStandOn?.Invoke(objectTypeId))}";
 
             string characterName = _map.GetCharacterName(x, y);
 
             if (characterName != null)
-                text += $"\n[{characterName}]";
+                text += $"\n{FormatCharacter(characterName)}";
 
             cell.text = text;
             cell.style.backgroundColor = hasRoom ? RoomColors.Get(roomId) : EmptyCellColor;
 
             bool hasCross = HasCross != null && HasCross(x, y);
             _crosses[x, y].style.display = hasCross ? DisplayStyle.Flex : DisplayStyle.None;
+
+            ShowHighlight(cell, GetHighlight != null ? GetHighlight(x, y) : CellHighlight.None);
+        }
+
+        private static void ShowHighlight(VisualElement cell, CellHighlight highlight)
+        {
+            Color color = highlight == CellHighlight.OtherSolution ? OtherSolutionColor : PossibleCellColor;
+            float width = highlight == CellHighlight.None ? 0f : HighlightWidth;
+
+            cell.style.borderTopWidth = width;
+            cell.style.borderBottomWidth = width;
+            cell.style.borderLeftWidth = width;
+            cell.style.borderRightWidth = width;
+            cell.style.borderTopColor = color;
+            cell.style.borderBottomColor = color;
+            cell.style.borderLeftColor = color;
+            cell.style.borderRightColor = color;
+        }
+
+        /// <summary>
+        /// The text of a character in a cell: bold and blue (rich text of UI Toolkit),
+        /// so the author finds the characters among the objects at once.
+        /// </summary>
+        public static string FormatCharacter(string characterName)
+        {
+            return $"<b><color={CharacterColor}>[{characterName}]</color></b>";
+        }
+
+        /// <summary>
+        /// The text of an object in a cell: bold green if a character can stand on it,
+        /// bold red if not, and plain if we do not know the type.
+        /// </summary>
+        public static string FormatObject(string objectTypeId, bool? canStandOn)
+        {
+            if (!canStandOn.HasValue)
+                return objectTypeId;
+
+            string color = canStandOn.Value ? StandObjectColor : BlockedObjectColor;
+
+            return $"<b><color={color}>{objectTypeId}</color></b>";
         }
 
         private VisualElement CreateRow(int y)
@@ -193,6 +255,9 @@ namespace Crimedoku.LevelEditor
             cell.style.unityTextAlign = TextAnchor.MiddleCenter;
             cell.style.whiteSpace = WhiteSpace.Normal;
             cell.style.color = Color.white;
+
+            // On by default, but the character text needs it, so we do not depend on the default.
+            cell.enableRichText = true;
 
             return cell;
         }

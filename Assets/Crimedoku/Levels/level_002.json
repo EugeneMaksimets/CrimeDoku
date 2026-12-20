@@ -178,6 +178,14 @@
       "cells": [
         [0, 2]
       ]
+    },
+    {
+      "id": 21,
+      "type": "coffeeTable",
+      "cells": [
+        [3, 4]
+      ],
+      "look": "coffee_table"
     }
   ],
   "characters": [
@@ -279,11 +287,6 @@
       "objectType": "bench"
     },
     {
-      "type": "nextToObject",
-      "characterId": 5,
-      "objectType": "streetLamp"
-    },
-    {
       "type": "onObject",
       "characterId": 4,
       "objectType": "bed"
@@ -303,9 +306,14 @@
       "characterId": 4
     },
     {
-      "type": "notSameRoomAs",
+      "type": "nextToObject",
       "characterId": 7,
-      "otherCharacterId": 5
+      "objectType": "coffeeTable"
+    },
+    {
+      "type": "nextToObject",
+      "characterId": 5,
+      "objectType": "streetLamp"
     }
   ],
   "solution": [
@@ -323,7 +331,7 @@
     },
     {
       "characterId": 4,
-      "cell": [3, 6]
+      "cell": [4, 6]
     },
     {
       "characterId": 5,
@@ -335,7 +343,7 @@
     },
     {
       "characterId": 7,
-      "cell": [4, 5]
+      "cell": [3, 5]
     },
     {
       "characterId": 8,

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Solving;
 using Crimedoku.Infrastructure.Levels;
@@ -80,7 +82,78 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(1, LevelCheck.Run(_level, ObjectTypes).CountPossibleCells(3));
         }
 
+        [Test]
+        public void FindPossibleCells_StartingCharacter_IsItsCell()
+        {
+            IReadOnlyList<GridPosition> cells = LevelCheck.Run(_level, ObjectTypes).FindPossibleCells(3);
+
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, cells);
+        }
+
+        // The game can not read a character without a name, so nobody knows the cells.
+        [Test]
+        public void FindPossibleCells_LevelCanNotBeRead_IsEmpty()
+        {
+            // Arrange
+            _level.Characters[0].NameKey = "";
+
+            // Act
+            IReadOnlyList<GridPosition> cells = LevelCheck.Run(_level, ObjectTypes).FindPossibleCells(3);
+
+            // Assert
+            CollectionAssert.IsEmpty(cells);
+        }
+
         // ---------- Solver ----------
+
+        [Test]
+        public void FindDifferentCells_OneSolution_IsEmpty()
+        {
+            CollectionAssert.IsEmpty(SolverReport.FindDifferentCells(SolveResult()));
+        }
+
+        // Anna and Victor change places: (0, 1) and (1, 0). Boris stays, so his cell has no frame.
+        [Test]
+        public void FindDifferentCells_TwoSolutions_AreCellsOfCharactersThatMove()
+        {
+            // Arrange
+            _level.Clues.RemoveAll(clue => clue.CharacterId == 2 && clue.Type == "mapSide");
+
+            // Act
+            IReadOnlyList<GridPosition> cells = SolverReport.FindDifferentCells(SolveResult());
+
+            // Assert
+            CollectionAssert.AreEquivalent(
+                new[] { new GridPosition(0, 1), new GridPosition(1, 0) },
+                cells.Distinct());
+        }
+
+        [Test]
+        public void CreateStatusText_OneSolution_HasCheckMark()
+        {
+            Assert.AreEqual("1 solution \u2713", LevelCheckView.CreateStatusText(SolveResult()));
+        }
+
+        [Test]
+        public void CreateStatusText_TwoSolutions_HasCross()
+        {
+            // Arrange
+            _level.Clues.RemoveAll(clue => clue.CharacterId == 2 && clue.Type == "mapSide");
+
+            // Act & Assert
+            Assert.AreEqual("2+ solutions \u2717", LevelCheckView.CreateStatusText(SolveResult()));
+        }
+
+        [Test]
+        public void CreateStatusText_NoSolution_HasCross()
+        {
+            // Arrange
+            _level.Clues[0].RoomId = 1;
+            _level.Clues.Add(new ClueDto { Type = "inRoom", CharacterId = 2, RoomId = 2 });
+
+            // Act & Assert
+            Assert.AreEqual("No solution \u2717", LevelCheckView.CreateStatusText(SolveResult()));
+        }
 
         [Test]
         public void SolverReport_OneSolution_LevelIsReady()
@@ -117,9 +190,12 @@ namespace Crimedoku.Tests.LevelEditor
 
         private string Solve()
         {
-            UniquenessResult result = UniquenessSolver.Solve(LevelCheck.Run(_level, ObjectTypes).Level);
+            return SolverReport.CreateText(_level, SolveResult());
+        }
 
-            return SolverReport.CreateText(_level, result);
+        private UniquenessResult SolveResult()
+        {
+            return UniquenessSolver.Solve(LevelCheck.Run(_level, ObjectTypes).Level);
         }
     }
 }

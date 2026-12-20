@@ -33,6 +33,36 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(3, _palette.SelectedKey);
         }
 
+        [Test]
+        public void Show_ItemWithTextColor_ButtonHasIt()
+        {
+            // Act
+            _palette.Show(new[]
+            {
+                new PaletteItem<int>(1, "placed", Color.gray, Color.green),
+                new PaletteItem<int>(2, "not placed", Color.gray)
+            });
+
+            // Assert
+            Button[] buttons = GetButtons().ToArray();
+            Assert.AreEqual(Color.green, buttons[0].style.color.value);
+            Assert.AreEqual(Color.white, buttons[1].style.color.value);
+        }
+
+        // A character is placed after Show: the same button must get the new text colour.
+        [Test]
+        public void Show_SameKeysNewTextColor_ChangesIt()
+        {
+            // Arrange
+            _palette.Show(new[] { new PaletteItem<int>(1, "a", Color.gray) });
+
+            // Act
+            _palette.Show(new[] { new PaletteItem<int>(1, "a", Color.gray, Color.green) });
+
+            // Assert
+            Assert.AreEqual(Color.green, GetButtons().Single().style.color.value);
+        }
+
         // It happens after every Undo: the author must not choose the room again.
         [Test]
         public void Show_NewListHasSelectedItem_KeepsIt()

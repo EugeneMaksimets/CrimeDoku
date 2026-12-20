@@ -58,9 +58,24 @@ namespace Crimedoku.LevelEditor
             if (!count.HasValue)
                 _possibleCells.text = string.Empty;
             else if (count == 1)
-                _possibleCells.text = "These clues leave 1 cell: the player can start here.";
+                _possibleCells.text = "These clues leave 1 cell (yellow frame on the map): the player can start here.";
             else
-                _possibleCells.text = $"These clues alone leave {count} cells.";
+                _possibleCells.text = $"These clues alone leave {count} cells (yellow frames on the map).";
+        }
+
+        // All clues in simple words, one under another, so the author reads them like the player.
+        private void AddPlayerText(LevelDto level, IReadOnlyList<int> indexes)
+        {
+            if (indexes.Count == 0)
+                return;
+
+            string text = string.Join("\n", indexes.Select(index => $"\u2022 {ClueSentences.Describe(level, level.Clues[index])}"));
+
+            Label label = EditorControls.CreateHelp($"As the player reads them:\n{text}");
+            label.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
+            label.style.marginBottom = 6;
+            label.style.opacity = 1f;
+            Add(label);
         }
 
         private void AddClues(LevelDto level, CharacterDto character, ILevelChanger changer)
@@ -82,6 +97,7 @@ namespace Crimedoku.LevelEditor
             Add(EditorControls.CreateHeader(
                 $"Clues: {indexes.Count} (from {LevelValidator.MinCluesPerSuspect} to {LevelValidator.MaxCluesPerSuspect})"));
             Add(_possibleCells);
+            AddPlayerText(level, indexes);
 
             foreach (int index in indexes)
                 Add(new ClueView(level, index, changer));

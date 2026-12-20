@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Clues;
+using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.MapObjects;
 using Crimedoku.Domain.Solving;
@@ -61,12 +62,19 @@ namespace Crimedoku.LevelEditor
         // null = we do not know, because the level can not be read.
         public int? CountPossibleCells(int characterId)
         {
+            return Level != null ? FindPossibleCells(characterId).Count : (int?)null;
+        }
+
+        // The same cells as a list: the editor map puts a frame on them.
+        // Empty if the level can not be read.
+        public IReadOnlyList<GridPosition> FindPossibleCells(int characterId)
+        {
             if (Level == null)
-                return null;
+                return Array.Empty<GridPosition>();
 
             List<Clue> clues = Level.Clues.Where(clue => clue.CharacterId == characterId).ToList();
 
-            return CandidateCells.Find(Level, characterId, clues).Count;
+            return CandidateCells.Find(Level, characterId, clues);
         }
 
         // The validator knows only numbers. We add names, so the author finds the place faster.
