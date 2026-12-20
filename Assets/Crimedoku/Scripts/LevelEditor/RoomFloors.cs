@@ -74,14 +74,32 @@ namespace Crimedoku.LevelEditor
         // The line under the floor picture: what the tone means for the map.
         public static string GetToneHelp(FloorTone tone)
         {
-            return tone == FloorTone.Light
-                ? "Light floor: the grid lines on it are dark."
-                : "Dark floor: the grid lines on it are light.";
+            switch (tone)
+            {
+                case FloorTone.Light:
+                    return "Light floor: the grid lines on it are dark.";
+
+                case FloorTone.Mixed:
+                    return "Mixed floor (dark and light parts): the grid lines on it are gold.";
+
+                default:
+                    return "Dark floor: the grid lines on it are light.";
+            }
         }
 
         private static string GetToneText(FloorTone tone)
         {
-            return tone == FloorTone.Light ? "light" : "dark";
+            switch (tone)
+            {
+                case FloorTone.Light:
+                    return "light";
+
+                case FloorTone.Mixed:
+                    return "mixed";
+
+                default:
+                    return "dark";
+            }
         }
     }
 }

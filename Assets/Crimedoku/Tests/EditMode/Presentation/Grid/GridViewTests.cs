@@ -127,6 +127,33 @@ namespace Crimedoku.Tests.Presentation.Grid
             Assert.AreSame(_grass, GetFloor(0, 1));
         }
 
+        // A chessboard floor: the cells take its two pictures in turn, on the whole map,
+        // so the border of every cell is seen.
+        [Test]
+        public void Show_FloorWithSecondPicture_CellsMakeChessboard()
+        {
+            // Arrange
+            Sprite dark = CreateSprite("dark");
+            SerializedObject serializedCatalog = new SerializedObject(_floorCatalog);
+            SerializedProperty marble = serializedCatalog.FindProperty("_entries").GetArrayElementAtIndex(2);
+            marble.FindPropertyRelative("_secondSprite").objectReferenceValue = dark;
+            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
+
+            LevelData level = new LevelBuilder(2, 2)
+                .WithBackgroundRoom(1)
+                .WithRoomInfos(new RoomInfo(1, "room.1", "marble"))
+                .Build();
+
+            // Act
+            _view.Show(level, _floorCatalog);
+
+            // Assert
+            Assert.AreSame(_marble, GetFloor(0, 0));
+            Assert.AreSame(dark, GetFloor(1, 0));
+            Assert.AreSame(dark, GetFloor(0, 1));
+            Assert.AreSame(_marble, GetFloor(1, 1));
+        }
+
         // A level file without "floor" in a room: the room gets the default floor of the season.
         [Test]
         public void Show_RoomWithoutFloor_HasDefaultFloor()

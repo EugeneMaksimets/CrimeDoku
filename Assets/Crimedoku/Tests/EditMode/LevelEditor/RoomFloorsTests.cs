@@ -137,6 +137,7 @@ namespace Crimedoku.Tests.LevelEditor
         {
             StringAssert.Contains("dark", RoomFloors.GetToneHelp(FloorTone.Light));
             StringAssert.Contains("light", RoomFloors.GetToneHelp(FloorTone.Dark));
+            StringAssert.Contains("gold", RoomFloors.GetToneHelp(FloorTone.Mixed));
         }
 
         // A floor of another era, or a typo in the file: the author must see the mistake.

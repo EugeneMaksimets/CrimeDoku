@@ -12,7 +12,8 @@ namespace Crimedoku.Presentation.Grid
     /// where they cross. Where the lines are is decided by GridLinesLayout,
     /// here we only place and stretch the sprites.
     /// The line of a room depends on the tone of its floor: a light line on a dark floor,
-    /// a dark line on a light floor, so the cells are seen on every floor.
+    /// a dark line on a light floor and a gold line on a mixed floor (the checkerboard),
+    /// so the cells are seen on every floor.
     /// The look (color, sorting layer) is set in the prefabs, the sizes here.
     /// </summary>
     public sealed class GridLinesView : MonoBehaviour
@@ -23,6 +24,11 @@ namespace Crimedoku.Presentation.Grid
 
         [SerializeField]
         private SpriteRenderer _darkLinePrefab;
+
+        // For a floor with dark and light parts: a gold of middle brightness is seen
+        // on the black squares and on the cream ones.
+        [SerializeField]
+        private SpriteRenderer _goldLinePrefab;
 
         // One dot for all floors: it has a dark edge and a gold middle, so it is seen on both tones.
         [SerializeField]
@@ -61,13 +67,30 @@ namespace Crimedoku.Presentation.Grid
                     : new Vector2(_lineWidth, 1f);
 
                 FloorTone tone = floorCatalog.GetTone(GetFloorId(level, line.RoomId));
-                SpriteRenderer prefab = tone == FloorTone.Light ? _darkLinePrefab : _lightLinePrefab;
 
-                Create(prefab, line.Center, size);
+                Create(GetLinePrefab(tone), line.Center, size);
             }
 
             foreach (Vector2 dot in GridLinesLayout.CalculateDots(level.Grid))
                 Create(_dotPrefab, dot, new Vector2(_dotSize, _dotSize));
+        }
+
+        private SpriteRenderer GetLinePrefab(FloorTone tone)
+        {
+            switch (tone)
+            {
+                case FloorTone.Dark:
+                    return _lightLinePrefab;
+
+                case FloorTone.Light:
+                    return _darkLinePrefab;
+
+                case FloorTone.Mixed:
+                    return _goldLinePrefab;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(tone), $"Unknown floor tone {tone}.");
+            }
         }
 
         // null = "no floor of its own": the catalog gives the tone of the default floor,
@@ -85,6 +108,9 @@ namespace Crimedoku.Presentation.Grid
 
             if (_darkLinePrefab == null)
                 throw new InvalidOperationException("Dark Line Prefab is not assigned.");
+
+            if (_goldLinePrefab == null)
+                throw new InvalidOperationException("Gold Line Prefab is not assigned.");
 
             if (_dotPrefab == null)
                 throw new InvalidOperationException("Dot Prefab is not assigned.");

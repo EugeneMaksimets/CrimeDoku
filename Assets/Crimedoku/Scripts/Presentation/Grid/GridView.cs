@@ -49,7 +49,7 @@ namespace Crimedoku.Presentation.Grid
 
                     // Local position: if we move the GridView, the whole map moves with it.
                     cellView.transform.localPosition = new Vector3(x, y, 0f);
-                    cellView.SetFloor(floorCatalog.GetSprite(GetFloorId(level, cell)));
+                    cellView.SetFloor(floorCatalog.GetSprite(GetFloorId(level, cell), x, y));
 
                     _cells.Add(cellView);
                 }

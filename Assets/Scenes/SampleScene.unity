@@ -635,6 +635,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.GridLinesView
   _lightLinePrefab: {fileID: 6120938471029384712, guid: 75a249b061fe4b8b9704188a33e16cba, type: 3}
   _darkLinePrefab: {fileID: 8340958672049586732, guid: d76e75e0008143bc8619e496b98aa49e, type: 3}
+  _goldLinePrefab: {fileID: 5172630948123570412, guid: 869aa801d6724ed1b8bdc62225f1c7b5, type: 3}
   _dotPrefab: {fileID: 7230948572039485722, guid: d26f00361c3e4fd2ac7bc1b071b090eb, type: 3}
   _lineWidth: 0.015
   _dotSize: 0.06

@@ -18,8 +18,9 @@ MonoBehaviour:
     _sprite: {fileID: 21300000, guid: 656a324e9cb24a38ae735a2465377027, type: 3}
     _tone: 0
   - _id: checkered
-    _sprite: {fileID: 21300000, guid: 8d9d1f6c614714dd6b8568bc1188f1d4, type: 3}
-    _tone: 1
+    _sprite: {fileID: 21300000, guid: f1b72faedf4545c588c00064b6ff2973, type: 3}
+    _secondSprite: {fileID: 21300000, guid: fee4cad691cb431d96e48769353f1204, type: 3}
+    _tone: 2
   - _id: cream_marble
     _sprite: {fileID: 21300000, guid: 32efe36d8984c419aa16b5078932c73a, type: 3}
     _tone: 1

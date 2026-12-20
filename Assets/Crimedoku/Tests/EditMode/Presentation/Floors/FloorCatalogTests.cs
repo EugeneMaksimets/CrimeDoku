@@ -107,6 +107,52 @@ namespace Crimedoku.Tests.Presentation.Floors
             Assert.AreSame(oak, catalog.GetSprite("oak"));
         }
 
+        // A floor with a second picture is a chessboard: the cells take the pictures in turn.
+        [Test]
+        public void GetSprite_FloorWithSecondPicture_MakesChessboard()
+        {
+            // Arrange
+            Sprite light = CreateSprite("light");
+            Sprite dark = CreateSprite("dark");
+            FloorCatalog catalog = CreateCatalog("oak", ("oak", CreateSprite("oak")), ("checker", light));
+            SetSecondSprite(catalog, "checker", dark);
+
+            // Act & Assert
+            Assert.AreSame(light, catalog.GetSprite("checker", 0, 0));
+            Assert.AreSame(dark, catalog.GetSprite("checker", 1, 0));
+            Assert.AreSame(dark, catalog.GetSprite("checker", 0, 1));
+            Assert.AreSame(light, catalog.GetSprite("checker", 1, 1));
+            Assert.AreSame(light, catalog.GetSprite("checker", 4, 2));
+            Assert.AreSame(dark, catalog.GetSprite("checker", 3, 6));
+        }
+
+        // The preview in the level editor shows the first picture.
+        [Test]
+        public void GetSprite_WithoutPosition_ReturnsFirstPicture()
+        {
+            // Arrange
+            Sprite light = CreateSprite("light");
+            FloorCatalog catalog = CreateCatalog("oak", ("oak", CreateSprite("oak")), ("checker", light));
+            SetSecondSprite(catalog, "checker", CreateSprite("dark"));
+
+            // Act & Assert
+            Assert.AreSame(light, catalog.GetSprite("checker"));
+        }
+
+        // A usual floor has one picture: every cell gets it.
+        [Test]
+        public void GetSprite_FloorWithoutSecondPicture_SameOnEveryCell()
+        {
+            // Arrange
+            Sprite oak = CreateSprite("oak");
+            FloorCatalog catalog = CreateCatalog("oak", ("oak", oak));
+
+            // Act & Assert
+            Assert.AreSame(oak, catalog.GetSprite("oak", 0, 0));
+            Assert.AreSame(oak, catalog.GetSprite("oak", 1, 0));
+            Assert.AreSame(oak, catalog.GetSprite(null, 2, 3));
+        }
+
         [Test]
         public void GetTone_KnownId_ReturnsItsTone()
         {
@@ -155,7 +201,7 @@ namespace Crimedoku.Tests.Presentation.Floors
         public void Catalog_EveryEntryHasIdAndSprite(string path)
         {
             // Arrange
-            List<(string id, Sprite sprite)> entries = ReadEntries(path);
+            List<(string id, Sprite sprite, Sprite second)> entries = ReadEntries(path);
 
             // Assert
             CollectionAssert.IsNotEmpty(entries, "The catalog has no floors.");
@@ -195,31 +241,37 @@ namespace Crimedoku.Tests.Presentation.Floors
             CollectionAssert.Contains(catalog.FloorIds, catalog.DefaultFloorId);
         }
 
-        // One floor picture must cover exactly one cell (1 cell = 1 unit).
-        // It finds a new picture with a wrong Pixels Per Unit.
+        // One floor picture must cover exactly one cell (1 cell = 1 unit), the second picture
+        // of a chessboard floor too. It finds a new picture with a wrong Pixels Per Unit.
         [TestCaseSource(nameof(GetCatalogPaths))]
         public void Catalog_EverySpriteIsOneCell(string path)
         {
-            foreach ((string id, Sprite sprite) in ReadEntries(path).Where(entry => entry.sprite != null))
+            foreach ((string id, Sprite sprite, Sprite second) in ReadEntries(path))
             {
-                Vector3 size = sprite.bounds.size;
+                foreach (Sprite picture in new[] { sprite, second }.Where(item => item != null))
+                {
+                    Vector3 size = picture.bounds.size;
 
-                Assert.AreEqual(1f, size.x, Tolerance, $"Floor '{id}' is {size.x} units wide.");
-                Assert.AreEqual(1f, size.y, Tolerance, $"Floor '{id}' is {size.y} units high.");
+                    Assert.AreEqual(1f, size.x, Tolerance, $"Floor '{id}' ({picture.name}) is {size.x} units wide.");
+                    Assert.AreEqual(1f, size.y, Tolerance, $"Floor '{id}' ({picture.name}) is {size.y} units high.");
+                }
             }
         }
 
         // The tone is set by hand, so it is easy to forget it for a new floor
         // (a new line in the Inspector gets Dark). A clearly dark picture must be Dark,
-        // a clearly light one Light. A floor in the middle (the checkerboard) can be both.
+        // a clearly light one Light. A floor in the middle (the checkerboard) can be any tone.
+        // A chessboard floor is seen as both pictures together, so we take their middle.
         [TestCaseSource(nameof(GetCatalogPaths))]
         public void Catalog_ToneMatchesBrightnessOfPicture(string path)
         {
             FloorCatalog catalog = AssetDatabase.LoadAssetAtPath<FloorCatalog>(path);
 
-            foreach ((string id, Sprite sprite) in ReadEntries(path).Where(entry => entry.sprite != null))
+            foreach ((string id, Sprite sprite, Sprite second) in ReadEntries(path).Where(entry => entry.sprite != null))
             {
-                float brightness = GetBrightness(sprite);
+                float brightness = second != null
+                    ? (GetBrightness(sprite) + GetBrightness(second)) / 2f
+                    : GetBrightness(sprite);
 
                 if (brightness < DarkBrightness)
                     Assert.AreEqual(FloorTone.Dark, catalog.GetTone(id), $"Floor '{id}' is dark ({brightness:0.00}).");
@@ -250,6 +302,22 @@ namespace Crimedoku.Tests.Presentation.Floors
             return (float)(sum / pixels.Length / 255.0);
         }
 
+        private static void SetSecondSprite(FloorCatalog catalog, string id, Sprite sprite)
+        {
+            SerializedObject serializedCatalog = new SerializedObject(catalog);
+            SerializedProperty list = serializedCatalog.FindProperty("_entries");
+
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+
+                if (entry.FindPropertyRelative("_id").stringValue == id)
+                    entry.FindPropertyRelative("_secondSprite").objectReferenceValue = sprite;
+            }
+
+            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void SetTone(FloorCatalog catalog, string id, FloorTone tone)
         {
             SerializedObject serializedCatalog = new SerializedObject(catalog);
@@ -275,20 +343,22 @@ namespace Crimedoku.Tests.Presentation.Floors
         }
 
         // The entries as they are saved, with the broken ones: FloorIds skips them.
-        private static List<(string id, Sprite sprite)> ReadEntries(string path)
+        // second is the picture of every second cell of a chessboard floor, or null.
+        private static List<(string id, Sprite sprite, Sprite second)> ReadEntries(string path)
         {
             FloorCatalog catalog = AssetDatabase.LoadAssetAtPath<FloorCatalog>(path);
             Assert.IsTrue(catalog != null, $"There is no FloorCatalog at {path}.");
 
             SerializedProperty entries = new SerializedObject(catalog).FindProperty("_entries");
-            List<(string id, Sprite sprite)> result = new List<(string id, Sprite sprite)>();
+            List<(string id, Sprite sprite, Sprite second)> result = new List<(string id, Sprite sprite, Sprite second)>();
 
             for (int i = 0; i < entries.arraySize; i++)
             {
                 SerializedProperty entry = entries.GetArrayElementAtIndex(i);
                 result.Add((
                     entry.FindPropertyRelative("_id").stringValue,
-                    entry.FindPropertyRelative("_sprite").objectReferenceValue as Sprite));
+                    entry.FindPropertyRelative("_sprite").objectReferenceValue as Sprite,
+                    entry.FindPropertyRelative("_secondSprite").objectReferenceValue as Sprite));
             }
 
             return result;

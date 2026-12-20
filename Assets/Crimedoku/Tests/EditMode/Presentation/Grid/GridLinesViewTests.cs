@@ -26,6 +26,7 @@ namespace Crimedoku.Tests.Presentation.Grid
     {
         private const string LightLinePrefabPath = "Assets/Crimedoku/Prefabs/GridLineLight.prefab";
         private const string DarkLinePrefabPath = "Assets/Crimedoku/Prefabs/GridLineDark.prefab";
+        private const string GoldLinePrefabPath = "Assets/Crimedoku/Prefabs/GridLineGold.prefab";
         private const string DotPrefabPath = "Assets/Crimedoku/Prefabs/GridLineDot.prefab";
         private const string CellPrefabPath = "Assets/Crimedoku/Prefabs/GridCell.prefab";
         private const string ShadowPrefabPath = "Assets/Crimedoku/Prefabs/ObjectShadow.prefab";
@@ -39,7 +40,7 @@ namespace Crimedoku.Tests.Presentation.Grid
 
         private GridLinesView _view;
 
-        // "oak" is dark and the default floor, "marble" is light.
+        // "oak" is dark and the default floor, "marble" is light, "checker" is mixed.
         private FloorCatalog _catalog;
 
         [SetUp]
@@ -52,12 +53,13 @@ namespace Crimedoku.Tests.Presentation.Grid
             SerializedObject serializedView = new SerializedObject(_view);
             serializedView.FindProperty("_lightLinePrefab").objectReferenceValue = LoadPrefab(LightLinePrefabPath);
             serializedView.FindProperty("_darkLinePrefab").objectReferenceValue = LoadPrefab(DarkLinePrefabPath);
+            serializedView.FindProperty("_goldLinePrefab").objectReferenceValue = LoadPrefab(GoldLinePrefabPath);
             serializedView.FindProperty("_dotPrefab").objectReferenceValue = LoadPrefab(DotPrefabPath);
             serializedView.FindProperty("_lineWidth").floatValue = LineWidth;
             serializedView.FindProperty("_dotSize").floatValue = DotSize;
             serializedView.ApplyModifiedPropertiesWithoutUndo();
 
-            _catalog = CreateCatalog("oak", ("oak", FloorTone.Dark), ("marble", FloorTone.Light));
+            _catalog = CreateCatalog("oak", ("oak", FloorTone.Dark), ("marble", FloorTone.Light), ("checker", FloorTone.Mixed));
         }
 
         [TearDown]
@@ -122,6 +124,24 @@ namespace Crimedoku.Tests.Presentation.Grid
             Assert.AreEqual(LoadPrefab(DarkLinePrefabPath).color, GetRendererAt(new Vector2(2.5f, 0f)).color);
         }
 
+        // On a checkerboard a dark line disappears on the black squares and a light line
+        // on the cream ones, so a mixed floor gets the gold line.
+        [Test]
+        public void Show_MixedFloor_GetsGoldLine()
+        {
+            // Arrange
+            LevelData level = new LevelBuilder(2, 1)
+                .WithBackgroundRoom(1)
+                .WithRoomInfos(new RoomInfo(1, "room.kitchen", "checker"))
+                .Build();
+
+            // Act
+            _view.Show(level, _catalog);
+
+            // Assert
+            Assert.AreEqual(LoadPrefab(GoldLinePrefabPath).color, GetRendererAt(new Vector2(0.5f, 0f)).color);
+        }
+
         // A room without its own floor shows the default floor, so it gets the tone of that floor.
         [Test]
         public void Show_RoomWithoutFloor_GetsLineOfDefaultFloor()
@@ -161,6 +181,7 @@ namespace Crimedoku.Tests.Presentation.Grid
 
         [TestCase("_lightLinePrefab", "Light Line Prefab")]
         [TestCase("_darkLinePrefab", "Dark Line Prefab")]
+        [TestCase("_goldLinePrefab", "Gold Line Prefab")]
         [TestCase("_dotPrefab", "Dot Prefab")]
         public void Show_NoPrefab_ThrowsClearMessage(string field, string message)
         {
@@ -194,6 +215,7 @@ namespace Crimedoku.Tests.Presentation.Grid
         // The order is set by hand in several prefabs, so it is easy to break.
         [TestCase(LightLinePrefabPath)]
         [TestCase(DarkLinePrefabPath)]
+        [TestCase(GoldLinePrefabPath)]
         [TestCase(DotPrefabPath)]
         public void Prefab_IsDrawnOverFloorAndUnderShadows(string path)
         {
@@ -210,6 +232,7 @@ namespace Crimedoku.Tests.Presentation.Grid
         // The dot covers the place where two lines cross, so it is drawn after the lines.
         [TestCase(LightLinePrefabPath)]
         [TestCase(DarkLinePrefabPath)]
+        [TestCase(GoldLinePrefabPath)]
         public void DotPrefab_IsDrawnOverLines(string linePath)
         {
             Assert.Greater(GetDrawOrder(LoadPrefab(DotPrefabPath)), GetDrawOrder(LoadPrefab(linePath)));
@@ -225,9 +248,23 @@ namespace Crimedoku.Tests.Presentation.Grid
             Assert.Less(dark, light);
         }
 
+        // The gold line must be seen on the black and on the cream squares,
+        // so its brightness is between the dark and the light line.
+        [Test]
+        public void LinePrefabs_GoldLineIsBetweenDarkAndLight()
+        {
+            float light = LoadPrefab(LightLinePrefabPath).color.grayscale;
+            float dark = LoadPrefab(DarkLinePrefabPath).color.grayscale;
+            float gold = LoadPrefab(GoldLinePrefabPath).color.grayscale;
+
+            Assert.Greater(gold, dark);
+            Assert.Less(gold, light);
+        }
+
         // The scale is the size in units only if the sprite is 1 unit.
         [TestCase(LightLinePrefabPath)]
         [TestCase(DarkLinePrefabPath)]
+        [TestCase(GoldLinePrefabPath)]
         [TestCase(DotPrefabPath)]
         public void Prefab_SpriteIsOneUnit(string path)
         {
