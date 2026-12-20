@@ -383,7 +383,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.GridWallsView
   _wallPrefab: {fileID: 3157968716887300740, guid: 5b894187f28b64e7a9c0d17c515b258b, type: 3}
-  _wallThickness: 0.12
+  _postPrefab: {fileID: 2964518830712004981, guid: 3923d4a275934e739f2dfa32d895302e, type: 3}
+  _wallThickness: 0.15
+  _postSize: 0.21
+  _shadowPrefab: {fileID: 6927502695582610480, guid: 357aa45c93cff414ab5db674b3a0c0c4, type: 3}
+  _shadowColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.45}
+  _shadowOffset: {x: 0.035, y: -0.035}
+  _shadowSpread: 0.02
 --- !u!4 &524388643
 Transform:
   m_ObjectHideFlags: 0
