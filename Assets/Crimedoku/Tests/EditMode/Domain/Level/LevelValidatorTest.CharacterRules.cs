@@ -1,3 +1,4 @@
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Level;
 using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
@@ -341,6 +342,116 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
             AssertHasError(result, LevelValidationError.DuplicateCharacterName(2));
             AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // ---------- Character portraits ----------
+        // Portraits are given in the tests, so it is easy to see which ones repeat.
+
+        [Test]
+        public void Validate_UniqueCharacterPortraits_ReturnsValidResult()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(CreateWithPortraits("lady", "butler", "maid"))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_TwoCharactersWithSamePortrait_ReturnsErrorForSecond()
+        {
+            // Arrange
+            // The first butler keeps the portrait, the second one must get another.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(CreateWithPortraits("lady", "butler", "butler"))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertSingleError(result, LevelValidationError.DuplicateCharacterPortrait(3));
+        }
+
+        [Test]
+        public void Validate_ThreeCharactersWithSamePortrait_ReturnsErrorForEachRepeat()
+        {
+            // Arrange
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(CreateWithPortraits("butler", "butler", "butler"))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.DuplicateCharacterPortrait(2));
+            AssertHasError(result, LevelValidationError.DuplicateCharacterPortrait(3));
+        }
+
+        [Test]
+        public void Validate_PortraitsDifferOnlyInCase_ReturnsValidResult()
+        {
+            // Arrange
+            // Portrait ids are technical ids, so they are compared exactly, like name keys.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(CreateWithPortraits("lady", "Lady", "maid"))
+                .WithSolution(CorrectSolution)
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            AssertValid(result);
+        }
+
+        [Test]
+        public void Validate_SamePortraitAndSolutionError_ReturnsBothErrors()
+        {
+            // Arrange
+            // DuplicateCharacterPortrait is not a blocking error: the solution rules
+            // do not read portraits. Character 3 has no cell in the solution.
+            LevelData level = CreateSolvedLevel()
+                .WithCharacters(CreateWithPortraits("lady", "butler", "butler"))
+                .WithSolution((1, 1, 0), (2, 2, 1))
+                .Build();
+
+            // Act
+            LevelValidationResult result = _validator.Validate(level);
+
+            // Assert
+            Assert.AreEqual(2, result.Errors.Count, "Expected two errors, got:\n" + string.Join("\n", result.Errors));
+            AssertHasError(result, LevelValidationError.DuplicateCharacterPortrait(3));
+            AssertHasError(result, LevelValidationError.CharacterNotInSolution(3));
+        }
+
+        // Character 1 is the victim, the others are suspects; names are different.
+        private static CharacterData[] CreateWithPortraits(params string[] portraitIds)
+        {
+            CharacterData[] characters = new CharacterData[portraitIds.Length];
+
+            for (int i = 0; i < portraitIds.Length; i++)
+            {
+                int id = i + 1;
+                characters[i] = new CharacterData(
+                    id,
+                    $"name.{id}",
+                    "bio",
+                    id == 1 ? CharacterRole.Victim : CharacterRole.Suspect,
+                    portraitIds[i]);
+            }
+
+            return characters;
         }
     }
 }

@@ -17,5 +17,9 @@ namespace Crimedoku.Infrastructure.Levels
         // Localization keys, not the texts.
         public string NameKey { get; set; }
         public string BiographyKey { get; set; }
+
+        // The id of the portrait in the portrait catalog of the season ("butler").
+        // Required, like the other fields: every character must have a face on the screen.
+        public string Portrait { get; set; }
     }
 }

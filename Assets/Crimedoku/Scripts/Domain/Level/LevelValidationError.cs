@@ -229,6 +229,11 @@ namespace Crimedoku.Domain.Level
             return new LevelValidationError(LevelErrorCode.DuplicateCharacterName, characterId: characterId);
         }
 
+        public static LevelValidationError DuplicateCharacterPortrait(int characterId)
+        {
+            return new LevelValidationError(LevelErrorCode.DuplicateCharacterPortrait, characterId: characterId);
+        }
+
         // A clue says "with the victim" or "south of the victim" (Game Concept, rule 30).
         public static LevelValidationError ClueAboutVictim(int clueIndex)
         {
@@ -343,6 +348,7 @@ namespace Crimedoku.Domain.Level
                 LevelErrorCode.SolutionColumnConflict => $"Column {Column} has more than one character in the solution.",
                 LevelErrorCode.VictimNotAloneWithKiller => $"The victim's room {RoomId} has {CharacterCount} characters in the solution, expected {LevelValidator.VictimRoomCharacterCount}.",
                 LevelErrorCode.DuplicateCharacterName => $"Character {CharacterId} has a name that is already used.",
+                LevelErrorCode.DuplicateCharacterPortrait => $"Character {CharacterId} has a portrait that is already used.",
                 LevelErrorCode.ClueAboutVictim => $"Clue {ClueIndex} points at the victim as the other character.",
                 LevelErrorCode.ClueUnknownCharacter => $"Clue {ClueIndex} uses character {CharacterId}, but the level has no such character.",
                 LevelErrorCode.ClueUnknownRoom => $"Clue {ClueIndex} uses room {RoomId}, but the level has no such room.",

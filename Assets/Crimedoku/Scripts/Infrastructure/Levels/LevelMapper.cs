@@ -199,7 +199,7 @@ namespace Crimedoku.Infrastructure.Levels
 
         private static CharacterData CreateCharacter(CharacterDto dto)
         {
-            return new CharacterData(dto.Id, dto.NameKey, dto.BiographyKey, dto.Role);
+            return new CharacterData(dto.Id, dto.NameKey, dto.BiographyKey, dto.Role, dto.Portrait);
         }
 
         // Many items become one Solution, so MapItems does not fit here.
@@ -283,7 +283,8 @@ namespace Crimedoku.Infrastructure.Levels
                 Id = character.Id,
                 Role = character.Role,
                 NameKey = character.NameKey,
-                BiographyKey = character.BiographyKey
+                BiographyKey = character.BiographyKey,
+                Portrait = character.PortraitId
             };
         }
 

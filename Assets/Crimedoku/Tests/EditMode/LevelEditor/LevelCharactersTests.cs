@@ -36,6 +36,29 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual("name.person4", character.NameKey);
         }
 
+        // The test level has master, maid and gardener: the new one gets the first free portrait.
+        [Test]
+        public void Add_SeasonPortraits_GetsFirstFreePortrait()
+        {
+            // Act
+            LevelCharacters.Add(_level, new[] { "master", "maid", "butler", "cook" });
+
+            // Assert
+            Assert.AreEqual("butler", _level.Characters.Last().Portrait);
+        }
+
+        // Without a season there is nothing to choose, but the level must stay correct:
+        // every character gets its own portrait id.
+        [Test]
+        public void Add_NoPortraits_GetsPortraitFromId()
+        {
+            // Act
+            LevelCharacters.Add(_level);
+
+            // Assert
+            Assert.AreEqual("person4", _level.Characters.Last().Portrait);
+        }
+
         // Character 3 has three clues, and one clue of character 2 names it ("south of 3").
         [Test]
         public void Remove_Character_RemovesItsCellAndAllCluesAboutIt()

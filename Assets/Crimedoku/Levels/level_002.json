@@ -193,49 +193,57 @@
       "id": 1,
       "role": "Victim",
       "nameKey": "name.victor",
-      "biographyKey": "bio.victor"
+      "biographyKey": "bio.victor",
+      "portrait": "master"
     },
     {
       "id": 2,
       "role": "Suspect",
       "nameKey": "name.anna",
-      "biographyKey": "bio.anna"
+      "biographyKey": "bio.anna",
+      "portrait": "maid"
     },
     {
       "id": 3,
       "role": "Suspect",
       "nameKey": "name.boris",
-      "biographyKey": "bio.boris"
+      "biographyKey": "bio.boris",
+      "portrait": "gardener"
     },
     {
       "id": 4,
       "role": "Suspect",
       "nameKey": "name.person4",
-      "biographyKey": "bio.person4"
+      "biographyKey": "bio.person4",
+      "portrait": "butler"
     },
     {
       "id": 5,
       "role": "Suspect",
       "nameKey": "name.person5",
-      "biographyKey": "bio.person5"
+      "biographyKey": "bio.person5",
+      "portrait": "cook"
     },
     {
       "id": 6,
       "role": "Suspect",
       "nameKey": "name.person6",
-      "biographyKey": "bio.person6"
+      "biographyKey": "bio.person6",
+      "portrait": "doctor"
     },
     {
       "id": 7,
       "role": "Suspect",
       "nameKey": "name.person7",
-      "biographyKey": "bio.person7"
+      "biographyKey": "bio.person7",
+      "portrait": "heiress"
     },
     {
       "id": 8,
       "role": "Suspect",
       "nameKey": "name.person8",
-      "biographyKey": "bio.person8"
+      "biographyKey": "bio.person8",
+      "portrait": "colonel"
     }
   ],
   "clues": [

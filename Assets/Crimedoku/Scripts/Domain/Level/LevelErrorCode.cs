@@ -45,6 +45,7 @@ namespace Crimedoku.Domain.Level
         VictimHasClue,
         SuspectClueCountOutOfRange,
         NoStartingCharacter,
-        DuplicateClue
+        DuplicateClue,
+        DuplicateCharacterPortrait
     }
 }

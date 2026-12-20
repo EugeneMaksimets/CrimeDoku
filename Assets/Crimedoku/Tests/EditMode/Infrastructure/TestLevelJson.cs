@@ -30,9 +30,9 @@ namespace Crimedoku.Tests.Infrastructure
                 { 'id': 5, 'type': 'sofa', 'cells': [[2, 2], [1, 2]] }
             ],
             'characters': [
-                { 'id': 1, 'role': 'Victim', 'nameKey': 'name.victor', 'biographyKey': 'bio.victor' },
-                { 'id': 2, 'role': 'Suspect', 'nameKey': 'name.anna', 'biographyKey': 'bio.anna' },
-                { 'id': 3, 'role': 'Suspect', 'nameKey': 'name.boris', 'biographyKey': 'bio.boris' }
+                { 'id': 1, 'role': 'Victim', 'nameKey': 'name.victor', 'biographyKey': 'bio.victor', 'portrait': 'master' },
+                { 'id': 2, 'role': 'Suspect', 'nameKey': 'name.anna', 'biographyKey': 'bio.anna', 'portrait': 'maid' },
+                { 'id': 3, 'role': 'Suspect', 'nameKey': 'name.boris', 'biographyKey': 'bio.boris', 'portrait': 'gardener' }
             ],
             'clues': [
                 { 'type': 'inRoom', 'characterId': 2, 'roomId': 2 },

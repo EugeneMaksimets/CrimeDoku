@@ -84,6 +84,7 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual(CharacterRole.Suspect, anna.Role);
             Assert.AreEqual("name.anna", anna.NameKey);
             Assert.AreEqual("bio.anna", anna.BiographyKey);
+            Assert.AreEqual("maid", anna.Portrait);
         }
 
         [Test]
@@ -166,6 +167,7 @@ namespace Crimedoku.Tests.Infrastructure
         [TestCase("characters[0].role")]
         [TestCase("characters[0].nameKey")]
         [TestCase("characters[0].biographyKey")]
+        [TestCase("characters[0].portrait")]
         [TestCase("clues")]
         [TestCase("clues[0].type")]
         [TestCase("clues[0].characterId")]

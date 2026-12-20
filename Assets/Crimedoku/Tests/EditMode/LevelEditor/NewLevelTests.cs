@@ -36,6 +36,28 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(1, level.Characters.Count(item => item.Role == CharacterRole.Victim));
         }
 
+        [Test]
+        public void Create_SeasonPortraits_EveryCharacterGetsOwnPortraitInOrder()
+        {
+            // Act
+            LevelDto level = NewLevel.Create(3, new[] { "lady", "master", "butler", "maid" });
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { "lady", "master", "butler" }, level.Characters.Select(item => item.Portrait));
+        }
+
+        // A short catalog: the last character repeats the first portrait,
+        // and LevelValidator shows it to the author.
+        [Test]
+        public void Create_TooFewPortraits_RepeatsFirstPortrait()
+        {
+            // Act
+            LevelDto level = NewLevel.Create(3, new[] { "lady", "master" });
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { "lady", "master", "lady" }, level.Characters.Select(item => item.Portrait));
+        }
+
         // Every row must be its own array, or painting one cell would paint the whole column.
         [Test]
         public void Create_RowsAreIndependent()

@@ -21,7 +21,15 @@ namespace Crimedoku.Domain.Character
 
         public CharacterRole Role { get; }
 
-        public CharacterData(int id, string nameKey, string biographyKey, CharacterRole role)
+        // The id of the portrait in the portrait catalog of the season, for example "butler".
+        // Required: the player tells the characters apart by their portraits, on the map
+        // and in the hand, so a character without a portrait can not be shown.
+        // Only the pictures use it, the rules of the game never read it.
+        // Domain does not know the catalog, so it does not check that this id exists:
+        // a test checks it for all levels of the game.
+        public string PortraitId { get; }
+
+        public CharacterData(int id, string nameKey, string biographyKey, CharacterRole role, string portraitId)
         {
             if (id <= 0)
                 throw new ArgumentOutOfRangeException(nameof(id), "Character id must be positive");
@@ -37,10 +45,14 @@ namespace Crimedoku.Domain.Character
             if (role == CharacterRole.None || !Enum.IsDefined(typeof(CharacterRole), role))
                 throw new ArgumentOutOfRangeException(nameof(role), "Character must have a real role");
 
+            if (string.IsNullOrWhiteSpace(portraitId))
+                throw new ArgumentException("Portrait id cannot be empty", nameof(portraitId));
+
             Id = id;
             NameKey = nameKey;
             BiographyKey = biographyKey;
             Role = role;
+            PortraitId = portraitId;
         }
     }
 }

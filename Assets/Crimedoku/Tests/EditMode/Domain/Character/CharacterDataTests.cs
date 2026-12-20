@@ -13,7 +13,7 @@ namespace Crimedoku.Tests.Domain.Character
         public void Constructor_ValidId_StoresId(int id)
         {
             // Arrange & Act
-            CharacterData character = new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect);
+            CharacterData character = new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect, "butler");
 
             // Assert
             Assert.AreEqual(id, character.Id);
@@ -26,7 +26,7 @@ namespace Crimedoku.Tests.Domain.Character
             string bioKey = "bio";
 
             // Act
-            CharacterData character = new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect);
+            CharacterData character = new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect, "butler");
 
             // Assert
             Assert.AreEqual(bioKey, character.BiographyKey);
@@ -39,7 +39,7 @@ namespace Crimedoku.Tests.Domain.Character
             string nameKey = "nameKey";
 
             // Act
-            CharacterData character = new CharacterData(1, nameKey, "bio", CharacterRole.Suspect);
+            CharacterData character = new CharacterData(1, nameKey, "bio", CharacterRole.Suspect, "butler");
 
             // Assert
             Assert.AreEqual(nameKey, character.NameKey);
@@ -50,10 +50,20 @@ namespace Crimedoku.Tests.Domain.Character
         public void Constructor_ValidRole_StoresRole(CharacterRole role)
         {
             // Arrange & Act
-            CharacterData character = new CharacterData(1, "nameKey", "bio", role);
+            CharacterData character = new CharacterData(1, "nameKey", "bio", role, "butler");
 
             // Assert
             Assert.AreEqual(role, character.Role);
+        }
+
+        [Test]
+        public void Constructor_ValidPortraitId_StoresPortraitId()
+        {
+            // Act
+            CharacterData character = new CharacterData(1, "nameKey", "bio", CharacterRole.Suspect, "butler");
+
+            // Assert
+            Assert.AreEqual("butler", character.PortraitId);
         }
 
         // ---------- Invalid Character ----------
@@ -63,7 +73,7 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect));
+                () => new CharacterData(id, "nameKey", "bio", CharacterRole.Suspect, "butler"));
 
             // Assert
             Assert.AreEqual("id", exception.ParamName);
@@ -76,7 +86,7 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect));
+                () => new CharacterData(1, "nameKey", bioKey, CharacterRole.Suspect, "butler"));
 
             // Assert
             // Checks that message and param name are not swapped in the constructor.
@@ -90,7 +100,7 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(
-                () => new CharacterData(1, "nameKey", "bio", role));
+                () => new CharacterData(1, "nameKey", "bio", role, "butler"));
 
             // Assert
             Assert.AreEqual("role", exception.ParamName);
@@ -103,10 +113,24 @@ namespace Crimedoku.Tests.Domain.Character
         {
             // Act
             var exception = Assert.Throws<ArgumentException>(
-                () => new CharacterData(1, nameKey, "bio", CharacterRole.Suspect));
+                () => new CharacterData(1, nameKey, "bio", CharacterRole.Suspect, "butler"));
 
             // Assert
             Assert.AreEqual("nameKey", exception.ParamName);
+        }
+
+        // The portrait is required: on the map the player knows a character only by its face.
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase(" ")]
+        public void Constructor_EmptyPortraitId_ThrowsArgumentException(string portraitId)
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(
+                () => new CharacterData(1, "nameKey", "bio", CharacterRole.Suspect, portraitId));
+
+            // Assert
+            Assert.AreEqual("portraitId", exception.ParamName);
         }
     }
 }

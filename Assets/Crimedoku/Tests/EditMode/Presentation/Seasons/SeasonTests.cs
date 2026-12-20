@@ -84,6 +84,7 @@ namespace Crimedoku.Tests.Presentation.Seasons
             Assert.IsTrue(season.LevelCatalog != null, "LevelCatalog is not assigned.");
             Assert.IsTrue(season.FloorCatalog != null, "FloorCatalog is not assigned.");
             Assert.IsTrue(season.ObjectSpriteCatalog != null, "ObjectSpriteCatalog is not assigned.");
+            Assert.IsTrue(season.PortraitCatalog != null, "PortraitCatalog is not assigned.");
         }
 
         // The main rule of the seasons: a level uses only the floors of its own season.
@@ -149,6 +150,30 @@ namespace Crimedoku.Tests.Presentation.Seasons
 
             // Assert
             CollectionAssert.IsEmpty(problems, $"Objects without a picture in {catalog.name}.");
+        }
+
+        // A portrait is required (CharacterData), but Domain does not know the catalog:
+        // a portrait of another season or a typo would show a character without a face.
+        [TestCaseSource(nameof(GetSeasonPaths))]
+        public void Season_EveryCharacterOfItsLevelsHasPortraitInItsCatalog(string path)
+        {
+            // Arrange
+            Season season = LoadSeason(path);
+            Assume.That(season.LevelCatalog != null && season.PortraitCatalog != null,
+                "The season has no catalogs: Season_HasAllCatalogs reports it.");
+
+            HashSet<string> seasonPortraits = new HashSet<string>(season.PortraitCatalog.PortraitIds);
+
+            // Act
+            List<string> wrongPortraits = season.LevelCatalog.Levels
+                .Where(level => level != null)
+                .SelectMany(level => LevelJson.Read(level.text).Characters
+                    .Where(character => !seasonPortraits.Contains(character.Portrait))
+                    .Select(character => $"{level.name}, character {character.Id}: '{character.Portrait}'"))
+                .ToList();
+
+            // Assert
+            CollectionAssert.IsEmpty(wrongPortraits, $"Portraits that are not in {season.PortraitCatalog.name}.");
         }
 
         // ---------- Helpers ----------

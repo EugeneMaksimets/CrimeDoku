@@ -5,7 +5,7 @@ using Crimedoku.Domain.Grid;
 
 namespace Crimedoku.Domain.Level
 {
-    // Part of LevelValidator. Character rules: how many characters, one victim, unique ids and names.
+    // Part of LevelValidator. Character rules: how many characters, one victim, unique ids, names and portraits.
     // The order of all rules is in Validate (LevelValidator.cs).
     public sealed partial class LevelValidator
     {
@@ -68,6 +68,22 @@ namespace Crimedoku.Domain.Level
             {
                 if (!seenNames.Add(character.NameKey))
                     errors.Add(LevelValidationError.DuplicateCharacterName(character.Id));
+            }
+        }
+
+        // Rule: two characters can not have the same portrait.
+        // On the map the player sees only the round portraits of the characters, not their
+        // names, so two people with one face can not be told apart.
+        // The same way as names: one error for each later character with a used portrait,
+        // ids are compared exactly, and it is not a blocking error.
+        private static void ValidateCharacterPortraitsAreUnique(LevelData level, List<LevelValidationError> errors)
+        {
+            HashSet<string> seenPortraits = new HashSet<string>();
+
+            foreach (CharacterData character in level.Characters)
+            {
+                if (!seenPortraits.Add(character.PortraitId))
+                    errors.Add(LevelValidationError.DuplicateCharacterPortrait(character.Id));
             }
         }
     }

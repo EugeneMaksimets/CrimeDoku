@@ -3,19 +3,26 @@ using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
+using Crimedoku.Presentation.Characters;
+using Crimedoku.Presentation.Seasons;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Crimedoku.LevelEditor
 {
     /// <summary>
-    /// The panel of the chosen character: the role, the names and all its clues.
+    /// The panel of the chosen character: the role, the names, the portrait and all its clues.
     /// </summary>
     public sealed class CharacterView : VisualElement
     {
+        private const float PortraitSize = 96f;
+
         private readonly int _characterId;
         private readonly Label _possibleCells;
 
-        public CharacterView(LevelDto level, CharacterDto character, ILevelChanger changer)
+        // season: the season of the level, null if the level is in no season.
+        // Then there are no portraits to choose.
+        public CharacterView(LevelDto level, CharacterDto character, Season season, ILevelChanger changer)
         {
             _characterId = character.Id;
 
@@ -41,6 +48,8 @@ namespace Crimedoku.LevelEditor
                 character.BiographyKey,
                 biographyKey => changer.ChangeText(() => character.BiographyKey = biographyKey)));
 
+            AddPortrait(level, character, season, changer);
+
             Add(new Button(() => changer.Change(() => LevelCharacters.Remove(level, character.Id)))
             {
                 text = "Delete the character and its clues"
@@ -48,6 +57,50 @@ namespace Crimedoku.LevelEditor
 
             _possibleCells = EditorControls.CreateHelp(string.Empty);
             AddClues(level, character, changer);
+        }
+
+        private void AddPortrait(LevelDto level, CharacterDto character, Season season, ILevelChanger changer)
+        {
+            PortraitCatalog catalog = season != null ? season.PortraitCatalog : null;
+            IReadOnlyList<string> choices = CharacterPortraits.GetChoices(catalog, character.Portrait);
+
+            if (choices.Count == 0)
+            {
+                Add(EditorControls.CreateHelp(
+                    "This level is in no season, or its season has no portrait catalog, "
+                    + "so there are no portraits to choose."));
+                return;
+            }
+
+            // A file without a portrait can not be opened (LevelJson), so there is always
+            // a current value here; the popup still needs one of its choices.
+            string current = character.Portrait ?? choices[0];
+
+            Add(EditorControls.CreatePopup(
+                "Portrait",
+                choices,
+                current,
+                choice => CharacterPortraits.GetText(level, character.Id, choice, catalog),
+                choice => changer.Change(() => character.Portrait = choice)));
+
+            if (catalog == null || !catalog.TryGetSprite(character.Portrait, out Sprite sprite))
+            {
+                Add(new HelpBox(
+                    $"The portrait '{character.Portrait}' is not in the season. Choose another one.",
+                    HelpBoxMessageType.Error));
+                return;
+            }
+
+            Image preview = new Image
+            {
+                sprite = sprite,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+
+            preview.style.width = PortraitSize;
+            preview.style.height = PortraitSize;
+            preview.style.marginBottom = 4;
+            Add(preview);
         }
 
         // The number changes after every change of the map, so it is not made in the constructor.

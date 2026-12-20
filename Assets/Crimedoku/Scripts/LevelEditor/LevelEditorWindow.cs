@@ -343,6 +343,12 @@ namespace Crimedoku.LevelEditor
             return FindAssets<T>().FirstOrDefault();
         }
 
+        // The portraits a new character can get. null: no season, or no portrait catalog in it.
+        private static IReadOnlyList<string> GetPortraitIds(Season season)
+        {
+            return season != null && season.PortraitCatalog != null ? season.PortraitCatalog.PortraitIds : null;
+        }
+
         // Sorted by path, so the order is the same every time.
         private static IReadOnlyList<T> FindAssets<T>() where T : ScriptableObject
         {
@@ -496,7 +502,10 @@ namespace Crimedoku.LevelEditor
         {
             try
             {
-                LevelDocument.CreateFile(path, NewLevel.Create(size));
+                // A new file is in no catalog yet: it gets the season of the catalog
+                // where "Add to the game" will put it.
+                Season season = LevelSeasons.Find(_seasons, null, _catalog);
+                LevelDocument.CreateFile(path, NewLevel.Create(size, GetPortraitIds(season)));
             }
             catch (Exception exception) when (IsFileProblem(exception))
             {
@@ -578,7 +587,7 @@ namespace Crimedoku.LevelEditor
             else
             {
                 int id = 0;
-                Change(() => id = LevelCharacters.Add(_document.Level));
+                Change(() => id = LevelCharacters.Add(_document.Level, GetPortraitIds(_season)));
                 _characters.Select(id);
             }
 
@@ -757,7 +766,7 @@ namespace Crimedoku.LevelEditor
                 CharacterDto character = level.Characters
                     .First(item => item != null && item.Id == _characters.SelectedKey);
 
-                _characterView = new CharacterView(level, character, this);
+                _characterView = new CharacterView(level, character, _season, this);
                 _details.Add(_characterView);
                 _characterView.ShowPossibleCells(_check);
             }

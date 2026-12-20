@@ -12,6 +12,9 @@ namespace Crimedoku.Tests.Domain.TestUtils
     /// the role are always the same valid values.
     /// The name key is made from the id ("name.1", "name.2"...): LevelValidator reports
     /// two characters with the same name, so different ids must give different names.
+    /// The portrait is made from the id and the name ("portrait.2.name.2"): LevelValidator reports
+    /// a repeated portrait too, and a test about a repeated id or a repeated name
+    /// must not get this error as well.
     /// </summary>
     internal static class TestCharacters
     {
@@ -19,6 +22,7 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // should create CharacterData themselves, so the value is easy to see in the test.
         private const string NameKeyPrefix = "name.";
         private const string DefaultBiographyKey = "bio";
+        private const string PortraitPrefix = "portrait.";
         private const CharacterRole DefaultRole = CharacterRole.Suspect;
 
         public static CharacterData Create(int id)
@@ -29,7 +33,13 @@ namespace Crimedoku.Tests.Domain.TestUtils
         // For tests about names: the name is given, so it is easy to see in the test.
         public static CharacterData Create(int id, string nameKey)
         {
-            return new CharacterData(id, nameKey, DefaultBiographyKey, DefaultRole);
+            return Create(id, nameKey, CreatePortraitId(id, nameKey));
+        }
+
+        // For tests about portraits.
+        public static CharacterData Create(int id, string nameKey, string portraitId)
+        {
+            return new CharacterData(id, nameKey, DefaultBiographyKey, DefaultRole, portraitId);
         }
 
         public static CharacterData CreateVictim(int id)
@@ -39,7 +49,12 @@ namespace Crimedoku.Tests.Domain.TestUtils
 
         public static CharacterData CreateVictim(int id, string nameKey)
         {
-            return new CharacterData(id, nameKey, DefaultBiographyKey, CharacterRole.Victim);
+            return new CharacterData(id, nameKey, DefaultBiographyKey, CharacterRole.Victim, CreatePortraitId(id, nameKey));
+        }
+
+        private static string CreatePortraitId(int id, string nameKey)
+        {
+            return $"{PortraitPrefix}{id}.{nameKey}";
         }
 
         // A correct set of characters for a level: ids 1..count,

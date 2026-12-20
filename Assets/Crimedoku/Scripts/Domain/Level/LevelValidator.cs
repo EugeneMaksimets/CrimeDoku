@@ -130,6 +130,8 @@ namespace Crimedoku.Domain.Level
 
             ValidateCharacterNamesAreUnique(level, errors);
 
+            ValidateCharacterPortraitsAreUnique(level, errors);
+
             // Clue rules. They are not solution rules, so they run even with blocking errors.
             ValidateCluesDoNotPointAtVictim(level, errors);
 

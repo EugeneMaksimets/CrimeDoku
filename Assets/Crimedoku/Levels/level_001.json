@@ -33,19 +33,22 @@
       "id": 1,
       "role": "Victim",
       "nameKey": "name.victor",
-      "biographyKey": "bio.victor"
+      "biographyKey": "bio.victor",
+      "portrait": "master"
     },
     {
       "id": 2,
       "role": "Suspect",
       "nameKey": "name.anna",
-      "biographyKey": "bio.anna"
+      "biographyKey": "bio.anna",
+      "portrait": "maid"
     },
     {
       "id": 3,
       "role": "Suspect",
       "nameKey": "name.boris",
-      "biographyKey": "bio.boris"
+      "biographyKey": "bio.boris",
+      "portrait": "gardener"
     }
   ],
   "clues": [

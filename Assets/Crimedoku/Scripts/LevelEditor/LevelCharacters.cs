@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Infrastructure.Levels;
@@ -12,28 +13,31 @@ namespace Crimedoku.LevelEditor
     {
         // Returns the id of the new character. It is a suspect: there is only one victim,
         // and a new level already has it.
-        public static int Add(LevelDto level)
+        // portraitIds: the portraits of the level's season (null = the level is in no season).
+        // The new character gets one that nobody in the level has yet.
+        public static int Add(LevelDto level, IReadOnlyList<string> portraitIds = null)
         {
             if (level == null)
                 throw new ArgumentNullException(nameof(level));
 
             int id = level.Characters.Where(item => item != null).Select(item => item.Id).Append(0).Max() + 1;
 
-            level.Characters.Add(Create(id, CharacterRole.Suspect));
+            level.Characters.Add(Create(id, CharacterRole.Suspect, CharacterPortraits.FindFree(level, portraitIds, id)));
 
             return id;
         }
 
         // Also for NewLevel, so all new characters look the same.
         // The names are different: two characters with one name are a mistake.
-        public static CharacterDto Create(int id, CharacterRole role)
+        public static CharacterDto Create(int id, CharacterRole role, string portrait)
         {
             return new CharacterDto
             {
                 Id = id,
                 Role = role,
                 NameKey = $"name.person{id}",
-                BiographyKey = $"bio.person{id}"
+                BiographyKey = $"bio.person{id}",
+                Portrait = portrait
             };
         }
 

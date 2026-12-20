@@ -16,7 +16,9 @@ namespace Crimedoku.LevelEditor
     {
         private const string NamePrefix = "level_";
 
-        public static LevelDto Create(int size)
+        // portraitIds: the portraits of the season of the new level (null = no season).
+        // Every character gets its own portrait, in the order of the catalog.
+        public static LevelDto Create(int size, IReadOnlyList<string> portraitIds = null)
         {
             if (size < LevelValidator.MinGridSize || size > LevelValidator.MaxGridSize)
             {
@@ -47,7 +49,8 @@ namespace Crimedoku.LevelEditor
             for (int id = 1; id <= size; id++)
             {
                 CharacterRole role = id == 1 ? CharacterRole.Victim : CharacterRole.Suspect;
-                level.Characters.Add(LevelCharacters.Create(id, role));
+                string portrait = CharacterPortraits.FindFree(level, portraitIds, id);
+                level.Characters.Add(LevelCharacters.Create(id, role, portrait));
             }
 
             return level;

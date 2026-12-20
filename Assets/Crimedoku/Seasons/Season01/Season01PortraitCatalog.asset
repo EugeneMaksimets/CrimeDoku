@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8db5cba3c364505ad9be9277dcea28f, type: 3}
+  m_Name: Season01PortraitCatalog
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Characters.PortraitCatalog
+  _entries:
+  - _id: lady
+    _sprite: {fileID: 21300000, guid: 5925c4a4a49949cd92c7d85c8da8f4d1, type: 3}
+  - _id: master
+    _sprite: {fileID: 21300000, guid: 8c40dcbecffc4bc59004a542ee87bd96, type: 3}
+  - _id: butler
+    _sprite: {fileID: 21300000, guid: e8bafc61c28e4b6d9300e45247d4e661, type: 3}
+  - _id: maid
+    _sprite: {fileID: 21300000, guid: 99f9e9d4a9b44dd89ec2a5d387bc7b8b, type: 3}
+  - _id: cook
+    _sprite: {fileID: 21300000, guid: 6e8846e494e548ee9b91c57681436298, type: 3}
+  - _id: gardener
+    _sprite: {fileID: 21300000, guid: 0dbc2c4d59814a69a935d958b03f41e7, type: 3}
+  - _id: doctor
+    _sprite: {fileID: 21300000, guid: be9da8b742e14baab532437f4b1e3366, type: 3}
+  - _id: heiress
+    _sprite: {fileID: 21300000, guid: 2e881eda03be4c4db10ba959b30d6791, type: 3}
+  - _id: nephew
+    _sprite: {fileID: 21300000, guid: 8264bb8cb97140fcae94f5184fcf9dbd, type: 3}
+  - _id: governess
+    _sprite: {fileID: 21300000, guid: 6e982060f2124996a9bebd544ef99a2b, type: 3}
+  - _id: colonel
+    _sprite: {fileID: 21300000, guid: d52561d335c04a028c8e1d3e40bf4c59, type: 3}
+  - _id: actress
+    _sprite: {fileID: 21300000, guid: e81fb4e77cb043889f8449a0b128170f, type: 3}

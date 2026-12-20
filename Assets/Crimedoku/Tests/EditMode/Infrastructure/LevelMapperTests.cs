@@ -165,6 +165,7 @@ namespace Crimedoku.Tests.Infrastructure
             Assert.AreEqual(CharacterRole.Suspect, anna.Role);
             Assert.AreEqual("name.anna", anna.NameKey);
             Assert.AreEqual("bio.anna", anna.BiographyKey);
+            Assert.AreEqual("maid", anna.PortraitId);
         }
 
         // Every kind of clue is tested in ClueRegistryTests. Here: all clues come, in the same order.
@@ -395,6 +396,13 @@ namespace Crimedoku.Tests.Infrastructure
         {
             _dto.Objects[0].Cells = new int[0][];
             AssertFormatErrorFromDomain("objects[0]");
+        }
+
+        [Test]
+        public void ToLevelData_EmptyCharacterPortrait_ThrowsWithPlace()
+        {
+            _dto.Characters[1].Portrait = " ";
+            AssertFormatErrorFromDomain("characters[1]");
         }
 
         [Test]

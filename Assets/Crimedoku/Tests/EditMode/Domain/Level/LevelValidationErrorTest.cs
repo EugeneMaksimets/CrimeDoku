@@ -425,6 +425,28 @@ namespace Crimedoku.Tests.Domain.Level
         }
 
         [Test]
+        public void DuplicateCharacterPortrait_SetsCodeAndCharacterId()
+        {
+            // Act
+            LevelValidationError error = LevelValidationError.DuplicateCharacterPortrait(5);
+
+            // Assert
+            Assert.AreEqual(LevelErrorCode.DuplicateCharacterPortrait, error.Code);
+            Assert.AreEqual(5, error.CharacterId);
+            Assert.IsNull(error.RoomId);
+            Assert.IsNull(error.ObjectId);
+            Assert.IsNull(error.CharacterCount);
+        }
+
+        [Test]
+        public void DuplicateCharacterPortrait_AndDuplicateCharacterName_SameId_AreNotEqual()
+        {
+            Assert.AreNotEqual(
+                LevelValidationError.DuplicateCharacterPortrait(5),
+                LevelValidationError.DuplicateCharacterName(5));
+        }
+
+        [Test]
         public void DuplicateRoomInfo_SetsCodeAndRoomId()
         {
             // Act
@@ -615,6 +637,14 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreEqual(
                 "Character 5 has a name that is already used.",
                 LevelValidationError.DuplicateCharacterName(5).ToString());
+        }
+
+        [Test]
+        public void ToString_DuplicateCharacterPortrait_ReturnsReadableText()
+        {
+            Assert.AreEqual(
+                "Character 5 has a portrait that is already used.",
+                LevelValidationError.DuplicateCharacterPortrait(5).ToString());
         }
 
         [Test]
