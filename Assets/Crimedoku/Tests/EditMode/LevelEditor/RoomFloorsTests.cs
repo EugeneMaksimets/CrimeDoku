@@ -25,7 +25,8 @@ namespace Crimedoku.Tests.LevelEditor
         [SetUp]
         public void SetUp()
         {
-            _catalog = CreateCatalog("oak", "oak", "grass");
+            _catalog = CreateCatalog("oak", "oak", "grass", "marble");
+            SetTone(_catalog, "marble", FloorTone.Light);
         }
 
         [TearDown]
@@ -41,7 +42,7 @@ namespace Crimedoku.Tests.LevelEditor
         public void GetChoices_Catalog_DefaultFirstThenFloorsOfCatalog()
         {
             CollectionAssert.AreEqual(
-                new[] { RoomFloors.DefaultChoice, "oak", "grass" },
+                new[] { RoomFloors.DefaultChoice, "oak", "grass", "marble" },
                 RoomFloors.GetChoices(_catalog));
         }
 
@@ -108,23 +109,42 @@ namespace Crimedoku.Tests.LevelEditor
         }
 
         [Test]
-        public void GetText_Default_ShowsDefaultFloorOfCatalog()
+        public void GetText_Default_ShowsDefaultFloorOfCatalogAndItsTone()
         {
-            Assert.AreEqual("Default (oak)", RoomFloors.GetText(RoomFloors.DefaultChoice, _catalog));
+            Assert.AreEqual("Default (oak, dark)", RoomFloors.GetText(RoomFloors.DefaultChoice, _catalog));
         }
 
         [Test]
-        public void GetText_FloorOfCatalog_IsItsId()
+        public void GetText_FloorOfCatalog_IsItsIdAndTone()
         {
-            Assert.AreEqual("grass", RoomFloors.GetText("grass", _catalog));
+            Assert.AreEqual("grass (dark)", RoomFloors.GetText("grass", _catalog));
+            Assert.AreEqual("marble (light)", RoomFloors.GetText("marble", _catalog));
+        }
+
+        // A broken catalog has no default floor, so there is no tone, but the text still works.
+        [Test]
+        public void GetText_DefaultNotInCatalog_ShowsOnlyItsId()
+        {
+            // Arrange
+            FloorCatalog broken = CreateCatalog("stone", "grass");
+
+            // Act & Assert
+            Assert.AreEqual("Default (stone)", RoomFloors.GetText(RoomFloors.DefaultChoice, broken));
+        }
+
+        [Test]
+        public void GetToneHelp_EachTone_SaysWhichGridLines()
+        {
+            StringAssert.Contains("dark", RoomFloors.GetToneHelp(FloorTone.Light));
+            StringAssert.Contains("light", RoomFloors.GetToneHelp(FloorTone.Dark));
         }
 
         // A floor of another era, or a typo in the file: the author must see the mistake.
         [Test]
         public void GetText_FloorNotInCatalog_SaysSo()
         {
-            Assert.AreEqual("marble (not in this season)", RoomFloors.GetText("marble", _catalog));
-            Assert.AreEqual("marble (not in this season)", RoomFloors.GetText("marble", null));
+            Assert.AreEqual("stone (not in this season)", RoomFloors.GetText("stone", _catalog));
+            Assert.AreEqual("stone (not in this season)", RoomFloors.GetText("stone", null));
         }
 
         [Test]
@@ -138,6 +158,22 @@ namespace Crimedoku.Tests.LevelEditor
         {
             Assert.Throws<ArgumentNullException>(() => RoomFloors.GetChoice(null));
             Assert.Throws<ArgumentNullException>(() => RoomFloors.SetChoice(null, "oak"));
+        }
+
+        private static void SetTone(FloorCatalog catalog, string id, FloorTone tone)
+        {
+            SerializedObject serializedCatalog = new SerializedObject(catalog);
+            SerializedProperty list = serializedCatalog.FindProperty("_entries");
+
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+
+                if (entry.FindPropertyRelative("_id").stringValue == id)
+                    entry.FindPropertyRelative("_tone").enumValueIndex = (int)tone;
+            }
+
+            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // The fields are private, so we fill them like the Inspector does.

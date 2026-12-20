@@ -12,43 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f43ab8d9bdb184ce29be0e11a257deb6, type: 3}
   m_Name: Season01FloorCatalog
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Floors.FloorCatalog
-  _defaultFloorId: dark_brown_oak
+  _defaultFloorId: herringbone_walnut
   _entries:
-  - _id: burgundy_marble_gold_ornament
-    _sprite: {fileID: 21300000, guid: f480c5fd1666149c5be023c68fc6c74d, type: 3}
+  - _id: basketweave_walnut
+    _sprite: {fileID: 21300000, guid: 656a324e9cb24a38ae735a2465377027, type: 3}
+    _tone: 0
   - _id: checkered
     _sprite: {fileID: 21300000, guid: 8d9d1f6c614714dd6b8568bc1188f1d4, type: 3}
+    _tone: 1
   - _id: cream_marble
     _sprite: {fileID: 21300000, guid: 32efe36d8984c419aa16b5078932c73a, type: 3}
-  - _id: cream_marble_art_deco_border
-    _sprite: {fileID: 21300000, guid: e7d6a67741c1b4d1fb4231e1ad782ff4, type: 3}
+    _tone: 1
   - _id: cream_marble_gold_veins
     _sprite: {fileID: 21300000, guid: 0114f59263ad741769fb5cc78af75d32, type: 3}
+    _tone: 1
+  - _id: cream_stone_diamond
+    _sprite: {fileID: 21300000, guid: 0c84e6dd99db4feda30508623a28198b, type: 3}
+    _tone: 1
   - _id: dark_brown_oak
     _sprite: {fileID: 21300000, guid: ad5cac1753150422da237be3c3cfb0db, type: 3}
-  - _id: dark_parquet_1
-    _sprite: {fileID: 21300000, guid: 89c624c551d574763bf13f6c78d0c7e4, type: 3}
-  - _id: decorative_oak_tiles_bronze_frame
-    _sprite: {fileID: 21300000, guid: 954a92234617c47ca9cfbcc68baa1f86, type: 3}
-  - _id: gothic_black_marble_gold_mosaic
-    _sprite: {fileID: 21300000, guid: 873f701d7528e4073a9c47da41035c50, type: 3}
+    _tone: 0
+  - _id: gothic_stone
+    _sprite: {fileID: 21300000, guid: ea77f6b3d40646f5aa81fe7baa3aef42, type: 3}
+    _tone: 0
   - _id: grass
     _sprite: {fileID: 21300000, guid: e03ed2ddfa600484ea0691f6907acab3, type: 3}
-  - _id: luxury_wood_tiles_turquoise_river
-    _sprite: {fileID: 21300000, guid: d85749a573e0b47ef99772e7fcca0f44, type: 3}
-  - _id: marble_tiles_gold_ornament
-    _sprite: {fileID: 21300000, guid: d070d71633d3f4b78807833b0c3dde2d, type: 3}
-  - _id: ornamental_marble_tiles_gold_decor
-    _sprite: {fileID: 21300000, guid: bf932d6f8a4304c08bea6507b12e65b2, type: 3}
+    _tone: 0
+  - _id: herringbone_walnut
+    _sprite: {fileID: 21300000, guid: 34849ca6e49d411eb84bae5b12e91b8a, type: 3}
+    _tone: 0
+  - _id: pink_marble
+    _sprite: {fileID: 21300000, guid: 4bf1e5b5127843dbb24f3c8017959cc0, type: 3}
+    _tone: 1
   - _id: rock
     _sprite: {fileID: 21300000, guid: 36b5768bbc68b413ba2c948eb5fbb9a0, type: 3}
-  - _id: tiles_with_gold_accents
-    _sprite: {fileID: 21300000, guid: 83caa181bac724c549457c5b73fdb885, type: 3}
-  - _id: vintage_burgundy_tiles_gold_ornament
-    _sprite: {fileID: 21300000, guid: b0a74ff3fb8254558ad59e6a0087f957, type: 3}
-  - _id: vintage_oak_panel_bronze_frame
-    _sprite: {fileID: 21300000, guid: cfb51939b3d5f4d60b8d759cdd9a2a2e, type: 3}
-  - _id: walnut_turquoise_resin_river
-    _sprite: {fileID: 21300000, guid: 5cdf9c0828b214ff89ef7ec7c645db86, type: 3}
-  - _id: wood_epoxy_gold_inlay
-    _sprite: {fileID: 21300000, guid: df177f46d10cf41bc9078948f6f58fb3, type: 3}
+    _tone: 1
+  - _id: slate_blue_tiles
+    _sprite: {fileID: 21300000, guid: b6635df4a96a499e882746083e2451d9, type: 3}
+    _tone: 0

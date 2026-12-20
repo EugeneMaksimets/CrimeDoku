@@ -49,15 +49,39 @@ namespace Crimedoku.LevelEditor
 
         // The text in the popup. A floor that is not in the catalog is a mistake
         // (a floor of another season, or a typo in the file), so the author must see it.
+        // The tone is in the text, so the author sees it while choosing: two rooms next
+        // to each other are easier to tell apart with floors of different tones.
         public static string GetText(string choice, FloorCatalog catalog)
         {
             if (string.IsNullOrEmpty(choice))
-                return catalog != null ? $"Default ({catalog.DefaultFloorId})" : "Default";
+            {
+                if (catalog == null)
+                    return "Default";
+
+                // A broken catalog without its default floor has no tone to show.
+                // RoomView shows the error, the popup must still work.
+                return catalog.FloorIds.Contains(catalog.DefaultFloorId)
+                    ? $"Default ({catalog.DefaultFloorId}, {GetToneText(catalog.GetTone(null))})"
+                    : $"Default ({catalog.DefaultFloorId})";
+            }
 
             if (catalog == null || !catalog.FloorIds.Contains(choice))
                 return $"{choice} (not in this season)";
 
-            return choice;
+            return $"{choice} ({GetToneText(catalog.GetTone(choice))})";
+        }
+
+        // The line under the floor picture: what the tone means for the map.
+        public static string GetToneHelp(FloorTone tone)
+        {
+            return tone == FloorTone.Light
+                ? "Light floor: the grid lines on it are dark."
+                : "Dark floor: the grid lines on it are light.";
+        }
+
+        private static string GetToneText(FloorTone tone)
+        {
+            return tone == FloorTone.Light ? "light" : "dark";
         }
     }
 }

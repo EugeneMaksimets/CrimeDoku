@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: d85749a573e0b47ef99772e7fcca0f44
+guid: 4bf1e5b5127843dbb24f3c8017959cc0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2106330777912324822
-    second: luxury_wood_tiles_turquoise_river_0
+      213: -8195641792659781465
+    second: pink_marble_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -141,7 +141,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: luxury_wood_tiles_turquoise_river_0
+      name: pink_marble_0
       rect:
         serializedVersion: 2
         x: 0
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6d2bfe4cea03b3d10800000000000000
-      internalID: 2106330777912324822
+      spriteID: 7a80b22463b334e80800000000000000
+      internalID: -8195641792659781465
       vertices: []
       indices: 
       edges: []
@@ -176,7 +176,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      luxury_wood_tiles_turquoise_river_0: 2106330777912324822
+      pink_marble_0: -8195641792659781465
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

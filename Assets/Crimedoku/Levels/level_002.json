@@ -15,7 +15,7 @@
     {
       "id": 1,
       "nameKey": "room.hall",
-      "floor": "cream_marble_art_deco_border"
+      "floor": "cream_stone_diamond"
     },
     {
       "id": 2,
@@ -25,12 +25,12 @@
     {
       "id": 3,
       "nameKey": "room.sleep",
-      "floor": "decorative_oak_tiles_bronze_frame"
+      "floor": "basketweave_walnut"
     },
     {
       "id": 4,
       "nameKey": "room.bathrom2",
-      "floor": "ornamental_marble_tiles_gold_decor"
+      "floor": "pink_marble"
     },
     {
       "id": 5,
@@ -40,7 +40,7 @@
     {
       "id": 6,
       "nameKey": "room.underroom",
-      "floor": "vintage_oak_panel_bronze_frame"
+      "floor": "herringbone_walnut"
     }
   ],
   "objects": [

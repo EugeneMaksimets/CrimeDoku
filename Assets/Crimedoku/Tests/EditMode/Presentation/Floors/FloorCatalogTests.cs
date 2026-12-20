@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Crimedoku.Presentation.Floors;
 using NUnit.Framework;
@@ -19,6 +20,10 @@ namespace Crimedoku.Tests.Presentation.Floors
     public class FloorCatalogTests
     {
         private const float Tolerance = 0.0001f;
+
+        // Brightness from 0 to 1. Between the two numbers a floor can have any tone.
+        private const float DarkBrightness = 0.4f;
+        private const float LightBrightness = 0.6f;
 
         // Things made by a test. Not the real assets: we must never destroy those.
         private readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
@@ -102,6 +107,41 @@ namespace Crimedoku.Tests.Presentation.Floors
             Assert.AreSame(oak, catalog.GetSprite("oak"));
         }
 
+        [Test]
+        public void GetTone_KnownId_ReturnsItsTone()
+        {
+            // Arrange
+            FloorCatalog catalog = CreateCatalog("oak", ("oak", CreateSprite("oak")), ("marble", CreateSprite("marble")));
+            SetTone(catalog, "marble", FloorTone.Light);
+
+            // Act & Assert
+            Assert.AreEqual(FloorTone.Light, catalog.GetTone("marble"));
+            Assert.AreEqual(FloorTone.Dark, catalog.GetTone("oak"));
+        }
+
+        // The tone must belong to the picture that GetSprite gives, so the same default rules.
+        [Test]
+        public void GetTone_NullOrUnknownId_ReturnsToneOfDefaultFloor()
+        {
+            // Arrange
+            FloorCatalog catalog = CreateCatalog("marble", ("oak", CreateSprite("oak")), ("marble", CreateSprite("marble")));
+            SetTone(catalog, "marble", FloorTone.Light);
+
+            // Act & Assert
+            Assert.AreEqual(FloorTone.Light, catalog.GetTone(null));
+            Assert.AreEqual(FloorTone.Light, catalog.GetTone("stone"));
+        }
+
+        [Test]
+        public void GetTone_NoDefaultFloor_Throws()
+        {
+            // Arrange
+            FloorCatalog catalog = CreateCatalog("marble", ("oak", CreateSprite("oak")));
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => catalog.GetTone(null));
+        }
+
         // ---------- The real assets of the game ----------
 
         // Without this test an empty project would pass all the other tests of the assets.
@@ -169,7 +209,62 @@ namespace Crimedoku.Tests.Presentation.Floors
             }
         }
 
+        // The tone is set by hand, so it is easy to forget it for a new floor
+        // (a new line in the Inspector gets Dark). A clearly dark picture must be Dark,
+        // a clearly light one Light. A floor in the middle (the checkerboard) can be both.
+        [TestCaseSource(nameof(GetCatalogPaths))]
+        public void Catalog_ToneMatchesBrightnessOfPicture(string path)
+        {
+            FloorCatalog catalog = AssetDatabase.LoadAssetAtPath<FloorCatalog>(path);
+
+            foreach ((string id, Sprite sprite) in ReadEntries(path).Where(entry => entry.sprite != null))
+            {
+                float brightness = GetBrightness(sprite);
+
+                if (brightness < DarkBrightness)
+                    Assert.AreEqual(FloorTone.Dark, catalog.GetTone(id), $"Floor '{id}' is dark ({brightness:0.00}).");
+
+                if (brightness > LightBrightness)
+                    Assert.AreEqual(FloorTone.Light, catalog.GetTone(id), $"Floor '{id}' is light ({brightness:0.00}).");
+            }
+        }
+
         // ---------- Helpers ----------
+
+        // The average brightness of a picture, from 0 (black) to 1 (white).
+        // The texture of a sprite can not be read (Read/Write is off to save memory),
+        // so we read the PNG file itself.
+        private float GetBrightness(Sprite sprite)
+        {
+            byte[] file = File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite.texture));
+            Texture2D texture = new Texture2D(2, 2);
+            _created.Add(texture);
+            texture.LoadImage(file);
+
+            Color32[] pixels = texture.GetPixels32();
+            double sum = 0;
+
+            foreach (Color32 pixel in pixels)
+                sum += 0.299 * pixel.r + 0.587 * pixel.g + 0.114 * pixel.b;
+
+            return (float)(sum / pixels.Length / 255.0);
+        }
+
+        private static void SetTone(FloorCatalog catalog, string id, FloorTone tone)
+        {
+            SerializedObject serializedCatalog = new SerializedObject(catalog);
+            SerializedProperty list = serializedCatalog.FindProperty("_entries");
+
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+
+                if (entry.FindPropertyRelative("_id").stringValue == id)
+                    entry.FindPropertyRelative("_tone").enumValueIndex = (int)tone;
+            }
+
+            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         // Every FloorCatalog asset in the project: the catalog of a new season is checked at once.
         private static IEnumerable<string> GetCatalogPaths()

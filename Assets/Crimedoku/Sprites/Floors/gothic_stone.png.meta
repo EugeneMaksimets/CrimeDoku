@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: df177f46d10cf41bc9078948f6f58fb3
+guid: ea77f6b3d40646f5aa81fe7baa3aef42
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -529778881874840037
-    second: wood_epoxy_gold_inlay_0
+      213: -8195641792659781465
+    second: gothic_stone_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -141,7 +141,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: wood_epoxy_gold_inlay_0
+      name: gothic_stone_0
       rect:
         serializedVersion: 2
         x: 0
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b16b850f9e8d5a8f0800000000000000
-      internalID: -529778881874840037
+      spriteID: 7a80b22463b334e80800000000000000
+      internalID: -8195641792659781465
       vertices: []
       indices: 
       edges: []
@@ -176,7 +176,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      wood_epoxy_gold_inlay_0: -529778881874840037
+      gothic_stone_0: -8195641792659781465
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

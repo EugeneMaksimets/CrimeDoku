@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Crimedoku.Presentation.Floors
 {
     /// <summary>
-    /// All floor pictures of the game: floor id ("dark_brown_oak") -> sprite.
+    /// All floor pictures of the game: floor id ("dark_brown_oak") -> sprite and tone (dark or light).
     /// A room in a level file has only the id (RoomInfo.FloorId), the picture is here,
     /// so the rules of the game never depend on pictures.
     /// Every season (era) has its own floor catalog, because every era has its own look
@@ -33,8 +33,12 @@ namespace Crimedoku.Presentation.Floors
             [SerializeField]
             private Sprite _sprite;
 
+            [SerializeField]
+            private FloorTone _tone;
+
             public string Id => _id;
             public Sprite Sprite => _sprite;
+            public FloorTone Tone => _tone;
         }
 
         // The id of one of the entries, not a sprite: so every picture is in one place.
@@ -46,7 +50,7 @@ namespace Crimedoku.Presentation.Floors
 
         // Made from _entries on the first call, because GetSprite is called for every cell.
         // Not saved by Unity (a Dictionary is not serialized). null = must be made again.
-        private Dictionary<string, Sprite> _spritesById;
+        private Dictionary<string, Entry> _entriesById;
         private IReadOnlyList<string> _floorIds;
 
         /// <summary>The floor of a room that has no floor of its own.</summary>
@@ -65,7 +69,7 @@ namespace Crimedoku.Presentation.Floors
         // The Inspector changed the list: forget the old lookup, the next call makes a new one.
         private void OnValidate()
         {
-            _spritesById = null;
+            _entriesById = null;
         }
 
         // null or an unknown id -> the default floor. The game must not break because of
@@ -73,13 +77,24 @@ namespace Crimedoku.Presentation.Floors
         // No default floor is a broken catalog, so it is an exception, not an empty cell.
         public Sprite GetSprite(string floorId)
         {
+            return GetEntry(floorId).Sprite;
+        }
+
+        // The same rules as GetSprite, so the tone always belongs to the picture on the screen.
+        public FloorTone GetTone(string floorId)
+        {
+            return GetEntry(floorId).Tone;
+        }
+
+        private Entry GetEntry(string floorId)
+        {
             EnsureLookup();
 
-            if (floorId != null && _spritesById.TryGetValue(floorId, out Sprite sprite))
-                return sprite;
+            if (floorId != null && _entriesById.TryGetValue(floorId, out Entry entry))
+                return entry;
 
-            if (_defaultFloorId != null && _spritesById.TryGetValue(_defaultFloorId, out Sprite defaultSprite))
-                return defaultSprite;
+            if (_defaultFloorId != null && _entriesById.TryGetValue(_defaultFloorId, out Entry defaultEntry))
+                return defaultEntry;
 
             throw new InvalidOperationException(
                 $"The default floor '{_defaultFloorId}' is not in the floor catalog '{name}'.");
@@ -87,10 +102,10 @@ namespace Crimedoku.Presentation.Floors
 
         private void EnsureLookup()
         {
-            if (_spritesById != null)
+            if (_entriesById != null)
                 return;
 
-            Dictionary<string, Sprite> spritesById = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+            Dictionary<string, Entry> entriesById = new Dictionary<string, Entry>(StringComparer.Ordinal);
             List<string> floorIds = new List<string>();
 
             foreach (Entry entry in _entries)
@@ -101,16 +116,16 @@ namespace Crimedoku.Presentation.Floors
                 if (entry == null
                     || string.IsNullOrWhiteSpace(entry.Id)
                     || entry.Sprite == null
-                    || spritesById.ContainsKey(entry.Id))
+                    || entriesById.ContainsKey(entry.Id))
                 {
                     continue;
                 }
 
-                spritesById.Add(entry.Id, entry.Sprite);
+                entriesById.Add(entry.Id, entry);
                 floorIds.Add(entry.Id);
             }
 
-            _spritesById = spritesById;
+            _entriesById = entriesById;
             _floorIds = floorIds.AsReadOnly();
         }
     }

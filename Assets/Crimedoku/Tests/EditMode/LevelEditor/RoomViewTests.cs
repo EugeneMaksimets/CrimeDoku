@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.LevelEditor;
 using Crimedoku.Presentation.Floors;
@@ -59,6 +60,22 @@ namespace Crimedoku.Tests.LevelEditor
 
             // Assert
             Assert.AreSame(_season.FloorCatalog.GetSprite(room.Floor), preview.sprite);
+        }
+
+        // The author sees under the picture if the floor is dark or light.
+        [Test]
+        public void New_RoomWithFloor_ShowsToneOfItsFloor()
+        {
+            // Arrange
+            RoomDto room = _level.Rooms[0];
+            string expected = RoomFloors.GetToneHelp(_season.FloorCatalog.GetTone(room.Floor));
+
+            // Act
+            RoomView view = CreateView(room);
+
+            // Assert
+            Assert.IsTrue(view.Query<Label>().ToList().Any(label => label.text == expected),
+                $"There is no label '{expected}'.");
         }
 
         // The default choice is an empty string: the popup must accept it as its value.

@@ -81,6 +81,8 @@ namespace Crimedoku.LevelEditor
             preview.style.height = PreviewSize;
             preview.style.marginBottom = 4;
             Add(preview);
+
+            Add(EditorControls.CreateHelp(RoomFloors.GetToneHelp(catalog.GetTone(room.Floor))));
         }
     }
 }

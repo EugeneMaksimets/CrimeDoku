@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5cdf9c0828b214ff89ef7ec7c645db86
+guid: 34849ca6e49d411eb84bae5b12e91b8a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6814646866782216050
-    second: walnut_turquoise_resin_river_0
+      213: -8195641792659781465
+    second: herringbone_walnut_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -141,7 +141,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: walnut_turquoise_resin_river_0
+      name: herringbone_walnut_0
       rect:
         serializedVersion: 2
         x: 0
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e80a7bbb7c28d61a0800000000000000
-      internalID: -6814646866782216050
+      spriteID: 7a80b22463b334e80800000000000000
+      internalID: -8195641792659781465
       vertices: []
       indices: 
       edges: []
@@ -176,7 +176,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      walnut_turquoise_resin_river_0: -6814646866782216050
+      herringbone_walnut_0: -8195641792659781465
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

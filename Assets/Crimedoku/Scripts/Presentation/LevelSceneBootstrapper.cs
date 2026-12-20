@@ -16,6 +16,7 @@ namespace Crimedoku.Presentation
     /// The season gives both the level and its pictures, so the level is always drawn
     /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
+    /// GridLinesView draws the cell grid over it,
     /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera. There must be no game rules here.
     /// </summary>
@@ -35,6 +36,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private GridView _gridView;
+
+        [SerializeField]
+        private GridLinesView _gridLinesView;
 
         [SerializeField]
         private MapObjectsView _mapObjectsView;
@@ -76,6 +80,7 @@ namespace Crimedoku.Presentation
             LevelData level = LoadLevel();
 
             _gridView.Show(level, _season.FloorCatalog);
+            _gridLinesView.Show(level, _season.FloorCatalog);
             _mapObjectsView.Show(level, _season.ObjectSpriteCatalog);
             _gridWallsView.Show(level.Grid);
             _roomLightsView.Show(level.Grid);
@@ -103,6 +108,9 @@ namespace Crimedoku.Presentation
 
             if (_gridView == null)
                 throw new InvalidOperationException("GridView is not assigned.");
+
+            if (_gridLinesView == null)
+                throw new InvalidOperationException("GridLinesView is not assigned.");
 
             if (_mapObjectsView == null)
                 throw new InvalidOperationException("MapObjectsView is not assigned.");
