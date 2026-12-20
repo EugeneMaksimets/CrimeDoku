@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Crimedoku.Presentation.Background
 {
     /// <summary>
-    /// Draws the dark stone paving around the house: one tiled sprite that covers
+    /// Draws the plum plaster wall around the house: one tiled sprite that covers
     /// everything the camera sees. Its size and place come from BackgroundLayout.
     /// The background follows the camera, not the map, so it is placed in world units.
     /// </summary>

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Crimedoku.Presentation.Background
 {
     /// <summary>
-    /// Where the soft shadow under the whole house lies on the stone paving.
+    /// Where the soft shadow under the whole house lies on the background around the house.
     /// The house is the whole grid: a correct level has a room in every cell
     /// (LevelValidator), so the shadow is one rectangle.
     /// Like the shadow of an object, it is a little bigger than the house and moved to the right

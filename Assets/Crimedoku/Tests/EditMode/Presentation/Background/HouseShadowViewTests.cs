@@ -12,7 +12,7 @@ namespace Crimedoku.Tests.Presentation.Background
     /// Tests for HouseShadowView with the real prefabs of the game.
     /// The rectangle is tested in HouseShadowLayoutTests; here we check that the view puts
     /// one soft shadow of that size on the scene, with the soft edge it was asked for,
-    /// and that the shadow lies between the paving and the floor.
+    /// and that the shadow lies between the background and the floor.
     /// Showing a second level is not tested: Unity allows Destroy only in Play Mode.
     /// </summary>
     [TestFixture]
@@ -125,7 +125,7 @@ namespace Crimedoku.Tests.Presentation.Background
             StringAssert.Contains("Soft Edge", exception.Message);
         }
 
-        // Paving < shadow < floor: the shadow lies on the paving, and the floor covers
+        // Background < shadow < floor: the shadow lies on the background, and the floor covers
         // its middle. The order is set by hand in several prefabs, so it is easy to break.
         [Test]
         public void ShadowPrefab_IsBetweenPavingAndFloor()

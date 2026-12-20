@@ -20,7 +20,7 @@ namespace Crimedoku.Presentation
     /// GridLinesView draws the cell grid over it,
     /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
-    /// with the stone paving around the house, HouseShadowView puts a soft shadow under the house.
+    /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour

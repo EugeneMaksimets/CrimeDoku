@@ -9,7 +9,7 @@ namespace Crimedoku.Tests.Presentation.Background
     [TestFixture]
     public class BackgroundLayoutTests
     {
-        // The real picture: 1024 px with 512 Pixels Per Unit = 2 x 2 units.
+        // A simple tile of 2 x 2 units. The real picture can have any size: the view reads it from the sprite.
         private static readonly Vector2 TileSize = new Vector2(2f, 2f);
 
         // Float numbers are not exact, so we compare them with a small allowed difference.

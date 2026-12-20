@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Crimedoku.Presentation.Background
 {
     /// <summary>
-    /// Draws a soft dark shadow under the whole house, on the stone paving around it,
+    /// Draws a soft dark shadow under the whole house, on the background around it,
     /// so the house stands on the ground and does not get lost on the dark background.
     /// Where the shadow is comes from HouseShadowLayout; here we only place the sprite.
     /// The floor covers the middle of the shadow, so only its soft edge around the house is seen.
@@ -13,7 +13,7 @@ namespace Crimedoku.Presentation.Background
     public sealed class HouseShadowView : MonoBehaviour
     {
         // A soft rectangle (a 9-slice sprite) on the sorting layer Background,
-        // above the paving (a higher Order in Layer) and under the floor.
+        // above the background (a higher Order in Layer) and under the floor.
         [SerializeField]
         private SpriteRenderer _shadowPrefab;
 

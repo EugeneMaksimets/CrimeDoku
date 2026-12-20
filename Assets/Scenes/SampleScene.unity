@@ -201,6 +201,7 @@ MonoBehaviour:
   _shadowOffset: {x: 0.04, y: -0.03}
   _shadowSpread: 0.09
   _shadowTopCut: 0.4
+  _wallGap: 0
 --- !u!4 &377926634
 Transform:
   m_ObjectHideFlags: 0
@@ -558,6 +559,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Background.BackgroundView
   _backgroundPrefab: {fileID: 1782010431053946762, guid: 0db1287521e11471db631b6702bb4820, type: 3}
+--- !u!1 &1405882761
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1405882762}
+  - component: {fileID: 1405882763}
+  m_Layer: 0
+  m_Name: HouseShadowView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1405882762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405882761}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1405882763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405882761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9633189d1ebb4dbea75d75393d74d898, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Background.HouseShadowView
+  _shadowPrefab: {fileID: 3921874650129384573, guid: 7b26e23b0889471884fa6c5299377a9c, type: 3}
+  _offset: {x: 0.12, y: -0.15}
+  _spread: 0.89
+  _softEdge: 0.68
 --- !u!1 &1599346156
 GameObject:
   m_ObjectHideFlags: 0
@@ -759,54 +808,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1405882761
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1405882762}
-  - component: {fileID: 1405882763}
-  m_Layer: 0
-  m_Name: HouseShadowView
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1405882762
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1405882761}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1405882763
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1405882761}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9633189d1ebb4dbea75d75393d74d898, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Background.HouseShadowView
-  _shadowPrefab: {fileID: 3921874650129384573, guid: 7b26e23b0889471884fa6c5299377a9c, type: 3}
-  _offset: {x: 0.12, y: -0.15}
-  _spread: 0.35
-  _softEdge: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
