@@ -18,7 +18,8 @@ namespace Crimedoku.Presentation
     /// in the style of its own era.
     /// It only connects the parts: LevelLoader makes a LevelData, GridView draws the floor,
     /// GridLinesView draws the cell grid over it,
-    /// MapObjectsView draws the objects, GridWallsView draws the walls, RoomLightsView puts a lamp in every room,
+    /// MapObjectsView draws the objects, GridWallsView draws the walls, NorthWallsView shows the height
+    /// of the north walls with their decorations, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house.
     /// There must be no game rules here.
@@ -36,6 +37,9 @@ namespace Crimedoku.Presentation
         [Header("Presentation")]
         [SerializeField]
         private GridWallsView _gridWallsView;
+
+        [SerializeField]
+        private NorthWallsView _northWallsView;
 
         [SerializeField]
         private BackgroundView _backgroundView;
@@ -92,6 +96,7 @@ namespace Crimedoku.Presentation
             _gridLinesView.Show(level, _season.FloorCatalog);
             _mapObjectsView.Show(level, _season.ObjectSpriteCatalog, _gridWallsView.WallThickness);
             _gridWallsView.Show(level.Grid);
+            _northWallsView.Show(level.Grid, level.Objects);
             _roomLightsView.Show(level.Grid);
             _houseShadowView.Show(level.Grid);
 
@@ -133,6 +138,9 @@ namespace Crimedoku.Presentation
 
             if (_gridWallsView == null)
                 throw new InvalidOperationException("GridWallsView is not assigned.");
+
+            if (_northWallsView == null)
+                throw new InvalidOperationException("NorthWallsView is not assigned.");
 
             if (_roomLightsView == null)
                 throw new InvalidOperationException("RoomLightsView is not assigned.");
