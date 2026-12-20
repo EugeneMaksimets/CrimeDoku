@@ -4,6 +4,7 @@ using Crimedoku.Domain.Level;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Background;
+using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Grid;
 using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
@@ -21,7 +22,8 @@ namespace Crimedoku.Presentation
     /// MapObjectsView draws the objects, GridWallsView draws the walls, NorthWallsView shows the height
     /// of the north walls with their decorations, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
-    /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house.
+    /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
+    /// CharacterTokensView puts the round portraits of the characters on the map.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -58,6 +60,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private RoomLightsView _roomLightsView;
+
+        [SerializeField]
+        private CharacterTokensView _characterTokensView;
 
         [SerializeField]
         private Camera _gameCamera;
@@ -100,6 +105,10 @@ namespace Crimedoku.Presentation
             _roomLightsView.Show(level.Grid);
             _houseShadowView.Show(level.Grid);
 
+            // The solution, not the player: there is no hand and no drag & drop yet.
+            // Later a PlacementState goes here, it is an ICharacterPositions too.
+            _characterTokensView.Show(level, level.Solution, _season.PortraitCatalog);
+
             // The background needs to know what the camera sees, so it goes after FitCamera.
             GridCameraLayout cameraLayout = FitCamera(level.Grid);
             _backgroundView.Show(cameraLayout, _gameCamera.aspect);
@@ -120,6 +129,9 @@ namespace Crimedoku.Presentation
 
             if (_season.ObjectSpriteCatalog == null)
                 throw new InvalidOperationException($"ObjectSpriteCatalog is not assigned in the season '{_season.name}'.");
+
+            if (_season.PortraitCatalog == null)
+                throw new InvalidOperationException($"PortraitCatalog is not assigned in the season '{_season.name}'.");
 
             if (_objectTypeCatalog == null)
                 throw new InvalidOperationException("ObjectTypeCatalog is not assigned.");
@@ -150,6 +162,9 @@ namespace Crimedoku.Presentation
 
             if (_houseShadowView == null)
                 throw new InvalidOperationException("HouseShadowView is not assigned.");
+
+            if (_characterTokensView == null)
+                throw new InvalidOperationException("CharacterTokensView is not assigned.");
         }
 
         private LevelData LoadLevel()

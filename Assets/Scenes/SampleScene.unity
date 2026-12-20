@@ -607,6 +607,62 @@ MonoBehaviour:
   _offset: {x: 0.12, y: -0.15}
   _spread: 0.89
   _softEdge: 0.68
+--- !u!1 &1505882761
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1505882762}
+  - component: {fileID: 1505882763}
+  m_Layer: 0
+  m_Name: NorthWallsView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1505882762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505882761}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1505882763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505882761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6075d2d8ae744012b8ed2f55282aa8e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.NorthWallsView
+  _facePrefab: {fileID: 7121341791541831619, guid: eea45fec78934c019b1d34c713094aeb, type: 3}
+  _faceHeight: 0.35
+  _decorPrefab: {fileID: 5287132367475847900, guid: 55eb1f4c253d486cb43a4824ad13f353, type: 3}
+  _decorSprites:
+  - {fileID: 21300000, guid: 4db7d8bc9b2942818d8d94a1e5bd5141, type: 3}
+  - {fileID: 21300000, guid: b380bd08d97a47868447d0c07aac026b, type: 3}
+  - {fileID: 21300000, guid: 921a6e3fc0974dfb8fdb242f2770a6d9, type: 3}
+  - {fileID: 21300000, guid: f507d1b53c6546fd8de7e636efa0e93a, type: 3}
+  - {fileID: 21300000, guid: 5ae6cc2618a6420298443a6d09d93ae4, type: 3}
+  - {fileID: 21300000, guid: fa54407c97ab48e3a74402a8887f476c, type: 3}
+  _decorHeight: 0.16
+  _decorDrop: 0.16
 --- !u!1 &1599346156
 GameObject:
   m_ObjectHideFlags: 0
@@ -653,6 +709,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1605882761
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1605882762}
+  - component: {fileID: 1605882763}
+  m_Layer: 0
+  m_Name: CharacterTokensView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1605882762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1605882761}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1605882763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1605882761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59bf154417594821bc6e487a7250ffbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Characters.CharacterTokensView
+  _tokenPrefab: {fileID: 3675982274099513508, guid: b7b399869358641c38a7246895a013c0, type: 3}
+  _diameter: 0.8
 --- !u!1 &1844003001
 GameObject:
   m_ObjectHideFlags: 0
@@ -742,6 +844,7 @@ MonoBehaviour:
   _gridLinesView: {fileID: 1844003002}
   _mapObjectsView: {fileID: 377926633}
   _roomLightsView: {fileID: 1599346157}
+  _characterTokensView: {fileID: 1605882763}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
   _levelNumber: 2
@@ -809,62 +912,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1505882761
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1505882762}
-  - component: {fileID: 1505882763}
-  m_Layer: 0
-  m_Name: NorthWallsView
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1505882762
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1505882761}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1505882763
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1505882761}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6075d2d8ae744012b8ed2f55282aa8e5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.NorthWallsView
-  _facePrefab: {fileID: 7121341791541831619, guid: eea45fec78934c019b1d34c713094aeb, type: 3}
-  _faceHeight: 0.35
-  _decorPrefab: {fileID: 5287132367475847900, guid: 55eb1f4c253d486cb43a4824ad13f353, type: 3}
-  _decorSprites:
-  - {fileID: 21300000, guid: 4db7d8bc9b2942818d8d94a1e5bd5141, type: 3}
-  - {fileID: 21300000, guid: b380bd08d97a47868447d0c07aac026b, type: 3}
-  - {fileID: 21300000, guid: 921a6e3fc0974dfb8fdb242f2770a6d9, type: 3}
-  - {fileID: 21300000, guid: f507d1b53c6546fd8de7e636efa0e93a, type: 3}
-  - {fileID: 21300000, guid: 5ae6cc2618a6420298443a6d09d93ae4, type: 3}
-  - {fileID: 21300000, guid: fa54407c97ab48e3a74402a8887f476c, type: 3}
-  _decorHeight: 0.16
-  _decorDrop: 0.16
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -881,3 +928,4 @@ SceneRoots:
   - {fileID: 1320637932}
   - {fileID: 1405882762}
   - {fileID: 1505882762}
+  - {fileID: 1605882762}
