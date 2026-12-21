@@ -351,6 +351,137 @@ namespace Crimedoku.Tests.Presentation.Placement
             AssertStandsAt(2, FreeCell);
         }
 
+        // ---------- Undo ----------
+
+        [Test]
+        public void Undo_AfterTap_CharacterBackInHandAndHandRefreshed()
+        {
+            // Arrange
+            _hand.Select(2);
+            _controller.OnCellTapped(FreeCell);
+
+            // Act
+            bool isUndone = _controller.Undo();
+
+            // Assert
+            Assert.IsTrue(isUndone);
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+            Assert.IsFalse(_hand.Cards[1].IsShownOnMap, "The hand was not refreshed.");
+            Assert.AreEqual(2, _boardChangedCount, "One event for the move and one for the undo.");
+        }
+
+        // A drag is a move like a tap, so the same button takes it back.
+        [Test]
+        public void Undo_AfterDropOnCell_CharacterBackOnOldCell()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _controller.DropOnCell(2, OtherFreeCell);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.IsFalse(_moves.Placement.TryGetCharacterAt(OtherFreeCell, out _), "The new cell is not free.");
+        }
+
+        [Test]
+        public void Undo_AfterDropOnHand_CharacterBackOnMapAndHandRefreshed()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _controller.DropOnHand(2);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.IsTrue(_hand.Cards[1].IsShownOnMap, "The hand was not refreshed.");
+        }
+
+        // The other character took the cell and sent the first one to the hand:
+        // one undo brings both back.
+        [Test]
+        public void Undo_AfterTakingCellOfOther_BothAreBack()
+        {
+            // Arrange
+            _moves.Place(3, FreeCell);
+            _hand.Select(2);
+            _controller.OnCellTapped(FreeCell);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            AssertStandsAt(3, FreeCell);
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+        }
+
+        [Test]
+        public void Undo_TwoMoves_TakesBackOnlyLastOne()
+        {
+            // Arrange
+            _controller.DropOnCell(2, FreeCell);
+            _controller.DropOnCell(3, OtherFreeCell);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.IsTrue(_moves.CanUndo);
+        }
+
+        // The selected card would point to a character that has just moved somewhere else.
+        [Test]
+        public void Undo_SomebodySelected_ClearsSelection()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _hand.Select(3);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            Assert.IsNull(_hand.SelectedCharacterId);
+        }
+
+        [Test]
+        public void Undo_NothingToUndo_ReturnsFalseAndChangesNothing()
+        {
+            // Arrange
+            _hand.Select(2);
+
+            // Act
+            bool isUndone = _controller.Undo();
+
+            // Assert
+            Assert.IsFalse(isUndone);
+            Assert.AreEqual(2, _hand.SelectedCharacterId, "The selection was cleared without a move.");
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // A wrong tap is not a move, so the undo goes past it to the real move.
+        [Test]
+        public void Undo_AfterWrongTap_TakesBackMoveBeforeIt()
+        {
+            // Arrange
+            _controller.DropOnCell(2, FreeCell);
+            _hand.Select(3);
+            _controller.OnCellTapped(new GridPosition(2, 2)); // The table.
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+            Assert.IsFalse(_moves.CanUndo);
+        }
+
         // ---------- Mistakes ----------
 
         // An event without listeners is null, so it needs "?.".

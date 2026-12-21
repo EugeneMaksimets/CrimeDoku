@@ -12,6 +12,7 @@ namespace Crimedoku.Presentation.Placement
     /// Nobody is selected: the tap on a character selects it.
     /// A drag does not look at the selection: the player already holds the character.
     /// The rules of a move (furniture, borders, an occupied cell) are in PlayerMoves.
+    /// Undo takes back the last move, whether it was made by a tap or by a drag.
     /// It does not draw the map, it only says that the board has changed.
     /// </summary>
     public sealed class PlacementController
@@ -66,6 +67,17 @@ namespace Crimedoku.Presentation.Placement
         {
             _playerMoves.ReturnToHand(characterId);
             RefreshViews();
+        }
+
+        // False when there is nothing to undo: then the board and the selection stay as they are.
+        // After an undo nobody is selected, like after any other move.
+        public bool Undo()
+        {
+            if (!_playerMoves.Undo())
+                return false;
+
+            RefreshViews();
+            return true;
         }
 
         private PlaceResult TryPlaceCharacter(int characterId, GridPosition position)

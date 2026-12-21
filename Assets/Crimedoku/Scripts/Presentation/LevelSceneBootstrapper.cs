@@ -7,6 +7,7 @@ using Crimedoku.Domain.Placement;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Background;
+using Crimedoku.Presentation.BottomBar;
 using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Grid;
 using Crimedoku.Presentation.Hand;
@@ -32,7 +33,8 @@ namespace Crimedoku.Presentation
     /// CharacterTokensView puts the round portraits of the characters on the map,
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
-    /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger.
+    /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
+    /// UndoButtonView is the "Undo" button in the bar under the hand.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -82,6 +84,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private DragTokenView _dragTokenView;
+
+        [SerializeField]
+        private UndoButtonView _undoButtonView;
 
         [SerializeField]
         private HandView _handView;
@@ -156,10 +161,30 @@ namespace Crimedoku.Presentation
 
             // After every move the tokens are drawn again. The controller does not know
             // about the tokens, so its tests do not need them.
+            // Every move also changes what can be undone, so the button is updated here too.
             placementController.BoardChanged += () =>
+            {
                 _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
+                _undoButtonView.SetAvailable(moves.CanUndo);
+            };
 
             _mapTapArea.CellTapped += placementController.OnCellTapped;
+
+            _undoButtonView.Init();
+
+            // Not while a character is under the finger: the drop would then make
+            // its move on a board that has changed under it.
+            _undoButtonView.Clicked += () =>
+            {
+                if (dragController.IsDragging)
+                    return;
+
+                placementController.Undo();
+            };
+
+            // BoardChanged comes only after the first move, so the start is set here.
+            // With the solution shown the button is on: those moves can be undone too.
+            _undoButtonView.SetAvailable(moves.CanUndo);
 
             // A drag can start from a token on the map or from a card of the hand.
             // Only the start is different, then both go the same way.
@@ -292,6 +317,9 @@ namespace Crimedoku.Presentation
 
             if (_dragTokenView == null)
                 throw new InvalidOperationException("DragTokenView is not assigned.");
+
+            if (_undoButtonView == null)
+                throw new InvalidOperationException("UndoButtonView is not assigned.");
         }
 
         private LevelData LoadLevel()
