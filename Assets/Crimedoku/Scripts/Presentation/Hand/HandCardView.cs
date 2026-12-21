@@ -43,6 +43,12 @@ namespace Crimedoku.Presentation.Hand
         [SerializeField]
         private GameObject _victimMark;
 
+        // Drops of blood on the frame, on only for the victim. Two pictures (drips from the top,
+        // a splatter on the left end of the name plate), so each can be moved in the prefab without new art.
+        // On the left: the ribbon takes the top-right corner.
+        [SerializeField]
+        private GameObject _victimBlood;
+
         // The card of a character on the map gets darker, but not transparent: through
         // a transparent frame the player would see the corners of the square portrait.
         // Not black: the player must still see who it is, and can select the card.
@@ -65,6 +71,7 @@ namespace Crimedoku.Presentation.Hand
         public bool IsShownSelected => _selection.activeSelf;
         public bool IsShownOnMap { get; private set; }
         public bool IsShownVictim => _victimMark.activeSelf;
+        public bool IsShownVictimBlood => _victimBlood.activeSelf;
         public Sprite Portrait => _portrait.sprite;
         public string NameText => _name.text;
 
@@ -113,6 +120,7 @@ namespace Crimedoku.Presentation.Hand
 
             _selection.SetActive(look.IsSelected);
             _victimMark.SetActive(look.IsVictim);
+            _victimBlood.SetActive(look.IsVictim);
 
             IsShownOnMap = look.IsOnMap;
             Color tint = look.IsOnMap ? _onMapTint : Color.white;
@@ -194,6 +202,9 @@ namespace Crimedoku.Presentation.Hand
 
             if (_victimMark == null)
                 throw new InvalidOperationException($"{name}: Victim Mark is not assigned.");
+
+            if (_victimBlood == null)
+                throw new InvalidOperationException($"{name}: Victim Blood is not assigned.");
         }
     }
 }

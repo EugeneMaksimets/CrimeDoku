@@ -133,6 +133,18 @@ namespace Crimedoku.Tests.Presentation.Hand
             Assert.IsFalse(_view.Cards[2].IsShownVictim);
         }
 
+        [Test]
+        public void Show_AnyLevel_OnlyVictimHasBlood()
+        {
+            // Act
+            _view.Show(_level, new PlacementState(_level), _catalog);
+
+            // Assert
+            Assert.IsTrue(_view.Cards[0].IsShownVictimBlood);
+            Assert.IsFalse(_view.Cards[1].IsShownVictimBlood);
+            Assert.IsFalse(_view.Cards[2].IsShownVictimBlood);
+        }
+
         // The solution puts everybody on the map, so every card is pale, but still there.
         [Test]
         public void Show_Solution_EveryCardIsPale()
