@@ -17,9 +17,9 @@ namespace Crimedoku.Presentation.Hand
         [SerializeField]
         private Button _button;
 
-        // Makes the whole card pale when the character is on the map.
+        // The wood, the oval and the brass plate. It covers the corners of the square portrait.
         [SerializeField]
-        private CanvasGroup _canvasGroup;
+        private Image _frame;
 
         // Behind the frame: the portrait shows through the empty oval of the frame.
         [SerializeField]
@@ -36,16 +36,17 @@ namespace Crimedoku.Presentation.Hand
         [SerializeField]
         private GameObject _victimMark;
 
-        // How visible the card of a character on the map is. Not 0: the player must still
-        // see who it is, and a tap on it will select the person on the map.
-        [SerializeField, Range(0.1f, 1f)]
-        private float _onMapAlpha = 0.45f;
+        // The card of a character on the map gets darker, but not transparent: through
+        // a transparent frame the player would see the corners of the square portrait.
+        // Not black: the player must still see who it is, and can select the card.
+        [SerializeField]
+        private Color _onMapTint = new Color(0.5f, 0.46f, 0.46f);
 
         public int CharacterId { get; private set; }
 
         // What the card shows now, for the tests and for the hand.
         public bool IsShownSelected => _selection.activeSelf;
-        public bool IsShownOnMap => _canvasGroup.alpha < 1f;
+        public bool IsShownOnMap { get; private set; }
         public bool IsShownVictim => _victimMark.activeSelf;
         public Sprite Portrait => _portrait.sprite;
         public string NameText => _name.text;
@@ -76,7 +77,11 @@ namespace Crimedoku.Presentation.Hand
 
             _selection.SetActive(look.IsSelected);
             _victimMark.SetActive(look.IsVictim);
-            _canvasGroup.alpha = look.IsOnMap ? _onMapAlpha : 1f;
+
+            IsShownOnMap = look.IsOnMap;
+            Color tint = look.IsOnMap ? _onMapTint : Color.white;
+            _portrait.color = tint;
+            _frame.color = tint;
         }
 
         private void OnButtonClicked()
@@ -90,8 +95,8 @@ namespace Crimedoku.Presentation.Hand
             if (_button == null)
                 throw new InvalidOperationException($"{name}: Button is not assigned.");
 
-            if (_canvasGroup == null)
-                throw new InvalidOperationException($"{name}: Canvas Group is not assigned.");
+            if (_frame == null)
+                throw new InvalidOperationException($"{name}: Frame is not assigned.");
 
             if (_portrait == null)
                 throw new InvalidOperationException($"{name}: Portrait is not assigned.");

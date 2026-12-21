@@ -141,6 +141,46 @@ namespace Crimedoku.Tests.Presentation.Hand
                 Assert.IsTrue(card.IsShownOnMap, card.name);
         }
 
+        // The frame hides the corners of the square portrait only while it is not transparent,
+        // so a pale card is a darker card.
+        [Test]
+        public void Show_Solution_PaleCardIsDarkerButNotTransparent()
+        {
+            // Act
+            _view.Show(_level, _level.Solution, _catalog);
+
+            // Assert
+            HandCardView card = _view.Cards[1];
+            Image portrait = card.transform.Find("Portrait").GetComponent<Image>();
+            Image frame = card.transform.Find("Frame").GetComponent<Image>();
+
+            Assert.AreEqual(1f, portrait.color.a);
+            Assert.AreEqual(1f, frame.color.a);
+            Assert.Less(portrait.color.grayscale, 1f);
+            Assert.Less(frame.color.grayscale, 1f);
+            Assert.IsTrue(card.GetComponent<CanvasGroup>() == null, "A CanvasGroup makes the frame transparent.");
+        }
+
+        // The character goes back to the hand: the card must get its colors back.
+        [Test]
+        public void Refresh_AfterCharacterReturnsToHand_ItsCardIsBrightAgain()
+        {
+            // Arrange
+            PlacementState placement = new PlacementState(_level);
+            placement.Place(2, new GridPosition(0, 1));
+            _view.Show(_level, placement, _catalog);
+
+            // Act
+            placement.ReturnToHand(2);
+            _view.Refresh(placement);
+
+            // Assert
+            HandCardView card = _view.Cards[1];
+            Assert.IsFalse(card.IsShownOnMap);
+            Assert.AreEqual(Color.white, card.transform.Find("Portrait").GetComponent<Image>().color);
+            Assert.AreEqual(Color.white, card.transform.Find("Frame").GetComponent<Image>().color);
+        }
+
         // ---------- Taps ----------
 
         [Test]

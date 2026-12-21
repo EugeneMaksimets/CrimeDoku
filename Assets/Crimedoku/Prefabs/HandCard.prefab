@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1555768905}
   - component: {fileID: 420170713}
-  - component: {fileID: 1850399375}
   - component: {fileID: 1197490254}
   m_Layer: 5
   m_Name: HandCard
@@ -68,18 +67,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!225 &1850399375
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 200671738}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!114 &1197490254
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93,12 +80,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _button: {fileID: 420170713}
-  _canvasGroup: {fileID: 1850399375}
+  _frame: {fileID: 668823202}
   _portrait: {fileID: 382740568}
   _name: {fileID: 1220283968}
   _selection: {fileID: 251988106}
   _victimMark: {fileID: 1752830342}
-  _onMapAlpha: 0.45
+  _onMapTint: {r: 0.5, g: 0.46, b: 0.46, a: 1}
 --- !u!1 &251988106
 GameObject:
   m_ObjectHideFlags: 0

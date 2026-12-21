@@ -2,6 +2,7 @@ using System;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.Moves;
 using Crimedoku.Domain.Placement;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
@@ -9,8 +10,10 @@ using Crimedoku.Presentation.Background;
 using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Grid;
 using Crimedoku.Presentation.Hand;
+using Crimedoku.Presentation.Input;
 using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
+using Crimedoku.Presentation.Placement;
 using Crimedoku.Presentation.Seasons;
 using UnityEngine;
 
@@ -82,6 +85,9 @@ namespace Crimedoku.Presentation
         [SerializeField]
         private float _horizontalMargin = 0.25f;
 
+        [SerializeField] 
+        private MapTapArea _mapTapArea;
+
         // To look at any level of the season in Play Mode. Later the number will come
         // from the level select menu. From 1, like the player and the level editor count.
         [Header("Testing")]
@@ -120,10 +126,24 @@ namespace Crimedoku.Presentation
             _roomLightsView.Show(level.Grid);
             _houseShadowView.Show(level.Grid);
 
+            // Both views read the same placement state.
+            PlayerMoves moves = new PlayerMoves(level);
+
             // The tokens and the hand read the same positions, so they always agree.
-            ICharacterPositions positions = _showSolution ? level.Solution : new PlacementState(level);
-            _characterTokensView.Show(level, positions, _season.PortraitCatalog);
-            _handView.Show(level, positions, _season.PortraitCatalog);
+            if(_showSolution)
+                ApplySolution(level, moves);
+
+            _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
+            _handView.Show(level, moves.Placement, _season.PortraitCatalog);
+
+            PlacementController controller = new PlacementController(
+                level,
+                moves,
+                _handView,
+                _characterTokensView,
+                _season.PortraitCatalog);
+
+            _mapTapArea.CellTapped += controller.OnCellTapped;
 
             // The background needs to know what the camera sees, so it goes after FitCamera.
             GridCameraLayout cameraLayout = FitCamera(level.Grid);
@@ -184,6 +204,9 @@ namespace Crimedoku.Presentation
 
             if (_handView == null)
                 throw new InvalidOperationException("HandView is not assigned.");
+
+            if (_mapTapArea == null)
+                throw new InvalidOperationException("MapTapArea is not assigned");
         }
 
         private LevelData LoadLevel()
@@ -235,6 +258,22 @@ namespace Crimedoku.Presentation
             _gameCamera.orthographicSize = layout.OrthographicSize;
 
             return layout;
+        }
+
+        private void ApplySolution(LevelData level, PlayerMoves moves)
+        {
+            foreach (int characterId in level.Solution.CharacterIds)
+            {
+                if (!level.Solution.TryGetPosition(characterId, out GridPosition position))
+                    continue;
+
+                PlaceResult result = moves.Place(characterId, position);
+
+                if (result != PlaceResult.Placed)
+                {
+                    throw new InvalidOperationException($"Could not place character {characterId} at solution position {position}.");
+                }
+            }
         }
     }
 }
