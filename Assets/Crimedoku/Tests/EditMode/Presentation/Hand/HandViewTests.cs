@@ -10,6 +10,7 @@ using Crimedoku.Tests.Domain.TestUtils;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -28,6 +29,11 @@ namespace Crimedoku.Tests.Presentation.Hand
     public class HandViewTests
     {
         private const string PrefabPath = "Assets/Crimedoku/Prefabs/HandCard.prefab";
+
+        // Where the finger is put down, and two ways to go from there.
+        private static readonly Vector2 PressPoint = new Vector2(100f, 100f);
+        private static readonly Vector2 Up = new Vector2(0f, 40f);
+        private static readonly Vector2 Left = new Vector2(-40f, 0f);
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -308,6 +314,158 @@ namespace Crimedoku.Tests.Presentation.Hand
             Assert.AreEqual("positions", exception.ParamName);
         }
 
+        // ---------- Drags ----------
+
+        [Test]
+        public void Drag_CardUp_SendsCharacterAndPointsOfScreen()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            DragLog log = ListenToDrags();
+
+            // Act
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up));
+            _view.Cards[1].OnDrag(CreateDrag(new Vector2(5f, 60f)));
+            _view.Cards[1].OnEndDrag(CreateDrag(new Vector2(10f, 90f)));
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2 }, log.Starts);
+            CollectionAssert.AreEqual(new[] { PressPoint + new Vector2(5f, 60f) }, log.Moves);
+            CollectionAssert.AreEqual(new[] { PressPoint + new Vector2(10f, 90f) }, log.Ends);
+        }
+
+        // The card must give the drag to the ScrollRect, or the hand does not scroll any more.
+        [Test]
+        public void Drag_CardSideways_ScrollsHandAndTakesNobody()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            RectTransform content = MakeLongRow();
+            float start = content.anchoredPosition.x;
+            DragLog log = ListenToDrags();
+
+            // Act
+            _view.Cards[1].OnInitializePotentialDrag(CreateDrag(Vector2.zero));
+            _view.Cards[1].OnBeginDrag(CreateDrag(Left));
+            _view.Cards[1].OnDrag(CreateDrag(Left * 2f));
+            float afterDrag = content.anchoredPosition.x;
+            _view.Cards[1].OnEndDrag(CreateDrag(Left * 2f));
+
+            // Assert
+            Assert.Less(afterDrag, start, "The row did not follow the finger.");
+            CollectionAssert.IsEmpty(log.Starts);
+            CollectionAssert.IsEmpty(log.Moves);
+            CollectionAssert.IsEmpty(log.Ends);
+        }
+
+        [Test]
+        public void Drag_CardUp_DoesNotScrollHand()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            RectTransform content = MakeLongRow();
+            float start = content.anchoredPosition.x;
+
+            // Act
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up));
+            _view.Cards[1].OnDrag(CreateDrag(Left * 2f));
+
+            // Assert
+            Assert.AreEqual(start, content.anchoredPosition.x, 0.001f);
+        }
+
+        // The gesture is chosen once: a scroll that turns up is still a scroll.
+        [Test]
+        public void Drag_SidewaysAndThenUp_TakesNobody()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            DragLog log = ListenToDrags();
+
+            // Act
+            _view.Cards[1].OnBeginDrag(CreateDrag(Left));
+            _view.Cards[1].OnDrag(CreateDrag(Up * 3f));
+            _view.Cards[1].OnEndDrag(CreateDrag(Up * 3f));
+
+            // Assert
+            CollectionAssert.IsEmpty(log.Starts);
+            CollectionAssert.IsEmpty(log.Ends);
+        }
+
+        // Without this every scroll of the hand would select the card under the finger.
+        [Test]
+        public void BeginDrag_AnyDirection_TurnsClickOff()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+
+            foreach (Vector2 direction in new[] { Up, Left })
+            {
+                PointerEventData eventData = CreateDrag(direction);
+                eventData.eligibleForClick = true;
+
+                // Act
+                _view.Cards[1].OnBeginDrag(eventData);
+                _view.Cards[1].OnEndDrag(eventData);
+
+                // Assert
+                Assert.IsFalse(eventData.eligibleForClick, direction.ToString());
+            }
+        }
+
+        // Two fingers on two cards: only the first card is taken.
+        [Test]
+        public void Drag_SecondFingerOnOtherCard_IsIgnored()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            DragLog log = ListenToDrags();
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up, 1));
+
+            // Act
+            _view.Cards[2].OnBeginDrag(CreateDrag(Up, 2));
+            _view.Cards[2].OnDrag(CreateDrag(Up, 2));
+            _view.Cards[2].OnEndDrag(CreateDrag(Up, 2));
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2 }, log.Starts);
+            CollectionAssert.IsEmpty(log.Moves);
+            CollectionAssert.IsEmpty(log.Ends);
+        }
+
+        [Test]
+        public void Drag_SecondFingerOnSameCard_IsIgnored()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            DragLog log = ListenToDrags();
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up, 1));
+
+            // Act
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up, 2));
+            _view.Cards[1].OnEndDrag(CreateDrag(Up, 2));
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2 }, log.Starts);
+            CollectionAssert.IsEmpty(log.Ends);
+        }
+
+        [Test]
+        public void Drag_AfterEndOfOldDrag_OtherCardCanBeTaken()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            DragLog log = ListenToDrags();
+            _view.Cards[1].OnBeginDrag(CreateDrag(Up));
+            _view.Cards[1].OnEndDrag(CreateDrag(Up));
+
+            // Act
+            _view.Cards[2].OnBeginDrag(CreateDrag(Up));
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 2, 3 }, log.Starts);
+        }
+
         // ---------- ContainsScreenPoint ----------
 
         // The hand is 200 x 100 with the center in (300, 200).
@@ -414,6 +572,43 @@ namespace Crimedoku.Tests.Presentation.Hand
         private static void Tap(HandCardView card)
         {
             card.GetComponent<Button>().onClick.Invoke();
+        }
+
+        // The data that the EventSystem sends when the finger is "delta" away from the press.
+        private static PointerEventData CreateDrag(Vector2 delta, int pointerId = 1)
+        {
+            return new PointerEventData(null)
+            {
+                pointerId = pointerId,
+                pressPosition = PressPoint,
+                position = PressPoint + delta
+            };
+        }
+
+        // A row that is longer than the hand, so there is something to scroll.
+        private RectTransform MakeLongRow()
+        {
+            RectTransform content = (RectTransform)_view.transform.Find("Content");
+            ((RectTransform)_view.transform).sizeDelta = new Vector2(200f, 100f);
+            content.sizeDelta = new Vector2(2000f, 100f);
+            content.anchoredPosition = Vector2.zero;
+            return content;
+        }
+
+        private sealed class DragLog
+        {
+            public readonly List<int> Starts = new List<int>();
+            public readonly List<Vector2> Moves = new List<Vector2>();
+            public readonly List<Vector2> Ends = new List<Vector2>();
+        }
+
+        private DragLog ListenToDrags()
+        {
+            DragLog log = new DragLog();
+            _view.CardDragStarted += log.Starts.Add;
+            _view.CardDragMoved += log.Moves.Add;
+            _view.CardDragEnded += log.Ends.Add;
+            return log;
         }
 
         private List<int?> ListenToSelection()

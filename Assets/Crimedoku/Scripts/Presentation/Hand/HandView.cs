@@ -15,7 +15,7 @@ namespace Crimedoku.Presentation.Hand
     /// the thumb reaches the buttons more often than the hand.
     /// It keeps which character is selected: a tap on a card selects it, a second tap
     /// on the same card takes the selection off. How every card looks is decided
-    /// in HandCards, here we only make the cards and pass the taps.
+    /// in HandCards, here we only make the cards and pass the taps and drags.
     /// </summary>
     public sealed class HandView : MonoBehaviour
     {
@@ -36,6 +36,10 @@ namespace Crimedoku.Presentation.Hand
         private IReadOnlyList<CharacterData> _characters = Array.Empty<CharacterData>();
         private ICharacterPositions _positions;
 
+        // The card in the finger, null when no card is taken. With two fingers the player could
+        // take two cards, but there is only one place for a dragged character.
+        private HandCardView _draggedCard;
+
         public int? SelectedCharacterId { get; private set; }
 
         // The cards in the order of the hand, for the tests.
@@ -43,6 +47,13 @@ namespace Crimedoku.Presentation.Hand
 
         // A new selected character, or null when nobody is selected.
         public event Action<int?> SelectionChanged;
+
+        // The player has pulled the card of this character up from the hand.
+        public event Action<int> CardDragStarted;
+
+        // The points of the screen, like in MapTapArea.
+        public event Action<Vector2> CardDragMoved;
+        public event Action<Vector2> CardDragEnded;
 
         public void Show(LevelData level, ICharacterPositions positions, PortraitCatalog catalog)
         {
@@ -66,8 +77,11 @@ namespace Crimedoku.Presentation.Hand
             {
                 HandCardView card = Instantiate(_cardPrefab, _content);
                 card.name = $"Card {character.Id} ({character.PortraitId})";
-                card.Init(character.Id, catalog.GetPortrait(character), CharacterNames.ToTemporaryText(character.NameKey));
+                card.Init(character.Id, catalog.GetPortrait(character), CharacterNames.ToTemporaryText(character.NameKey), _scrollRect);
                 card.Clicked += OnCardClicked;
+                card.DragStarted += OnCardDragStarted;
+                card.DragMoved += OnCardDragMoved;
+                card.DragEnded += OnCardDragEnded;
                 _cards.Add(card);
             }
 
@@ -122,6 +136,30 @@ namespace Crimedoku.Presentation.Hand
             Select(SelectedCharacterId == card.CharacterId ? (int?)null : card.CharacterId);
         }
 
+        private void OnCardDragStarted(HandCardView card)
+        {
+            if (_draggedCard != null)
+                return;
+
+            _draggedCard = card;
+            CardDragStarted?.Invoke(card.CharacterId);
+        }
+
+        private void OnCardDragMoved(HandCardView card, Vector2 screenPoint)
+        {
+            if (card == _draggedCard)
+                CardDragMoved?.Invoke(screenPoint);
+        }
+
+        private void OnCardDragEnded(HandCardView card, Vector2 screenPoint)
+        {
+            if (card != _draggedCard)
+                return;
+
+            _draggedCard = null;
+            CardDragEnded?.Invoke(screenPoint);
+        }
+
         private void ShowLooks()
         {
             if (_positions == null)
@@ -161,10 +199,14 @@ namespace Crimedoku.Presentation.Hand
             foreach (HandCardView card in _cards)
             {
                 card.Clicked -= OnCardClicked;
+                card.DragStarted -= OnCardDragStarted;
+                card.DragMoved -= OnCardDragMoved;
+                card.DragEnded -= OnCardDragEnded;
                 Destroy(card.gameObject);
             }
 
             _cards.Clear();
+            _draggedCard = null;
         }
     }
 }

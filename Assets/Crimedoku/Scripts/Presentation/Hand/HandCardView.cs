@@ -1,19 +1,26 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Crimedoku.Presentation.Hand
 {
     /// <summary>
     /// One card of the hand: the portrait in the oval gold frame and the name on the brass plate.
-    /// It only shows what it is told (HandCardLook) and reports a tap; what a tap means
+    /// It only shows what it is told (HandCardLook) and reports a tap and a drag; what they mean
     /// is decided by HandView.
+    /// A drag up takes the card. A drag to the side must scroll the hand, but Unity gives a drag
+    /// only to one object, and the card is closer to the finger than the ScrollRect.
+    /// So the card gives such a drag to the ScrollRect itself.
     /// </summary>
-    public sealed class HandCardView : MonoBehaviour
+    public sealed class HandCardView : MonoBehaviour,
+        IInitializePotentialDragHandler,
+        IBeginDragHandler,
+        IDragHandler,
+        IEndDragHandler
     {
-        // A tap on the card. Inside a ScrollRect a swipe does not count as a tap:
-        // the Button gets no click when the finger moves to scroll the hand.
+        // A tap on the card. After a drag the Button gets no click: see OnBeginDrag.
         [SerializeField]
         private Button _button;
 
@@ -42,6 +49,16 @@ namespace Crimedoku.Presentation.Hand
         [SerializeField]
         private Color _onMapTint = new Color(0.5f, 0.46f, 0.46f);
 
+        // Scrolls the hand. It is outside of the prefab, so HandView gives it in Init.
+        private ScrollRect _scrollRect;
+
+        // The finger that drags now, null when nobody drags. A second finger is ignored.
+        private int? _dragPointerId;
+
+        // true: this drag takes the card, false: it scrolls the hand. Decided once, at the start
+        // of the drag: the finger can turn later, and the card must not jump back into the row.
+        private bool _isTaken;
+
         public int CharacterId { get; private set; }
 
         // What the card shows now, for the tests and for the hand.
@@ -53,16 +70,35 @@ namespace Crimedoku.Presentation.Hand
 
         public event Action<HandCardView> Clicked;
 
+        // Only when the card is taken. A scroll of the hand does not send these events.
+        public event Action<HandCardView> DragStarted;
+
+        // The point of the screen where the finger is now.
+        public event Action<HandCardView, Vector2> DragMoved;
+
+        // The point of the screen where the finger was lifted.
+        public event Action<HandCardView, Vector2> DragEnded;
+
+        // If the card is turned off in the middle of a drag, the end of the drag may never come.
+        private void OnDisable()
+        {
+            _dragPointerId = null;
+        }
+
         // Called once, right after the card is made. Not in Awake: in Edit Mode (tests)
         // Unity does not call Awake for a new copy of a prefab.
-        public void Init(int characterId, Sprite portrait, string displayName)
+        public void Init(int characterId, Sprite portrait, string displayName, ScrollRect scrollRect)
         {
             CheckFields();
 
             if (portrait == null)
                 throw new ArgumentNullException(nameof(portrait));
 
+            if (scrollRect == null)
+                throw new ArgumentNullException(nameof(scrollRect));
+
             CharacterId = characterId;
+            _scrollRect = scrollRect;
             _portrait.sprite = portrait;
             _name.text = displayName;
 
@@ -82,6 +118,55 @@ namespace Crimedoku.Presentation.Hand
             Color tint = look.IsOnMap ? _onMapTint : Color.white;
             _portrait.color = tint;
             _frame.color = tint;
+        }
+
+        // The finger is down, but there is no drag yet. The ScrollRect stops the row here
+        // if it still rolls after the last swipe.
+        public void OnInitializePotentialDrag(PointerEventData eventData)
+        {
+            _scrollRect.OnInitializePotentialDrag(eventData);
+        }
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            // The Button is on the same object, so Unity would also send a click after the drag,
+            // and every scroll of the hand would select a card.
+            eventData.eligibleForClick = false;
+
+            if (_dragPointerId.HasValue)
+                return;
+
+            _dragPointerId = eventData.pointerId;
+            _isTaken = HandDragDirection.IsTakingCard(eventData.position - eventData.pressPosition);
+
+            if (_isTaken)
+                DragStarted?.Invoke(this);
+            else
+                _scrollRect.OnBeginDrag(eventData);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (_dragPointerId != eventData.pointerId)
+                return;
+
+            if (_isTaken)
+                DragMoved?.Invoke(this, eventData.position);
+            else
+                _scrollRect.OnDrag(eventData);
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            if (_dragPointerId != eventData.pointerId)
+                return;
+
+            _dragPointerId = null;
+
+            if (_isTaken)
+                DragEnded?.Invoke(this, eventData.position);
+            else
+                _scrollRect.OnEndDrag(eventData);
         }
 
         private void OnButtonClicked()

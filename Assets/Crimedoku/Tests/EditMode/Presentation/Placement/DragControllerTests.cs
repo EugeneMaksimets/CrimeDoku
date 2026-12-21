@@ -11,7 +11,7 @@ using NUnit.Framework;
 namespace Crimedoku.Tests.Presentation.Placement
 {
     /// <summary>
-    /// Tests for DragController: who is dragged and when the drag is over. What a move does
+    /// Tests for DragController: who is dragged, from where, and when the drag is over. What a move does
     /// with other characters and with the hand is tested in PlacementControllerTests.
     /// The level is 3 x 3 with a table in (2, 2). At the start 2 stands in (0, 1),
     /// 1 and 3 are in the hand.
@@ -143,6 +143,110 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.AreEqual(1, _boardChangedCount);
         }
 
+        // ---------- From the hand ----------
+
+        [Test]
+        public void TryStartFromHand_DropOnFreeCell_PlacesCharacter()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnCell(FreeCell);
+
+            // Assert
+            AssertStandsAt(3, FreeCell);
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        [Test]
+        public void TryStartFromHand_DropOnCellOfOther_OtherGoesToHand()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnCell(StartCell);
+
+            // Assert
+            AssertStandsAt(3, StartCell);
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+        }
+
+        [Test]
+        public void TryStartFromHand_DropOnBlockedCell_CharacterStaysInHandAndSelected()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnCell(Table);
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.AreEqual(3, _testHand.View.SelectedCharacterId, "Like after a wrong tap.");
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        [Test]
+        public void TryStartFromHand_DropBackOnHand_NothingChanges()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnHand();
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // The card of a character on the map is in the hand too, only darker.
+        [Test]
+        public void TryStartFromHand_CharacterOnMapDroppedOnFreeCell_Moves()
+        {
+            // Arrange
+            _controller.TryStartFromHand(2);
+
+            // Act
+            _controller.DropOnCell(FreeCell);
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+        }
+
+        // The player pulled the dark card and gave up: the character must not leave its cell.
+        [Test]
+        public void TryStartFromHand_CharacterOnMapDroppedBackOnHand_StaysOnMap()
+        {
+            // Arrange
+            _controller.TryStartFromHand(2);
+
+            // Act
+            _controller.DropOnHand();
+
+            // Assert
+            AssertStandsAt(2, StartCell);
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // The place of the start is not remembered from the drag before.
+        [Test]
+        public void DropOnHand_TokenDraggedAfterCard_GoesToHand()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+            _controller.DropOnHand();
+            _controller.TryStartFromCell(StartCell, out _);
+
+            // Act
+            _controller.DropOnHand();
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+        }
+
         // ---------- Nobody is dragged ----------
 
         [Test]
@@ -193,19 +297,177 @@ namespace Crimedoku.Tests.Presentation.Placement
             AssertStandsAt(2, StartCell);
         }
 
-        // The end of the first drag was lost: its character must not come into the second one.
-        [Test]
-        public void DropOnCell_NewDragFromEmptyCell_OldCharacterIsForgotten()
+        // ---------- Outside the house ----------
+
+        // The player has thrown the token away from the house.
+        [TestCase(-1, 1)]
+        [TestCase(1, 3)]
+        [TestCase(1, -2)]
+        public void DropOnCell_TokenOutsideHouse_GoesToHand(int x, int y)
         {
             // Arrange
             _controller.TryStartFromCell(StartCell, out _);
-            _controller.TryStartFromCell(FreeCell, out _);
 
             // Act
-            _controller.DropOnCell(new GridPosition(1, 1));
+            _controller.DropOnCell(new GridPosition(x, y));
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+            Assert.IsNull(_testHand.View.SelectedCharacterId);
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        // It is one move: one Undo puts the token back on its cell.
+        [Test]
+        public void DropOnCell_TokenOutsideHouseThenUndo_IsBackOnItsCell()
+        {
+            // Arrange
+            _controller.TryStartFromCell(StartCell, out _);
+            _controller.DropOnCell(new GridPosition(-1, 1));
+
+            // Act
+            _moves.Undo();
 
             // Assert
             AssertStandsAt(2, StartCell);
+        }
+
+        [Test]
+        public void DropOnCell_CardOutsideHouse_StaysInHand()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnCell(new GridPosition(1, -2));
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // A card did not get to the house: also the dark card does not take its character away.
+        [Test]
+        public void DropOnCell_DarkCardOutsideHouse_CharacterStaysOnMap()
+        {
+            // Arrange
+            _controller.TryStartFromHand(2);
+
+            // Act
+            _controller.DropOnCell(new GridPosition(1, -2));
+
+            // Assert
+            AssertStandsAt(2, StartCell);
+        }
+
+        // ---------- Selection ----------
+
+        // The card of the character in the finger glows, like after a tap.
+        [Test]
+        public void TryStartFromCell_CharacterOnCell_SelectsIt()
+        {
+            // Act
+            _controller.TryStartFromCell(StartCell, out _);
+
+            // Assert
+            Assert.AreEqual(2, _testHand.View.SelectedCharacterId);
+        }
+
+        [Test]
+        public void TryStartFromHand_AnyCard_SelectsIt()
+        {
+            // Act
+            _controller.TryStartFromHand(3);
+
+            // Assert
+            Assert.AreEqual(3, _testHand.View.SelectedCharacterId);
+        }
+
+        [Test]
+        public void TryStartFromCell_EmptyCell_SelectionStays()
+        {
+            // Arrange
+            _testHand.View.Select(3);
+
+            // Act
+            _controller.TryStartFromCell(FreeCell, out _);
+
+            // Assert
+            Assert.AreEqual(3, _testHand.View.SelectedCharacterId);
+        }
+
+        [Test]
+        public void DropOnCell_FreeCell_ClearsSelection()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            _controller.DropOnCell(FreeCell);
+
+            // Assert
+            Assert.IsNull(_testHand.View.SelectedCharacterId);
+        }
+
+        // ---------- Only one character in the finger ----------
+
+        [Test]
+        public void TryStartFromHand_TokenIsDragged_ReturnsFalseAndKeepsToken()
+        {
+            // Arrange
+            _controller.TryStartFromCell(StartCell, out _);
+
+            // Act
+            bool isStarted = _controller.TryStartFromHand(3);
+
+            // Assert
+            Assert.IsFalse(isStarted);
+            Assert.IsTrue(_controller.IsDraggingFrom(DragSource.Map));
+            Assert.AreEqual(2, _testHand.View.SelectedCharacterId);
+        }
+
+        [Test]
+        public void TryStartFromCell_CardIsDragged_ReturnsFalseAndKeepsCard()
+        {
+            // Arrange
+            _controller.TryStartFromHand(3);
+
+            // Act
+            bool isStarted = _controller.TryStartFromCell(StartCell, out _);
+
+            // Assert
+            Assert.IsFalse(isStarted);
+            Assert.IsTrue(_controller.IsDraggingFrom(DragSource.Hand));
+
+            _controller.DropOnCell(FreeCell);
+            AssertStandsAt(3, FreeCell);
+            AssertStandsAt(2, StartCell);
+        }
+
+        [Test]
+        public void IsDraggingFrom_AnyTime_TrueOnlyForPlaceOfStart()
+        {
+            Assert.IsFalse(_controller.IsDraggingFrom(DragSource.Map));
+            Assert.IsFalse(_controller.IsDraggingFrom(DragSource.Hand));
+
+            _controller.TryStartFromCell(StartCell, out _);
+            Assert.IsTrue(_controller.IsDraggingFrom(DragSource.Map));
+            Assert.IsFalse(_controller.IsDraggingFrom(DragSource.Hand));
+
+            _controller.DropOnCell(FreeCell);
+            Assert.IsFalse(_controller.IsDragging);
+        }
+
+        // After the end of one drag the next one can start.
+        [Test]
+        public void TryStartFromHand_AfterEndOfTokenDrag_Starts()
+        {
+            // Arrange
+            _controller.TryStartFromCell(StartCell, out _);
+            _controller.DropOnCell(Table);
+
+            // Act & Assert
+            Assert.IsTrue(_controller.TryStartFromHand(3));
         }
 
         // ---------- Mistakes ----------

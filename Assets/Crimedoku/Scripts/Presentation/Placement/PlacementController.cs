@@ -47,10 +47,18 @@ namespace Crimedoku.Presentation.Placement
             TrySelectCharacterAt(position);
         }
 
-        // The end of a drag over the map. The same move as a tap with a selected character.
-        public void DropOnCell(int characterId, GridPosition position)
+        // A drag has started: the card of this character glows, like after a tap on it.
+        // If the drop is wrong, the character stays selected, like after a wrong tap.
+        public void SelectDragged(int characterId)
         {
-            TryPlaceCharacter(characterId, position);
+            _handView.Select(characterId);
+        }
+
+        // The end of a drag over the map. The same move as a tap with a selected character.
+        // The result tells DragController what to do when the cell is outside the house.
+        public PlaceResult DropOnCell(int characterId, GridPosition position)
+        {
+            return TryPlaceCharacter(characterId, position);
         }
 
         // The end of a drag over the hand: the character leaves the map.
@@ -60,15 +68,15 @@ namespace Crimedoku.Presentation.Placement
             RefreshViews();
         }
 
-        private void TryPlaceCharacter(int characterId, GridPosition position)
+        private PlaceResult TryPlaceCharacter(int characterId, GridPosition position)
         {
             PlaceResult result = _playerMoves.Place(characterId, position);
 
             // A wrong cell: nothing has changed. The selection stays, so the player can just tap another cell.
-            if (result != PlaceResult.Placed)
-                return;
+            if (result == PlaceResult.Placed)
+                RefreshViews();
 
-            RefreshViews();
+            return result;
         }
 
         private void TrySelectCharacterAt(GridPosition position)

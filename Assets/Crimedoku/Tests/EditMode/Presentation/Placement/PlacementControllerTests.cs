@@ -3,6 +3,7 @@ using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Moves;
+using Crimedoku.Domain.Placement;
 using Crimedoku.Presentation.Hand;
 using Crimedoku.Presentation.Placement;
 using Crimedoku.Tests.Domain.TestUtils;
@@ -298,6 +299,25 @@ namespace Crimedoku.Tests.Presentation.Placement
             AssertStandsAt(2, OtherFreeCell);
             Assert.IsTrue(_moves.Placement.IsInHand(3));
             Assert.IsNull(_hand.SelectedCharacterId);
+        }
+
+        [TestCase(1, 0, PlaceResult.Placed)]
+        [TestCase(2, 2, PlaceResult.BlockedCell)]
+        [TestCase(-1, 0, PlaceResult.OutsideGrid)]
+        public void DropOnCell_AnyCell_ReturnsResultOfMove(int x, int y, PlaceResult expected)
+        {
+            Assert.AreEqual(expected, _controller.DropOnCell(2, new GridPosition(x, y)));
+        }
+
+        [Test]
+        public void SelectDragged_AnyCharacter_SelectsItInHand()
+        {
+            // Act
+            _controller.SelectDragged(3);
+
+            // Assert
+            Assert.AreEqual(3, _hand.SelectedCharacterId);
+            Assert.AreEqual(0, _boardChangedCount);
         }
 
         [Test]

@@ -161,16 +161,33 @@ namespace Crimedoku.Presentation
 
             _mapTapArea.CellTapped += placementController.OnCellTapped;
 
+            // A drag can start from a token on the map or from a card of the hand.
+            // Only the start is different, then both go the same way.
             _mapTapArea.DragStarted += cell =>
             {
                 if (dragController.TryStartFromCell(cell, out int characterId))
                     _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
             };
 
-            _mapTapArea.DragMoved += _dragTokenView.MoveTo;
-
-            _mapTapArea.DragEnded += screenPoint =>
+            _handView.CardDragStarted += characterId =>
             {
+                if (dragController.TryStartFromHand(characterId))
+                    _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
+            };
+
+            // A second finger in the other place also sends its moves and its end:
+            // only the finger that has taken the character may move and drop it.
+            Action<DragSource, Vector2> move = (source, screenPoint) =>
+            {
+                if (dragController.IsDraggingFrom(source))
+                    _dragTokenView.MoveTo(screenPoint);
+            };
+
+            Action<DragSource, Vector2> drop = (source, screenPoint) =>
+            {
+                if (!dragController.IsDraggingFrom(source))
+                    return;
+
                 _dragTokenView.Hide();
 
                 // The hand first: under it there is also a "cell", but outside the house.
@@ -179,6 +196,12 @@ namespace Crimedoku.Presentation
                 else
                     dragController.DropOnCell(_mapTapArea.ToCell(screenPoint));
             };
+
+            _mapTapArea.DragMoved += screenPoint => move(DragSource.Map, screenPoint);
+            _handView.CardDragMoved += screenPoint => move(DragSource.Hand, screenPoint);
+
+            _mapTapArea.DragEnded += screenPoint => drop(DragSource.Map, screenPoint);
+            _handView.CardDragEnded += screenPoint => drop(DragSource.Hand, screenPoint);
         }
 
         // Asked at every drag and not once: the camera is fitted later than the input is connected.
