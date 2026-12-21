@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Crimedoku.Domain.Character;
 using UnityEngine;
 
 namespace Crimedoku.Presentation.Characters
@@ -71,6 +72,23 @@ namespace Crimedoku.Presentation.Characters
 
             sprite = null;
             return false;
+        }
+
+        // The portrait of a character that must be on the screen (a token, a card in the hand).
+        // A character without a face would look like a stranger, so it is an error, not a gap.
+        // SeasonTests check every level of the game, so this happens only with a broken season.
+        public Sprite GetPortrait(CharacterData character)
+        {
+            if (character == null)
+                throw new ArgumentNullException(nameof(character));
+
+            if (!TryGetSprite(character.PortraitId, out Sprite portrait))
+            {
+                throw new InvalidOperationException(
+                    $"Character {character.Id} has the portrait '{character.PortraitId}', but it is not in {name}.");
+            }
+
+            return portrait;
         }
 
         private void EnsureLookup()

@@ -1,11 +1,14 @@
 using System;
+using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
+using Crimedoku.Domain.Placement;
 using Crimedoku.Infrastructure.Levels;
 using Crimedoku.Infrastructure.MapObjects;
 using Crimedoku.Presentation.Background;
 using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Grid;
+using Crimedoku.Presentation.Hand;
 using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
 using Crimedoku.Presentation.Seasons;
@@ -23,11 +26,15 @@ namespace Crimedoku.Presentation
     /// of the north walls with their decorations, RoomLightsView puts a lamp in every room,
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
-    /// CharacterTokensView puts the round portraits of the characters on the map.
+    /// CharacterTokensView puts the round portraits of the characters on the map,
+    /// HandView shows the cards of all characters under the map, above the bottom buttons.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
+        // The hand may take at most this part of the screen height, the rest is for the map.
+        private const float MaxHandPart = 0.6f;
+
         [Header("Game data")]
         [SerializeField]
         private Season _season;
@@ -65,6 +72,9 @@ namespace Crimedoku.Presentation
         private CharacterTokensView _characterTokensView;
 
         [SerializeField]
+        private HandView _handView;
+
+        [SerializeField]
         private Camera _gameCamera;
 
         // Free space on the left and on the right of the map, in cells (1 cell = 1 unit).
@@ -77,6 +87,11 @@ namespace Crimedoku.Presentation
         [Header("Testing")]
         [SerializeField]
         private int _levelNumber = 1;
+
+        // On: everybody stands in the cell of the solution, to look at the tokens and at
+        // the pale cards of the hand. Off: the start of the level, everybody is in the hand.
+        [SerializeField]
+        private bool _showSolution;
 
         // Only a help for the Inspector: a wrong number is fixed at once.
         // LoadLevel still checks it, because the catalog can change after that
@@ -105,9 +120,10 @@ namespace Crimedoku.Presentation
             _roomLightsView.Show(level.Grid);
             _houseShadowView.Show(level.Grid);
 
-            // The solution, not the player: there is no hand and no drag & drop yet.
-            // Later a PlacementState goes here, it is an ICharacterPositions too.
-            _characterTokensView.Show(level, level.Solution, _season.PortraitCatalog);
+            // The tokens and the hand read the same positions, so they always agree.
+            ICharacterPositions positions = _showSolution ? level.Solution : new PlacementState(level);
+            _characterTokensView.Show(level, positions, _season.PortraitCatalog);
+            _handView.Show(level, positions, _season.PortraitCatalog);
 
             // The background needs to know what the camera sees, so it goes after FitCamera.
             GridCameraLayout cameraLayout = FitCamera(level.Grid);
@@ -165,6 +181,9 @@ namespace Crimedoku.Presentation
 
             if (_characterTokensView == null)
                 throw new InvalidOperationException("CharacterTokensView is not assigned.");
+
+            if (_handView == null)
+                throw new InvalidOperationException("HandView is not assigned.");
         }
 
         private LevelData LoadLevel()
@@ -191,11 +210,17 @@ namespace Crimedoku.Presentation
 
         private GridCameraLayout FitCamera(GridData grid)
         {
+            // The hand and the bar of buttons under it cover the bottom of the screen,
+            // so the map goes above the top of the hand.
+            // Clamp: a broken layout of the UI must not make the map disappear.
+            float handPart = Mathf.Clamp(_handView.GetTopOnScreen() / _gameCamera.pixelHeight, 0f, MaxHandPart);
+
             GridCameraLayout layout = GridCameraFitter.Calculate(
                 grid.Width,
                 grid.Height,
                 _gameCamera.aspect,
-                _horizontalMargin);
+                _horizontalMargin,
+                handPart);
 
             // Keep the old z: the camera must stay in front of the map (z = -10),
             // at z = 0 it does not see the sprites.

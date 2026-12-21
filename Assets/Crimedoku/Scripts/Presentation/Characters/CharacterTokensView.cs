@@ -62,21 +62,8 @@ namespace Crimedoku.Presentation.Characters
                 if (!positions.TryGetPosition(character.Id, out GridPosition cell))
                     continue;
 
-                ShowToken(character, cell, GetPortrait(character, catalog), ringWidth, tokenScale);
+                ShowToken(character, cell, catalog.GetPortrait(character), ringWidth, tokenScale);
             }
-        }
-
-        // The portrait must be there: a token without a face would be a stranger on the map.
-        // SeasonTests check every level of the game, so this happens only with a broken season.
-        private static Sprite GetPortrait(CharacterData character, PortraitCatalog catalog)
-        {
-            if (!catalog.TryGetSprite(character.PortraitId, out Sprite portrait))
-            {
-                throw new InvalidOperationException(
-                    $"Character {character.Id} has the portrait '{character.PortraitId}', but it is not in {catalog.name}.");
-            }
-
-            return portrait;
         }
 
         private void ShowToken(CharacterData character, GridPosition cell, Sprite portrait, float ringWidth, float tokenScale)
