@@ -30,7 +30,8 @@ namespace Crimedoku.Presentation
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
     /// CharacterTokensView puts the round portraits of the characters on the map,
-    /// HandView shows the cards of all characters under the map, above the bottom buttons.
+    /// HandView shows the cards of all characters under the map, above the bottom buttons,
+    /// MapTapArea catches the taps on the map, PlacementController turns them into moves.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -85,7 +86,8 @@ namespace Crimedoku.Presentation
         [SerializeField]
         private float _horizontalMargin = 0.25f;
 
-        [SerializeField] 
+        // An invisible Image under the hand and the buttons, it catches the taps on the map.
+        [SerializeField]
         private MapTapArea _mapTapArea;
 
         // To look at any level of the season in Play Mode. Later the number will come
@@ -126,22 +128,21 @@ namespace Crimedoku.Presentation
             _roomLightsView.Show(level.Grid);
             _houseShadowView.Show(level.Grid);
 
-            // Both views read the same placement state.
             PlayerMoves moves = new PlayerMoves(level);
 
-            // The tokens and the hand read the same positions, so they always agree.
-            if(_showSolution)
+            if (_showSolution)
                 ApplySolution(level, moves);
 
+            // The tokens and the hand read the same positions, so they always agree.
             _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
             _handView.Show(level, moves.Placement, _season.PortraitCatalog);
 
-            PlacementController controller = new PlacementController(
-                level,
-                moves,
-                _handView,
-                _characterTokensView,
-                _season.PortraitCatalog);
+            PlacementController controller = new PlacementController(moves, _handView);
+
+            // After every move the tokens are drawn again. The controller does not know
+            // about the tokens, so its tests do not need them.
+            controller.BoardChanged += () =>
+                _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
 
             _mapTapArea.CellTapped += controller.OnCellTapped;
 
@@ -260,6 +261,8 @@ namespace Crimedoku.Presentation
             return layout;
         }
 
+        // Only for testing. It uses the same moves as the player, so the rest of the scene
+        // works the same way with the solution and without it.
         private void ApplySolution(LevelData level, PlayerMoves moves)
         {
             foreach (int characterId in level.Solution.CharacterIds)
@@ -269,6 +272,7 @@ namespace Crimedoku.Presentation
 
                 PlaceResult result = moves.Place(characterId, position);
 
+                // The solution of a correct level has no wrong cells, so this is a mistake in the level.
                 if (result != PlaceResult.Placed)
                 {
                     throw new InvalidOperationException($"Could not place character {characterId} at solution position {position}.");
