@@ -308,6 +308,27 @@ namespace Crimedoku.Tests.Presentation.Hand
             Assert.AreEqual("positions", exception.ParamName);
         }
 
+        // ---------- ContainsScreenPoint ----------
+
+        // The hand is 200 x 100 with the center in (300, 200).
+        [TestCase(300f, 200f, true)]
+        [TestCase(201f, 151f, true)]
+        [TestCase(399f, 249f, true)]
+        [TestCase(199f, 200f, false)]
+        [TestCase(401f, 200f, false)]
+        [TestCase(300f, 149f, false)]
+        [TestCase(300f, 251f, false)]
+        public void ContainsScreenPoint_AnyPoint_TrueOnlyInsideHand(float x, float y, bool expected)
+        {
+            // Arrange
+            RectTransform hand = (RectTransform)_view.transform;
+            hand.sizeDelta = new Vector2(200f, 100f);
+            hand.position = new Vector3(300f, 200f, 0f);
+
+            // Act & Assert
+            Assert.AreEqual(expected, _view.ContainsScreenPoint(new Vector2(x, y)));
+        }
+
         // ---------- Mistakes ----------
 
         [Test]

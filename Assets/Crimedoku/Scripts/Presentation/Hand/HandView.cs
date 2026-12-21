@@ -110,6 +110,13 @@ namespace Crimedoku.Presentation.Hand
             return corners[1].y;
         }
 
+        // To know that the player has dropped a character on the hand.
+        // The camera is null, because a Screen Space - Overlay canvas has no camera.
+        public bool ContainsScreenPoint(Vector2 screenPoint)
+        {
+            return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, screenPoint, null);
+        }
+
         private void OnCardClicked(HandCardView card)
         {
             Select(SelectedCharacterId == card.CharacterId ? (int?)null : card.CharacterId);

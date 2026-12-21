@@ -31,7 +31,8 @@ namespace Crimedoku.Presentation
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
     /// CharacterTokensView puts the round portraits of the characters on the map,
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
-    /// MapTapArea catches the taps on the map, PlacementController turns them into moves.
+    /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
+    /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -75,6 +76,13 @@ namespace Crimedoku.Presentation
         [SerializeField]
         private CharacterTokensView _characterTokensView;
 
+        // An invisible Image under the hand and the buttons, it catches the taps and drags on the map.
+        [SerializeField]
+        private MapTapArea _mapTapArea;
+
+        [SerializeField]
+        private DragTokenView _dragTokenView;
+
         [SerializeField]
         private HandView _handView;
 
@@ -85,10 +93,6 @@ namespace Crimedoku.Presentation
         // The outer walls will be drawn on the edge of the map, so they need this space.
         [SerializeField]
         private float _horizontalMargin = 0.25f;
-
-        // An invisible Image under the hand and the buttons, it catches the taps on the map.
-        [SerializeField]
-        private MapTapArea _mapTapArea;
 
         // To look at any level of the season in Play Mode. Later the number will come
         // from the level select menu. From 1, like the player and the level editor count.
@@ -137,18 +141,61 @@ namespace Crimedoku.Presentation
             _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
             _handView.Show(level, moves.Placement, _season.PortraitCatalog);
 
-            PlacementController controller = new PlacementController(moves, _handView);
-
-            // After every move the tokens are drawn again. The controller does not know
-            // about the tokens, so its tests do not need them.
-            controller.BoardChanged += () =>
-                _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
-
-            _mapTapArea.CellTapped += controller.OnCellTapped;
+            ConnectInput(level, moves);
 
             // The background needs to know what the camera sees, so it goes after FitCamera.
             GridCameraLayout cameraLayout = FitCamera(level.Grid);
             _backgroundView.Show(cameraLayout, _gameCamera.aspect);
+        }
+
+        // Who listens to whom: the finger, the moves and the pictures do not know each other.
+        private void ConnectInput(LevelData level, PlayerMoves moves)
+        {
+            PlacementController placementController = new PlacementController(moves, _handView);
+            DragController dragController = new DragController(moves, placementController);
+
+            // After every move the tokens are drawn again. The controller does not know
+            // about the tokens, so its tests do not need them.
+            placementController.BoardChanged += () =>
+                _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
+
+            _mapTapArea.CellTapped += placementController.OnCellTapped;
+
+            _mapTapArea.DragStarted += cell =>
+            {
+                if (dragController.TryStartFromCell(cell, out int characterId))
+                    _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
+            };
+
+            _mapTapArea.DragMoved += _dragTokenView.MoveTo;
+
+            _mapTapArea.DragEnded += screenPoint =>
+            {
+                _dragTokenView.Hide();
+
+                // The hand first: under it there is also a "cell", but outside the house.
+                if (_handView.ContainsScreenPoint(screenPoint))
+                    dragController.DropOnHand();
+                else
+                    dragController.DropOnCell(_mapTapArea.ToCell(screenPoint));
+            };
+        }
+
+        // Asked at every drag and not once: the camera is fitted later than the input is connected.
+        private float GetCellPixels()
+        {
+            return DragTokenLayout.CalculateCellPixels(_gameCamera.orthographicSize, _gameCamera.pixelHeight);
+        }
+
+        private Sprite FindPortrait(LevelData level, int characterId)
+        {
+            foreach (CharacterData character in level.Characters)
+            {
+                if (character.Id == characterId)
+                    return _season.PortraitCatalog.GetPortrait(character);
+            }
+
+            throw new InvalidOperationException($"There is no character {characterId} in the level.");
         }
 
         // A clear message at the start is better than a NullReferenceException
@@ -207,7 +254,10 @@ namespace Crimedoku.Presentation
                 throw new InvalidOperationException("HandView is not assigned.");
 
             if (_mapTapArea == null)
-                throw new InvalidOperationException("MapTapArea is not assigned");
+                throw new InvalidOperationException("MapTapArea is not assigned.");
+
+            if (_dragTokenView == null)
+                throw new InvalidOperationException("DragTokenView is not assigned.");
         }
 
         private LevelData LoadLevel()

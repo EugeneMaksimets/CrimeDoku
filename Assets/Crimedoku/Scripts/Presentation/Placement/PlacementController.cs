@@ -7,9 +7,10 @@ using Crimedoku.Presentation.Hand;
 namespace Crimedoku.Presentation.Placement
 {
     /// <summary>
-    /// Decides what a tap on a cell of the map does.
+    /// Decides what a tap on a cell of the map does, and makes the move at the end of a drag.
     /// Somebody is selected in the hand: the tap puts this character on the cell.
     /// Nobody is selected: the tap on a character selects it.
+    /// A drag does not look at the selection: the player already holds the character.
     /// The rules of a move (furniture, borders, an occupied cell) are in PlayerMoves.
     /// It does not draw the map, it only says that the board has changed.
     /// </summary>
@@ -46,11 +47,24 @@ namespace Crimedoku.Presentation.Placement
             TrySelectCharacterAt(position);
         }
 
+        // The end of a drag over the map. The same move as a tap with a selected character.
+        public void DropOnCell(int characterId, GridPosition position)
+        {
+            TryPlaceCharacter(characterId, position);
+        }
+
+        // The end of a drag over the hand: the character leaves the map.
+        public void DropOnHand(int characterId)
+        {
+            _playerMoves.ReturnToHand(characterId);
+            RefreshViews();
+        }
+
         private void TryPlaceCharacter(int characterId, GridPosition position)
         {
             PlaceResult result = _playerMoves.Place(characterId, position);
 
-            // A wrong cell: the selection stays, so the player can just tap another cell.
+            // A wrong cell: nothing has changed. The selection stays, so the player can just tap another cell.
             if (result != PlaceResult.Placed)
                 return;
 

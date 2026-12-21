@@ -1,23 +1,18 @@
 using System;
-using System.Collections.Generic;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Moves;
-using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Hand;
 using Crimedoku.Presentation.Placement;
 using Crimedoku.Tests.Domain.TestUtils;
+using Crimedoku.Tests.Presentation.TestUtils;
 using NUnit.Framework;
-using UnityEditor;
-using UnityEngine;
-using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace Crimedoku.Tests.Presentation.Placement
 {
     /// <summary>
-    /// Tests for PlacementController: what a tap on a cell of the map does.
+    /// Tests for PlacementController: what a tap on a cell of the map and the end of a drag do.
     /// The hand is real, with the card prefab of the game. There are no tokens here:
     /// the controller only says that the board has changed (BoardChanged),
     /// and who draws the board is not its business.
@@ -26,14 +21,11 @@ namespace Crimedoku.Tests.Presentation.Placement
     [TestFixture]
     public class PlacementControllerTests
     {
-        private const string CardPrefabPath = "Assets/Crimedoku/Prefabs/HandCard.prefab";
-
         private static readonly GridPosition FreeCell = new GridPosition(0, 1);
         private static readonly GridPosition OtherFreeCell = new GridPosition(1, 0);
 
-        private readonly List<Object> _created = new List<Object>();
-
         private PlayerMoves _moves;
+        private TestHand _testHand;
         private HandView _hand;
         private PlacementController _controller;
         private int _boardChangedCount;
@@ -51,8 +43,8 @@ namespace Crimedoku.Tests.Presentation.Placement
                 .Build();
 
             _moves = new PlayerMoves(level);
-            _hand = CreateHand();
-            _hand.Show(level, _moves.Placement, CreateCatalog("lady", "butler", "maid"));
+            _testHand = new TestHand(level, _moves.Placement);
+            _hand = _testHand.View;
 
             _controller = new PlacementController(_moves, _hand);
             _boardChangedCount = 0;
@@ -62,11 +54,7 @@ namespace Crimedoku.Tests.Presentation.Placement
         [TearDown]
         public void TearDown()
         {
-            // Not Destroy: it does not work outside of Play Mode.
-            foreach (Object created in _created)
-                Object.DestroyImmediate(created);
-
-            _created.Clear();
+            _testHand.Dispose();
         }
 
         // ---------- Somebody is selected ----------
@@ -244,6 +232,105 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.IsNull(_hand.SelectedCharacterId);
         }
 
+        // ---------- The end of a drag ----------
+
+        [Test]
+        public void DropOnCell_FreeCell_MovesCharacter()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+
+            // Act
+            _controller.DropOnCell(2, OtherFreeCell);
+
+            // Assert
+            AssertStandsAt(2, OtherFreeCell);
+            Assert.IsFalse(_moves.Placement.TryGetCharacterAt(FreeCell, out _), "The old cell is not free.");
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        [Test]
+        public void DropOnCell_CellOfOther_OtherGoesToHand()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _moves.Place(3, OtherFreeCell);
+            _hand.Refresh(_moves.Placement);
+
+            // Act
+            _controller.DropOnCell(2, OtherFreeCell);
+
+            // Assert
+            AssertStandsAt(2, OtherFreeCell);
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.IsFalse(_hand.Cards[2].IsShownOnMap, "The hand was not refreshed.");
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        [TestCase(2, 2)] // The table.
+        [TestCase(-1, 0)]
+        [TestCase(0, 3)]
+        public void DropOnCell_WrongCell_CharacterStaysOnOldCell(int x, int y)
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+
+            // Act
+            _controller.DropOnCell(2, new GridPosition(x, y));
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // One character is selected and another one is dragged: the dragged one must move.
+        [Test]
+        public void DropOnCell_OtherCharacterIsSelected_MovesDraggedAndClearsSelection()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _hand.Select(3);
+
+            // Act
+            _controller.DropOnCell(2, OtherFreeCell);
+
+            // Assert
+            AssertStandsAt(2, OtherFreeCell);
+            Assert.IsTrue(_moves.Placement.IsInHand(3));
+            Assert.IsNull(_hand.SelectedCharacterId);
+        }
+
+        [Test]
+        public void DropOnHand_CharacterOnMap_GoesToHand()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _hand.Refresh(_moves.Placement);
+
+            // Act
+            _controller.DropOnHand(2);
+
+            // Assert
+            Assert.IsTrue(_moves.Placement.IsInHand(2));
+            Assert.IsFalse(_hand.Cards[1].IsShownOnMap, "The hand was not refreshed.");
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        // A drag to the hand is a move like the others.
+        [Test]
+        public void DropOnHand_ThenUndo_CharacterIsBackOnMap()
+        {
+            // Arrange
+            _moves.Place(2, FreeCell);
+            _controller.DropOnHand(2);
+
+            // Act
+            _moves.Undo();
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+        }
+
         // ---------- Mistakes ----------
 
         // An event without listeners is null, so it needs "?.".
@@ -279,62 +366,6 @@ namespace Crimedoku.Tests.Presentation.Placement
         {
             Assert.IsTrue(_moves.Placement.TryGetPosition(characterId, out GridPosition position), $"Character {characterId} is in the hand.");
             Assert.AreEqual(expected, position);
-        }
-
-        // The fields are private, so we fill them like the Inspector does.
-        private HandView CreateHand()
-        {
-            HandCardView cardPrefab = AssetDatabase.LoadAssetAtPath<HandCardView>(CardPrefabPath);
-            Assert.IsTrue(cardPrefab != null, $"There is no prefab with a HandCardView at {CardPrefabPath}.");
-
-            GameObject hand = new GameObject("Hand", typeof(RectTransform));
-            _created.Add(hand);
-
-            RectTransform content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
-            content.SetParent(hand.transform, false);
-
-            ScrollRect scrollRect = hand.AddComponent<ScrollRect>();
-            scrollRect.content = content;
-
-            HandView view = hand.AddComponent<HandView>();
-
-            SerializedObject serializedView = new SerializedObject(view);
-            serializedView.FindProperty("_cardPrefab").objectReferenceValue = cardPrefab;
-            serializedView.FindProperty("_content").objectReferenceValue = content;
-            serializedView.FindProperty("_scrollRect").objectReferenceValue = scrollRect;
-            serializedView.ApplyModifiedPropertiesWithoutUndo();
-
-            return view;
-        }
-
-        private PortraitCatalog CreateCatalog(params string[] ids)
-        {
-            PortraitCatalog catalog = ScriptableObject.CreateInstance<PortraitCatalog>();
-            _created.Add(catalog);
-
-            SerializedObject serializedCatalog = new SerializedObject(catalog);
-            SerializedProperty list = serializedCatalog.FindProperty("_entries");
-            list.arraySize = ids.Length;
-
-            for (int i = 0; i < ids.Length; i++)
-            {
-                SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("_id").stringValue = ids[i];
-                entry.FindPropertyRelative("_sprite").objectReferenceValue = CreateSprite();
-            }
-
-            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
-            return catalog;
-        }
-
-        private Sprite CreateSprite()
-        {
-            Texture2D texture = new Texture2D(4, 4);
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-
-            _created.Add(sprite);
-            _created.Add(texture);
-            return sprite;
         }
     }
 }
