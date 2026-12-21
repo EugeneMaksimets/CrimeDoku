@@ -32,8 +32,9 @@ namespace Crimedoku.Presentation.Characters
         [SerializeField, Range(0.1f, 1f)]
         private float _diameter = 0.8f;
 
-        // We remember the tokens to remove them when the level is shown again.
-        private readonly List<GameObject> _tokens = new List<GameObject>();
+        // We remember the tokens to remove them when the level is shown again,
+        // and by the character id to hide the token of the character that is dragged.
+        private readonly Dictionary<int, GameObject> _tokensById = new Dictionary<int, GameObject>();
 
         public void Show(LevelData level, ICharacterPositions positions, PortraitCatalog catalog)
         {
@@ -66,6 +67,22 @@ namespace Crimedoku.Presentation.Characters
             }
         }
 
+        // While the character is dragged, it is under the finger and not on its old cell.
+        // A character in the hand has no token: then nothing is hidden, it is not a mistake.
+        public void HideToken(int characterId)
+        {
+            if (_tokensById.TryGetValue(characterId, out GameObject token))
+                token.SetActive(false);
+        }
+
+        // At the end of every drag, also when there was no move: then nothing draws the tokens
+        // again, and the hidden token would stay hidden.
+        public void ShowAllTokens()
+        {
+            foreach (GameObject token in _tokensById.Values)
+                token.SetActive(true);
+        }
+
         private void ShowToken(CharacterData character, GridPosition cell, Sprite portrait, float ringWidth, float tokenScale)
         {
             SortingGroup token = Instantiate(_tokenPrefab, transform);
@@ -81,7 +98,7 @@ namespace Crimedoku.Presentation.Characters
             float portraitScale = CharacterTokenLayout.CalculatePortraitScale(ringWidth, portrait.bounds.size);
             portraitRenderer.transform.localScale = new Vector3(portraitScale, portraitScale, 1f);
 
-            _tokens.Add(token.gameObject);
+            _tokensById.Add(character.Id, token.gameObject);
         }
 
         // A clear message about a broken prefab instead of a NullReferenceException.
@@ -99,12 +116,14 @@ namespace Crimedoku.Presentation.Characters
             return spriteRenderer;
         }
 
+        // The old tokens are removed only at the end of the frame (Destroy), but they leave
+        // the dictionary at once: HideToken and ShowAllTokens must see only the new ones.
         private void Clear()
         {
-            foreach (GameObject token in _tokens)
+            foreach (GameObject token in _tokensById.Values)
                 Destroy(token);
 
-            _tokens.Clear();
+            _tokensById.Clear();
         }
     }
 }

@@ -252,6 +252,82 @@ namespace Crimedoku.Tests.Presentation.Characters
             Assert.AreEqual("catalog", exception.ParamName);
         }
 
+        // ---------- HideToken and ShowAllTokens ----------
+
+        [Test]
+        public void HideToken_CharacterOnMap_HidesOnlyItsToken()
+        {
+            // Arrange
+            _view.Show(_level, _level.Solution, _catalog);
+
+            // Act
+            _view.HideToken(2);
+
+            // Assert
+            List<Transform> tokens = GetTokens();
+
+            Assert.IsTrue(tokens[0].gameObject.activeSelf);
+            Assert.IsFalse(tokens[1].gameObject.activeSelf);
+            Assert.IsTrue(tokens[2].gameObject.activeSelf);
+        }
+
+        // The card of a character in the hand is dragged: there is no token to hide.
+        [TestCase(2)]
+        [TestCase(99)] // Not in the level: also not a mistake, there is just no token.
+        public void HideToken_NoTokenOfCharacter_NothingIsHidden(int characterId)
+        {
+            // Arrange
+            PlacementState placement = new PlacementState(_level);
+            placement.Place(1, new GridPosition(0, 0));
+            placement.Place(3, new GridPosition(2, 1));
+            _view.Show(_level, placement, _catalog);
+
+            // Act
+            _view.HideToken(characterId);
+
+            // Assert
+            List<Transform> tokens = GetTokens();
+
+            Assert.AreEqual(2, tokens.Count);
+            Assert.IsTrue(tokens.All(token => token.gameObject.activeSelf));
+        }
+
+        [Test]
+        public void ShowAllTokens_AfterHideToken_AllAreShown()
+        {
+            // Arrange
+            _view.Show(_level, _level.Solution, _catalog);
+            _view.HideToken(1);
+            _view.HideToken(3);
+
+            // Act
+            _view.ShowAllTokens();
+
+            // Assert
+            Assert.IsTrue(GetTokens().All(token => token.gameObject.activeSelf));
+        }
+
+        [Test]
+        public void HideToken_SecondTime_StaysHidden()
+        {
+            // Arrange
+            _view.Show(_level, _level.Solution, _catalog);
+            _view.HideToken(2);
+
+            // Act
+            _view.HideToken(2);
+
+            // Assert
+            Assert.IsFalse(GetTokens()[1].gameObject.activeSelf);
+        }
+
+        [Test]
+        public void HideTokenAndShowAllTokens_BeforeShow_DoNotThrow()
+        {
+            Assert.DoesNotThrow(() => _view.HideToken(1));
+            Assert.DoesNotThrow(() => _view.ShowAllTokens());
+        }
+
         // ---------- Helpers ----------
 
         private List<Transform> GetTokens()

@@ -166,13 +166,21 @@ namespace Crimedoku.Presentation
             _mapTapArea.DragStarted += cell =>
             {
                 if (dragController.TryStartFromCell(cell, out int characterId))
+                {
+                    // The character is under the finger now, not on its old cell.
+                    _characterTokensView.HideToken(characterId);
                     _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
+                }
             };
 
             _handView.CardDragStarted += characterId =>
             {
                 if (dragController.TryStartFromHand(characterId))
+                {
+                    // A dark card: the character also stands on the map, and its token must hide too.
+                    _characterTokensView.HideToken(characterId);
                     _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
+                }
             };
 
             // A second finger in the other place also sends its moves and its end:
@@ -189,6 +197,9 @@ namespace Crimedoku.Presentation
                     return;
 
                 _dragTokenView.Hide();
+                // Before the move: after a wrong drop there is no move, and nothing else
+                // would show the token again. After a move the tokens are drawn again anyway.
+                _characterTokensView.ShowAllTokens();
 
                 // The hand first: under it there is also a "cell", but outside the house.
                 if (_handView.ContainsScreenPoint(screenPoint))
