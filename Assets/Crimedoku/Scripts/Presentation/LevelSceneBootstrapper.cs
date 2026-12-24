@@ -2,6 +2,7 @@ using System;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Hints;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Moves;
 using Crimedoku.Domain.Placement;
@@ -36,7 +37,8 @@ namespace Crimedoku.Presentation
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
     /// UndoButtonView is the "Undo" button in the bar under the hand,
-    /// AccuseButtonView is the "Accuse" button next to it.
+    /// AccuseButtonView is the "Accuse" button next to it,
+    /// HintButtonView is the "Hint" button on the right.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -92,6 +94,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private AccuseButtonView _accuseButtonView;
+
+        [SerializeField]
+        private HintButtonView _hintButtonView;
 
         [SerializeField]
         private HandView _handView;
@@ -179,6 +184,7 @@ namespace Crimedoku.Presentation
 
             _undoButtonView.Init();
             _accuseButtonView.Init();
+            _hintButtonView.Init();
 
             // Not while a character is under the finger: the drop would then make
             // its move on a board that has changed under it.
@@ -203,6 +209,19 @@ namespace Crimedoku.Presentation
                     Debug.Log("Accusation: right.");
                 else
                     Debug.Log("Accusation: wrong.");
+            };
+
+            // Not while dragging, like Undo and Accuse. The button is never grey, so it is not
+            // updated after a move: grey would tell that everybody stands right.
+            // The hint is found at the press, so it is about the board as it is now.
+            // For now only a message: the highlight of the cells comes later.
+            _hintButtonView.Clicked += () =>
+            {
+                if (dragController.IsDragging)
+                    return;
+
+                Hint hint = HintFinder.Find(level, moves.Placement);
+                Debug.Log(HintMessage.ToTemporaryText(level, hint));
             };
 
             // BoardChanged comes only after the first move, so the start is set here.
@@ -348,6 +367,9 @@ namespace Crimedoku.Presentation
 
             if (_accuseButtonView == null)
                 throw new InvalidOperationException("AccuseButtonView is not assigned.");
+
+            if (_hintButtonView == null)
+                throw new InvalidOperationException("HintButtonView is not assigned.");
         }
 
         private LevelData LoadLevel()
