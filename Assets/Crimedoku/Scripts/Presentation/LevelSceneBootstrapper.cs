@@ -1,5 +1,6 @@
 using System;
 using Crimedoku.Domain.Character;
+using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
 using Crimedoku.Domain.Moves;
@@ -34,7 +35,8 @@ namespace Crimedoku.Presentation
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
-    /// UndoButtonView is the "Undo" button in the bar under the hand.
+    /// UndoButtonView is the "Undo" button in the bar under the hand,
+    /// AccuseButtonView is the "Accuse" button next to it.
     /// There must be no game rules here.
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
@@ -87,6 +89,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private UndoButtonView _undoButtonView;
+
+        [SerializeField]
+        private AccuseButtonView _accuseButtonView;
 
         [SerializeField]
         private HandView _handView;
@@ -161,16 +166,19 @@ namespace Crimedoku.Presentation
 
             // After every move the tokens are drawn again. The controller does not know
             // about the tokens, so its tests do not need them.
-            // Every move also changes what can be undone, so the button is updated here too.
+            // Every move also changes what can be undone and who can be accused,
+            // so both buttons are updated here too.
             placementController.BoardChanged += () =>
             {
                 _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
                 _undoButtonView.SetAvailable(moves.CanUndo);
+                RefreshAccuseButton(level, moves.Placement);
             };
 
             _mapTapArea.CellTapped += placementController.OnCellTapped;
 
             _undoButtonView.Init();
+            _accuseButtonView.Init();
 
             // Not while a character is under the finger: the drop would then make
             // its move on a board that has changed under it.
@@ -182,9 +190,26 @@ namespace Crimedoku.Presentation
                 placementController.Undo();
             };
 
+            // Not while dragging, like Undo: the character under the finger is not on the map.
+            // For now only a message: the answer, the stars and the win screen come later.
+            _accuseButtonView.Clicked += () =>
+            {
+                if (dragController.IsDragging)
+                    return;
+
+                SolutionCheckResult result = SolutionChecker.Check(level, moves.Placement);
+
+                if (result.IsSolved)
+                    Debug.Log("Accusation: right.");
+                else
+                    Debug.Log("Accusation: wrong.");
+            };
+
             // BoardChanged comes only after the first move, so the start is set here.
-            // With the solution shown the button is on: those moves can be undone too.
+            // With the solution shown both buttons are on: those moves can be undone,
+            // and the killer is already alone with the victim.
             _undoButtonView.SetAvailable(moves.CanUndo);
+            RefreshAccuseButton(level, moves.Placement);
 
             // A drag can start from a token on the map or from a card of the hand.
             // Only the start is different, then both go the same way.
@@ -320,6 +345,9 @@ namespace Crimedoku.Presentation
 
             if (_undoButtonView == null)
                 throw new InvalidOperationException("UndoButtonView is not assigned.");
+
+            if (_accuseButtonView == null)
+                throw new InvalidOperationException("AccuseButtonView is not assigned.");
         }
 
         private LevelData LoadLevel()
@@ -390,6 +418,15 @@ namespace Crimedoku.Presentation
                     throw new InvalidOperationException($"Could not place character {characterId} at solution position {position}.");
                 }
             }
+        }
+
+        // The rule "who is the suspect" lives in AccuseSuspect, here we only show the answer.
+        private void RefreshAccuseButton(LevelData level, PlacementState placement)
+        {
+            if (AccuseSuspect.TryGetName(level, placement, out string name))
+                _accuseButtonView.ShowSuspect(name);
+            else
+                _accuseButtonView.SetUnavailable();
         }
     }
 }

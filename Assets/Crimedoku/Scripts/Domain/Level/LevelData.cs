@@ -167,6 +167,25 @@ namespace Crimedoku.Domain.Level
             return false;
         }
 
+        // "Try" pattern, like TryGetRoom: returns false and null if no character has this id.
+        // A loop, not a dictionary: two characters with the same id are a mistake of the
+        // level designer (LevelValidator reports it), and a dictionary would throw in the
+        // constructor. Here the first one in Characters wins, like in TryGetVictim.
+        public bool TryGetCharacter(int characterId, out CharacterData character)
+        {
+            foreach (CharacterData currentCharacter in Characters)
+            {
+                if (currentCharacter.Id == characterId)
+                {
+                    character = currentCharacter;
+                    return true;
+                }
+            }
+
+            character = null;
+            return false;
+        }
+
         // "Try" pattern, like TryGetRoom: returns false and null if no object stands on the cell.
         // It does not check the grid bounds: outside the grid there is simply no object.
         public bool TryGetObjectAt(GridPosition position, out MapObject mapObject)
