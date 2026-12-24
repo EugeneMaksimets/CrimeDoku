@@ -13,6 +13,7 @@ using Crimedoku.Presentation.BottomBar;
 using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Grid;
 using Crimedoku.Presentation.Hand;
+using Crimedoku.Presentation.Hints;
 using Crimedoku.Presentation.Input;
 using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
@@ -33,6 +34,7 @@ namespace Crimedoku.Presentation
     /// GridCameraFitter calculates the camera, BackgroundView covers the rest of the screen
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
     /// CharacterTokensView puts the round portraits of the characters on the map,
+    /// CellHighlightsView makes the cells of a hint glow under them,
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
@@ -81,6 +83,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private CharacterTokensView _characterTokensView;
+
+        [SerializeField]
+        private CellHighlightsView _cellHighlightsView;
 
         // An invisible Image under the hand and the buttons, it catches the taps and drags on the map.
         [SerializeField]
@@ -173,11 +178,13 @@ namespace Crimedoku.Presentation
             // about the tokens, so its tests do not need them.
             // Every move also changes what can be undone and who can be accused,
             // so both buttons are updated here too.
+            // The glow of a hint goes out: it was about the old board.
             placementController.BoardChanged += () =>
             {
                 _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
                 _undoButtonView.SetAvailable(moves.CanUndo);
                 RefreshAccuseButton(level, moves.Placement);
+                _cellHighlightsView.Hide();
             };
 
             _mapTapArea.CellTapped += placementController.OnCellTapped;
@@ -214,13 +221,19 @@ namespace Crimedoku.Presentation
             // Not while dragging, like Undo and Accuse. The button is never grey, so it is not
             // updated after a move: grey would tell that everybody stands right.
             // The hint is found at the press, so it is about the board as it is now.
-            // For now only a message: the highlight of the cells comes later.
+            // Its character is selected in the hand, so one tap on the gold cell makes the move.
+            // The text is only in the Console for now: the panel for it comes later.
             _hintButtonView.Clicked += () =>
             {
                 if (dragController.IsDragging)
                     return;
 
                 Hint hint = HintFinder.Find(level, moves.Placement);
+                _cellHighlightsView.Show(HintHighlight.GetCells(hint));
+
+                if (hint.Kind != HintKind.None)
+                    _handView.Select(hint.CharacterId);
+
                 Debug.Log(HintMessage.ToTemporaryText(level, hint));
             };
 
@@ -370,6 +383,9 @@ namespace Crimedoku.Presentation
 
             if (_hintButtonView == null)
                 throw new InvalidOperationException("HintButtonView is not assigned.");
+
+            if (_cellHighlightsView == null)
+                throw new InvalidOperationException("CellHighlightsView is not assigned.");
         }
 
         private LevelData LoadLevel()
