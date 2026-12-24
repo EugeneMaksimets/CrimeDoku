@@ -221,7 +221,8 @@ namespace Crimedoku.Presentation
             // Not while dragging, like Undo and Accuse. The button is never grey, so it is not
             // updated after a move: grey would tell that everybody stands right.
             // The hint is found at the press, so it is about the board as it is now.
-            // Its character is selected in the hand, so one tap on the gold cell makes the move.
+            // Its character is selected in the hand, so one tap on the gold cell makes the move,
+            // and the hand scrolls to its card, so the player sees who it is.
             // The text is only in the Console for now: the panel for it comes later.
             _hintButtonView.Clicked += () =>
             {
@@ -232,7 +233,10 @@ namespace Crimedoku.Presentation
                 _cellHighlightsView.Show(HintHighlight.GetCells(hint));
 
                 if (hint.Kind != HintKind.None)
+                {
                     _handView.Select(hint.CharacterId);
+                    _handView.ScrollToCard(hint.CharacterId);
+                }
 
                 Debug.Log(HintMessage.ToTemporaryText(level, hint));
             };

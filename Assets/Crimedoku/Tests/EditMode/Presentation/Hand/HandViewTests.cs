@@ -579,6 +579,58 @@ namespace Crimedoku.Tests.Presentation.Hand
             Assert.AreEqual("catalog", exception.ParamName);
         }
 
+        // ---------- ScrollToCard ----------
+        // Outside Play Mode the row jumps at once: the animation itself is seen only in the game.
+
+        [Test]
+        public void ScrollToCard_HiddenCard_CardComesToMiddleOfHand()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            MakeLongRow();
+            RectTransform card = PutCardInRow(2, 1500f);
+            GetScrollRect().horizontalNormalizedPosition = 0f;
+
+            // Act
+            _view.ScrollToCard(3);
+
+            // Assert
+            (float handLeft, float handRight) = GetWorldEdges((RectTransform)_view.transform);
+            (float cardLeft, float cardRight) = GetWorldEdges(card);
+
+            Assert.AreEqual((handLeft + handRight) / 2f, (cardLeft + cardRight) / 2f, 0.01f);
+        }
+
+        // A card that is seen whole: the row must not jump without a reason.
+        [Test]
+        public void ScrollToCard_CardSeenWhole_RowStays()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+            MakeLongRow();
+            PutCardInRow(0, 50f);
+            GetScrollRect().horizontalNormalizedPosition = 0f;
+
+            // Act
+            _view.ScrollToCard(1);
+
+            // Assert
+            Assert.AreEqual(0f, GetScrollRect().horizontalNormalizedPosition, 0.0001f);
+        }
+
+        [Test]
+        public void ScrollToCard_CharacterNotInHand_Throws()
+        {
+            // Arrange
+            _view.Show(_level, new PlacementState(_level), _catalog);
+
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() => _view.ScrollToCard(99));
+
+            // Assert
+            StringAssert.Contains("99", exception.Message);
+        }
+
         // ---------- Helpers ----------
 
         private static void Tap(HandCardView card)
@@ -605,6 +657,33 @@ namespace Crimedoku.Tests.Presentation.Hand
             content.sizeDelta = new Vector2(2000f, 100f);
             content.anchoredPosition = Vector2.zero;
             return content;
+        }
+
+        private ScrollRect GetScrollRect()
+        {
+            return _view.GetComponent<ScrollRect>();
+        }
+
+        // There is no layout group in the test, so the card is put by hand:
+        // "left" units from the left edge of the row, 100 wide.
+        private RectTransform PutCardInRow(int index, float left)
+        {
+            RectTransform card = (RectTransform)_view.Cards[index].transform;
+            card.anchorMin = new Vector2(0f, 0.5f);
+            card.anchorMax = new Vector2(0f, 0.5f);
+            card.pivot = new Vector2(0f, 0.5f);
+            card.sizeDelta = new Vector2(100f, 100f);
+            card.anchoredPosition = new Vector2(left, 0f);
+            return card;
+        }
+
+        private static (float left, float right) GetWorldEdges(RectTransform rectTransform)
+        {
+            Vector3[] corners = new Vector3[4];
+            rectTransform.GetWorldCorners(corners);
+
+            // 0 bottom left, 2 top right.
+            return (corners[0].x, corners[2].x);
         }
 
         private sealed class DragLog

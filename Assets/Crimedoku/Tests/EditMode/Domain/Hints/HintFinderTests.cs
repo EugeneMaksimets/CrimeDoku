@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Checking;
 using Crimedoku.Domain.Grid;
@@ -22,6 +23,8 @@ namespace Crimedoku.Tests.Domain.Hints
     /// Character 1 is the victim. Suspect 2 has an always-true FakeClue (not starting),
     /// suspect 3 has FakeAtCellClue "exactly on (2,2)": the only starting character.
     /// So the starting one is not the first suspect, and the tests can tell them apart.
+    /// The victim is first in level.Characters, but its hint must always come last,
+    /// so the tests also check that the order of the level does not bring it forward.
     /// The player's placement is made as a Solution: it is just "id -> cell"
     /// (ICharacterPositions), the same as PlacementState for HintFinder.
     /// </summary>
@@ -107,8 +110,25 @@ namespace Crimedoku.Tests.Domain.Hints
             Assert.AreEqual(Anna, hint.CharacterId);
         }
 
+        // The victim stands wrong and is first in the order, but Anna's mistake comes first.
         [Test]
-        public void Find_VictimWrong_ReturnsWrongPlaceForVictim()
+        public void Find_VictimAndSuspectWrong_ReturnsWrongPlaceForSuspect()
+        {
+            // Arrange
+            LevelData level = CreateLevel();
+
+            // Act
+            Hint hint = HintFinder.Find(level, Placement((Victim, 0, 0), (Anna, 2, 0)));
+
+            // Assert
+            Assert.AreEqual(HintKind.WrongPlace, hint.Kind);
+            Assert.AreEqual(Anna, hint.CharacterId);
+        }
+
+        // A wrong victim is not told while a suspect is still in the hand:
+        // the hint would show the cell of the victim too early.
+        [Test]
+        public void Find_VictimWrongAndSuspectsInHand_ReturnsStartingSuspect()
         {
             // Arrange
             LevelData level = CreateLevel();
@@ -117,9 +137,8 @@ namespace Crimedoku.Tests.Domain.Hints
             Hint hint = HintFinder.Find(level, Placement((Victim, 0, 0)));
 
             // Assert
-            Assert.AreEqual(HintKind.WrongPlace, hint.Kind);
-            Assert.AreEqual(Victim, hint.CharacterId);
-            Assert.AreEqual(VictimCell, hint.CorrectPosition);
+            Assert.AreEqual(HintKind.PlaceFromHand, hint.Kind);
+            Assert.AreEqual(Boris, hint.CharacterId);
         }
 
         // ---------- Priority 2: the starting character ----------
@@ -178,11 +197,11 @@ namespace Crimedoku.Tests.Domain.Hints
         // ---------- Priority 3: the first character in the hand ----------
 
         [Test]
-        public void Find_StartingCharacterPlaced_ReturnsFirstInHand()
+        public void Find_StartingCharacterPlaced_ReturnsFirstSuspectInHand()
         {
             // Arrange
-            // Boris is placed correctly. The victim is first in level.Characters,
-            // it has its own cell in the solution, so it is suggested too.
+            // Boris is placed correctly. The victim is first in level.Characters
+            // and is in the hand too, but a suspect is still left, so it is Anna.
             LevelData level = CreateLevel();
 
             // Act
@@ -190,8 +209,8 @@ namespace Crimedoku.Tests.Domain.Hints
 
             // Assert
             Assert.AreEqual(HintKind.PlaceFromHand, hint.Kind);
-            Assert.AreEqual(Victim, hint.CharacterId);
-            Assert.AreEqual(VictimCell, hint.CorrectPosition);
+            Assert.AreEqual(Anna, hint.CharacterId);
+            Assert.AreEqual(AnnaCell, hint.CorrectPosition);
         }
 
         [Test]
@@ -212,7 +231,7 @@ namespace Crimedoku.Tests.Domain.Hints
         }
 
         [Test]
-        public void Find_NoStartingCharacter_ReturnsFirstInHand()
+        public void Find_NoStartingCharacter_ReturnsFirstSuspectInHand()
         {
             // Arrange
             // Both suspects have always-true clues: nobody has exactly one cell.
@@ -227,7 +246,44 @@ namespace Crimedoku.Tests.Domain.Hints
 
             // Assert
             Assert.AreEqual(HintKind.PlaceFromHand, hint.Kind);
+            Assert.AreEqual(Anna, hint.CharacterId);
+        }
+
+        // ---------- Priority 4: the victim, the last hint ----------
+
+        [Test]
+        public void Find_OnlyVictimInHand_ReturnsVictim()
+        {
+            // Arrange
+            LevelData level = CreateLevel();
+
+            // Act
+            Hint hint = HintFinder.Find(
+                level,
+                Placement((Anna, AnnaCell.X, AnnaCell.Y), (Boris, BorisCell.X, BorisCell.Y)));
+
+            // Assert
+            Assert.AreEqual(HintKind.PlaceFromHand, hint.Kind);
             Assert.AreEqual(Victim, hint.CharacterId);
+            Assert.AreEqual(VictimCell, hint.CorrectPosition);
+        }
+
+        [Test]
+        public void Find_SuspectsRightAndVictimWrong_ReturnsWrongPlaceForVictim()
+        {
+            // Arrange
+            LevelData level = CreateLevel();
+
+            // Act
+            Hint hint = HintFinder.Find(
+                level,
+                Placement((Victim, 0, 0), (Anna, AnnaCell.X, AnnaCell.Y), (Boris, BorisCell.X, BorisCell.Y)));
+
+            // Assert
+            Assert.AreEqual(HintKind.WrongPlace, hint.Kind);
+            Assert.AreEqual(Victim, hint.CharacterId);
+            Assert.AreEqual(new GridPosition(0, 0), hint.CurrentPosition);
+            Assert.AreEqual(VictimCell, hint.CorrectPosition);
         }
 
         // ---------- Nothing to tell ----------
@@ -287,7 +343,7 @@ namespace Crimedoku.Tests.Domain.Hints
 
         // A player who only follows hints: from an empty board, one hint = one move.
         // After N hints everybody stands right, SolutionChecker says "solved",
-        // and the next hint is None.
+        // and the next hint is None. The victim is the very last move.
         [Test]
         public void Find_FollowHintsFromEmptyBoard_SolvesLevel(
             [Range(LevelValidator.MinGridSize, LevelValidator.MaxGridSize)] int size)
@@ -301,6 +357,10 @@ namespace Crimedoku.Tests.Domain.Hints
             {
                 Hint hint = HintFinder.Find(level, new Solution(board));
                 Assert.AreEqual(HintKind.PlaceFromHand, hint.Kind, $"move {move}");
+
+                bool isVictim = level.Characters.Single(c => c.Id == hint.CharacterId).Role == CharacterRole.Victim;
+                Assert.AreEqual(move == size - 1, isVictim, $"move {move}");
+
                 board.Add(hint.CharacterId, hint.CorrectPosition);
             }
 
