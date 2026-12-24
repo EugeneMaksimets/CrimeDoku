@@ -38,6 +38,8 @@ namespace Crimedoku.Presentation.BottomBar
         // For the tests: they check what the player sees.
         public string LabelText => _label.text;
         public bool IsAvailable => _button.interactable;
+        public Color LabelColor => _label.color;
+        public Color HandcuffsColor => _handcuffs.color;
 
         // Not Awake: in EditMode tests Unity does not call Awake for a new object.
         public void Init()

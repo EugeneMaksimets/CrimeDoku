@@ -505,6 +505,69 @@ namespace Crimedoku.Tests.Domain.Level
             Assert.AreSame(firstVictim, result);
         }
 
+        // ---------- TryGetCharacter ----------
+
+        [Test]
+        public void TryGetCharacter_IdExists_ReturnsTrueAndCharacter()
+        {
+            // Arrange
+            CharacterData anna = TestCharacters.Create(2, "name.anna");
+            LevelData level = CreateLevel(TestCharacters.CreateVictim(1), anna, TestCharacters.Create(3));
+
+            // Act
+            bool found = level.TryGetCharacter(2, out CharacterData result);
+
+            // Assert
+            Assert.IsTrue(found);
+            Assert.AreSame(anna, result);
+        }
+
+        // The loop must look at every character, not stop after the first one.
+        [Test]
+        public void TryGetCharacter_LastCharacter_ReturnsIt()
+        {
+            // Arrange
+            CharacterData last = TestCharacters.Create(3);
+            LevelData level = CreateLevel(TestCharacters.CreateVictim(1), TestCharacters.Create(2), last);
+
+            // Act
+            level.TryGetCharacter(3, out CharacterData result);
+
+            // Assert
+            Assert.AreSame(last, result);
+        }
+
+        [Test]
+        public void TryGetCharacter_UnknownId_ReturnsFalseAndNull()
+        {
+            // Arrange
+            LevelData level = CreateLevel(TestCharacters.CreateMany(1, 2, 3));
+
+            // Act
+            bool found = level.TryGetCharacter(99, out CharacterData result);
+
+            // Assert
+            Assert.IsFalse(found);
+            Assert.IsNull(result);
+        }
+
+        [Test]
+        public void TryGetCharacter_TwoCharactersWithSameId_ReturnsFirst()
+        {
+            // Arrange
+            // A level mistake (LevelValidator reports DuplicateCharacterId), so LevelData
+            // must not throw. The first one in Characters wins, like in TryGetVictim.
+            CharacterData first = TestCharacters.Create(2, "name.anna");
+            CharacterData second = TestCharacters.Create(2, "name.boris");
+            LevelData level = CreateLevel(TestCharacters.CreateVictim(1), first, second);
+
+            // Act
+            level.TryGetCharacter(2, out CharacterData result);
+
+            // Assert
+            Assert.AreSame(first, result);
+        }
+
         // ---------- Objects ----------
 
         [Test]
