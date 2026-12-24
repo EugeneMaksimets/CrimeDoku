@@ -14,6 +14,7 @@ namespace Crimedoku.Tests.Presentation.Placement
 {
     /// <summary>
     /// Tests for PlacementController: what a tap on a cell of the map and the end of a drag do.
+    /// A tap without a selection on a free cell puts a mark, so "nothing changes" tests use wrong cells.
     /// The hand is real, with the card prefab of the game. There are no tokens here:
     /// the controller only says that the board has changed (BoardChanged),
     /// and who draws the board is not its business.
@@ -185,10 +186,11 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.AreEqual(0, _boardChangedCount);
         }
 
-        [TestCase(0, 1)]
+        // A free cell is not here: a tap on it puts a mark (see "Marks" below).
         [TestCase(2, 2)] // The table.
         [TestCase(-1, 0)]
-        public void OnCellTapped_NobodySelectedAndNobodyOnCell_NothingChanges(int x, int y)
+        [TestCase(0, 3)]
+        public void OnCellTapped_NobodySelectedAndWrongCell_NothingChanges(int x, int y)
         {
             // Act
             _controller.OnCellTapped(new GridPosition(x, y));
@@ -196,14 +198,156 @@ namespace Crimedoku.Tests.Presentation.Placement
             // Assert
             Assert.IsNull(_hand.SelectedCharacterId);
             Assert.AreEqual(0, _moves.Placement.PlacedCount);
+            Assert.AreEqual(0, _moves.Marks.Count);
+            Assert.IsFalse(_moves.CanUndo);
             Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // ---------- Marks ----------
+
+        [Test]
+        public void OnCellTapped_NobodySelectedAndFreeCell_MarksCell()
+        {
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
+            Assert.AreEqual(1, _moves.Marks.Count);
+            Assert.IsNull(_hand.SelectedCharacterId);
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        // The listener draws the crosses at once, so the mark must be there before the event.
+        [Test]
+        public void OnCellTapped_NobodySelectedAndFreeCell_EventComesAfterMark()
+        {
+            // Arrange
+            bool isMarkedInEvent = false;
+            _controller.BoardChanged += () => isMarkedInEvent = _moves.Marks.IsMarked(FreeCell);
+
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            Assert.IsTrue(isMarkedInEvent);
+        }
+
+        [Test]
+        public void OnCellTapped_MarkedCell_RemovesMark()
+        {
+            // Arrange
+            _controller.OnCellTapped(FreeCell);
+
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            Assert.IsFalse(_moves.Marks.IsMarked(FreeCell));
+            Assert.AreEqual(2, _boardChangedCount, "One event for the mark and one for taking it away.");
+        }
+
+        // The tap is for the selected character: the cell gets the character, not a cross.
+        [Test]
+        public void OnCellTapped_SelectedAndFreeCell_DoesNotMark()
+        {
+            // Arrange
+            _hand.Select(2);
+
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.AreEqual(0, _moves.Marks.Count);
+        }
+
+        // The tap is for the selected character, so the cross stays under it.
+        [Test]
+        public void OnCellTapped_SelectedAndMarkedCell_PlacesAndMarkStays()
+        {
+            // Arrange
+            _controller.OnCellTapped(FreeCell);
+            _hand.Select(2);
+
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            AssertStandsAt(2, FreeCell);
+            Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
+        }
+
+        // The cell has a character on it, so the tap takes the character, it does not touch the mark.
+        [Test]
+        public void OnCellTapped_NobodySelectedAndCharacterOnMarkedCell_SelectsAndMarkStays()
+        {
+            // Arrange
+            _moves.ToggleMark(FreeCell);
+            _moves.Place(3, FreeCell);
+
+            // Act
+            _controller.OnCellTapped(FreeCell);
+
+            // Assert
+            Assert.AreEqual(3, _hand.SelectedCharacterId);
+            Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        // A mark is a move like the others.
+        [Test]
+        public void Undo_AfterMark_MarkIsGone()
+        {
+            // Arrange
+            _controller.OnCellTapped(FreeCell);
+
+            // Act
+            bool isUndone = _controller.Undo();
+
+            // Assert
+            Assert.IsTrue(isUndone);
+            Assert.IsFalse(_moves.Marks.IsMarked(FreeCell));
+            Assert.IsFalse(_moves.CanUndo);
+            Assert.AreEqual(2, _boardChangedCount, "One event for the mark and one for the undo.");
+        }
+
+        [Test]
+        public void Undo_AfterRemovingMark_MarkIsBack()
+        {
+            // Arrange
+            _controller.OnCellTapped(FreeCell);
+            _controller.OnCellTapped(FreeCell);
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
+        }
+
+        // A tap on the table is not a move, so the undo goes past it to the mark.
+        [Test]
+        public void Undo_AfterMarkAndWrongTap_TakesBackMark()
+        {
+            // Arrange
+            _controller.OnCellTapped(FreeCell);
+            _controller.OnCellTapped(new GridPosition(2, 2)); // The table.
+
+            // Act
+            _controller.Undo();
+
+            // Assert
+            Assert.AreEqual(0, _moves.Marks.Count);
+            Assert.IsFalse(_moves.CanUndo);
         }
 
         // ---------- Several taps ----------
 
         // The selection is off after a move, so the next tap must not move the same character.
+        // Nobody is selected then, so the tap on a free cell puts a mark.
         [Test]
-        public void OnCellTapped_SecondTapAfterMove_DoesNotMoveCharacterAgain()
+        public void OnCellTapped_SecondTapAfterMove_MarksInsteadOfMovingAgain()
         {
             // Arrange
             _hand.Select(2);
@@ -214,7 +358,7 @@ namespace Crimedoku.Tests.Presentation.Placement
 
             // Assert
             AssertStandsAt(2, FreeCell);
-            Assert.AreEqual(1, _boardChangedCount);
+            Assert.IsTrue(_moves.Marks.IsMarked(OtherFreeCell));
         }
 
         // Without the hand: a tap on the token takes the character, the next tap puts it down.

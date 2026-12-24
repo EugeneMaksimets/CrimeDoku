@@ -54,7 +54,7 @@ namespace Crimedoku.Tests.Presentation.Grid
 
         // ---------- The prefab ----------
 
-        // Over the floor and the grid lines, under the objects and the tokens.
+        // Over the floor and the grid lines, under the tokens.
         [Test]
         public void Prefab_IsOnHighlightLayerWithSprite()
         {

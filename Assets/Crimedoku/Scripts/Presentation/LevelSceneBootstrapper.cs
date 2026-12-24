@@ -35,6 +35,7 @@ namespace Crimedoku.Presentation
     /// with the plum wall around the house, HouseShadowView puts a soft shadow under the house,
     /// CharacterTokensView puts the round portraits of the characters on the map,
     /// CellHighlightsView makes the cells of a hint glow under them,
+    /// CellMarksView draws the player's crosses, VisibleMarks says which of them are seen,
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
@@ -86,6 +87,9 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private CellHighlightsView _cellHighlightsView;
+
+        [SerializeField]
+        private CellMarksView _cellMarksView;
 
         // An invisible Image under the hand and the buttons, it catches the taps and drags on the map.
         [SerializeField]
@@ -161,6 +165,10 @@ namespace Crimedoku.Presentation
             _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
             _handView.Show(level, moves.Placement, _season.PortraitCatalog);
 
+            // BoardChanged comes only after the first move. Now there are no marks at the start,
+            // but a saved level will have them.
+            _cellMarksView.Show(VisibleMarks.Find(moves.Marks, moves.Placement));
+
             ConnectInput(level, moves);
 
             // The background needs to know what the camera sees, so it goes after FitCamera.
@@ -179,12 +187,14 @@ namespace Crimedoku.Presentation
             // Every move also changes what can be undone and who can be accused,
             // so both buttons are updated here too.
             // The glow of a hint goes out: it was about the old board.
+            // The crosses are drawn again: a mark is a move, and a character can cover a mark or leave it.
             placementController.BoardChanged += () =>
             {
                 _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
                 _undoButtonView.SetAvailable(moves.CanUndo);
                 RefreshAccuseButton(level, moves.Placement);
                 _cellHighlightsView.Hide();
+                _cellMarksView.Show(VisibleMarks.Find(moves.Marks, moves.Placement));
             };
 
             _mapTapArea.CellTapped += placementController.OnCellTapped;
@@ -390,6 +400,9 @@ namespace Crimedoku.Presentation
 
             if (_cellHighlightsView == null)
                 throw new InvalidOperationException("CellHighlightsView is not assigned.");
+
+            if (_cellMarksView == null)
+                throw new InvalidOperationException("CellMarksView is not assigned.");
         }
 
         private LevelData LoadLevel()

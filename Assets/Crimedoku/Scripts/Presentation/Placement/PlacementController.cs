@@ -1,5 +1,6 @@
 using System;
 using Crimedoku.Domain.Grid;
+using Crimedoku.Domain.Marks;
 using Crimedoku.Domain.Moves;
 using Crimedoku.Domain.Placement;
 using Crimedoku.Presentation.Hand;
@@ -9,7 +10,8 @@ namespace Crimedoku.Presentation.Placement
     /// <summary>
     /// Decides what a tap on a cell of the map does, and makes the move at the end of a drag.
     /// Somebody is selected in the hand: the tap puts this character on the cell.
-    /// Nobody is selected: the tap on a character selects it.
+    /// Nobody is selected: the tap on a character selects it, the tap on an empty cell
+    /// puts a mark (a cross) there or takes it away.
     /// A drag does not look at the selection: the player already holds the character.
     /// The rules of a move (furniture, borders, an occupied cell) are in PlayerMoves.
     /// Undo takes back the last move, whether it was made by a tap or by a drag.
@@ -45,7 +47,10 @@ namespace Crimedoku.Presentation.Placement
                 return;
             }
 
-            TrySelectCharacterAt(position);
+            if (TrySelectCharacterAt(position))
+                return;
+
+            TryToggleMark(position);
         }
 
         // A drag has started: the card of this character glows, like after a tap on it.
@@ -91,10 +96,40 @@ namespace Crimedoku.Presentation.Placement
             return result;
         }
 
-        private void TrySelectCharacterAt(GridPosition position)
+        // A mark is a move like the others: Undo takes it back, and the views are drawn again.
+        // A wrong cell (furniture, outside the house) changes nothing, so there is no event,
+        // like after a wrong move of a character.
+        private void TryToggleMark(GridPosition position)
         {
-            if (_playerMoves.Placement.TryGetCharacterAt(position, out int characterId))
-                _handView.Select(characterId);
+            MarkResult result = _playerMoves.ToggleMark(position);
+
+            switch (result)
+            {
+                case MarkResult.Marked:
+                case MarkResult.Unmarked:
+                    RefreshViews();
+                    break;
+
+                // OccupiedCell does not come here: a tap on a character selects it.
+                // It is in the list anyway, so every known result is handled.
+                case MarkResult.OutsideGrid:
+                case MarkResult.BlockedCell:
+                case MarkResult.OccupiedCell:
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(result), result, "Unknown mark result.");
+            }
+        }
+
+        // False if nobody stands on the cell: then the tap is for a mark.
+        private bool TrySelectCharacterAt(GridPosition position)
+        {
+            if (!_playerMoves.Placement.TryGetCharacterAt(position, out int characterId))
+                return false;
+
+            _handView.Select(characterId);
+            return true;
         }
 
         private void RefreshViews()

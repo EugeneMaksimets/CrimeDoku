@@ -1102,6 +1102,51 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &597949644
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 597949646}
+  - component: {fileID: 597949645}
+  m_Layer: 0
+  m_Name: CellMarksView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &597949645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597949644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc925bfecf2bc459388ffc18f139c8a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Crimedoku.Presentation::Crimedoku.Presentation.Grid.CellMarksView
+  _markPrefab: {fileID: 8941057765078395540, guid: 05b7a059b1aef4f5ba02454dd55cef93, type: 3}
+--- !u!4 &597949646
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597949644}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &599101921
 GameObject:
   m_ObjectHideFlags: 0
@@ -2297,6 +2342,7 @@ MonoBehaviour:
   _cardPrefab: {fileID: 1197490254, guid: 7fcede822cf1442a88f147f785cca935, type: 3}
   _content: {fileID: 600053180}
   _scrollRect: {fileID: 1385948617}
+  _scrollDuration: 0.35
 --- !u!222 &1515539953
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2840,6 +2886,7 @@ MonoBehaviour:
   _undoButtonView: {fileID: 645534228}
   _accuseButtonView: {fileID: 964385251}
   _hintButtonView: {fileID: 2071346506}
+  _cellMarksView: {fileID: 597949645}
   _handView: {fileID: 1515237878}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25
@@ -3063,3 +3110,4 @@ SceneRoots:
   - {fileID: 736500590}
   - {fileID: 1605882762}
   - {fileID: 1209290654}
+  - {fileID: 597949646}
