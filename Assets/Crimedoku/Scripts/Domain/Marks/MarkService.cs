@@ -12,6 +12,8 @@ namespace Crimedoku.Domain.Marks
     /// like PlacementService works on top of PlacementState.
     /// Marks are notes, they forbid nothing. Placing a character does not change them:
     /// a mark can stay under a character, the UI just does not draw it there.
+    /// Furniture where nobody can stand gets a mark too: the player notes any cell,
+    /// and a row or a column of marks stays whole, without holes at the tables.
     /// A wrong tap is a normal game situation, so it returns a MarkResult
     /// instead of throwing. Exceptions are only for bugs in the code (null).
     /// </summary>
@@ -41,11 +43,11 @@ namespace Crimedoku.Domain.Marks
 
         // A tap on a cell: puts a mark, or removes it if it is already there.
         // The order of the checks is important:
-        // 1. Outside the grid is first: IsBlocked does not check the bounds,
-        //    it would just say "not blocked".
+        // 1. Outside the grid is first: CellMarks does not check the bounds,
+        //    it would store a mark that nobody can see.
         // 2. Removing comes before the rules: a mark can always be removed.
         //    Else a mark under a character could never be removed.
-        // 3. The rules (furniture, a character) are only for putting a new mark.
+        // 3. The rules (a character on the cell) are only for putting a new mark.
         //    They are in GetPutProblem, shared with SetMarked.
         // A wrong tap changes nothing.
         public MarkResult Toggle(GridPosition position)
@@ -69,8 +71,8 @@ namespace Crimedoku.Domain.Marks
 
         // A drag of the finger over several cells. The UI chooses the mode by the first cell:
         // it was empty -> the drag puts marks (marked = true), it was marked -> it removes them.
-        // Cells where a mark can not be put (outside the grid, a table, a character)
-        // are skipped without an error: if the line just stopped at a table,
+        // Cells where a mark can not be put (outside the grid, a character)
+        // are skipped without an error: if the line just stopped at a character,
         // the player would not understand what happened.
         // Returns only the cells that really changed, in the order of the finger
         // (not sorted, unlike CellMarks.GetMarkedPositions: the UI can animate the marks
@@ -111,14 +113,11 @@ namespace Crimedoku.Domain.Marks
         // The rules for putting a new mark, shared by Toggle and SetMarked,
         // so the two can never disagree. Returns the problem, or null if a mark is allowed.
         // Removing a mark has no rules, so it is not here.
-        // Outside the grid is first: IsBlocked does not check the bounds.
+        // Furniture is not a problem: see the summary of the class.
         private MarkResult? GetPutProblem(GridPosition position)
         {
             if (!_level.Grid.IsInside(position))
                 return MarkResult.OutsideGrid;
-
-            if (_level.IsBlocked(position))
-                return MarkResult.BlockedCell;
 
             if (_placementState.TryGetCharacterAt(position, out _))
                 return MarkResult.OccupiedCell;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Marks;
 using Crimedoku.Domain.Moves;
@@ -12,6 +13,7 @@ namespace Crimedoku.Presentation.Placement
     /// Somebody is selected in the hand: the tap puts this character on the cell.
     /// Nobody is selected: the tap on a character selects it, the tap on an empty cell
     /// puts a mark (a cross) there or takes it away.
+    /// A drag over the cells puts or removes many marks, and one Undo takes them all back.
     /// A drag does not look at the selection: the player already holds the character.
     /// The rules of a move (furniture, borders, an occupied cell) are in PlayerMoves.
     /// Undo takes back the last move, whether it was made by a tap or by a drag.
@@ -35,6 +37,30 @@ namespace Crimedoku.Presentation.Placement
 
             _playerMoves = playerMoves;
             _handView = handView;
+        }
+
+        // A drag of the finger that puts or removes marks: one move for Undo.
+        // MarkDrag calls these three, it decides the mode and the cells.
+        public void BeginMarkDrag()
+        {
+            _playerMoves.BeginMoveGroup();
+        }
+
+        // The marks change at once, but there is no BoardChanged here: the finger moves
+        // every frame, and the tokens, the hand and the buttons do not need to be drawn again.
+        // Returns the cells that really changed, in the order of the finger: who draws the marks
+        // uses them (later for an animation).
+        public IReadOnlyList<GridPosition> MarkAlongDrag(IEnumerable<GridPosition> cells, bool marked)
+        {
+            return _playerMoves.SetMarked(cells, marked);
+        }
+
+        // One BoardChanged for the whole drag, like after one move.
+        // A drag that changed nothing (only over characters or outside the house) is not a move: no event.
+        public void EndMarkDrag()
+        {
+            if (_playerMoves.EndMoveGroup())
+                RefreshViews();
         }
 
         public void OnCellTapped(GridPosition position)
@@ -97,7 +123,7 @@ namespace Crimedoku.Presentation.Placement
         }
 
         // A mark is a move like the others: Undo takes it back, and the views are drawn again.
-        // A wrong cell (furniture, outside the house) changes nothing, so there is no event,
+        // A cell outside the house changes nothing, so there is no event,
         // like after a wrong move of a character.
         private void TryToggleMark(GridPosition position)
         {
@@ -113,7 +139,6 @@ namespace Crimedoku.Presentation.Placement
                 // OccupiedCell does not come here: a tap on a character selects it.
                 // It is in the list anyway, so every known result is handled.
                 case MarkResult.OutsideGrid:
-                case MarkResult.BlockedCell:
                 case MarkResult.OccupiedCell:
                     break;
 

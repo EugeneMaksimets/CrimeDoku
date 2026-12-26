@@ -282,13 +282,13 @@ namespace Crimedoku.Tests.Domain.Moves
         }
 
         [Test]
-        public void ToggleMark_BlockedCell_NoHistory()
+        public void ToggleMark_OutsideGrid_NoHistory()
         {
             // Act
-            MarkResult result = _moves.ToggleMark(TableCell);
+            MarkResult result = _moves.ToggleMark(OutsideCell);
 
             // Assert
-            Assert.AreEqual(MarkResult.BlockedCell, result);
+            Assert.AreEqual(MarkResult.OutsideGrid, result);
             Assert.IsFalse(_moves.CanUndo);
         }
 
@@ -329,9 +329,9 @@ namespace Crimedoku.Tests.Domain.Moves
             _moves.SetMarked(new[] { CellA }, true);
 
             // Act
-            // Unmark cells without marks and mark the table: nothing changes.
+            // Unmark cells without marks and mark outside the grid: nothing changes.
             _moves.SetMarked(new[] { CellB, CellC }, false);
-            _moves.SetMarked(new[] { TableCell }, true);
+            _moves.SetMarked(new[] { OutsideCell }, true);
 
             // Assert
             _moves.Undo();
@@ -359,6 +359,193 @@ namespace Crimedoku.Tests.Domain.Moves
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() => _moves.SetMarked(null, true));
             Assert.IsFalse(_moves.CanUndo);
+        }
+
+        // ---------- Move group ----------
+
+        // The marks of a drag are seen under the finger, not only at the end.
+        [Test]
+        public void MoveGroup_Open_ChangesAreSeenAtOnce()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+
+            // Act
+            _moves.SetMarked(new[] { CellA }, true);
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(CellA));
+            Assert.IsTrue(_moves.IsInMoveGroup);
+            Assert.IsFalse(_moves.CanUndo, "The history got a step before the end of the group.");
+        }
+
+        [Test]
+        public void EndMoveGroup_TwoChanges_OneUndoTakesBackBoth()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, true);
+            _moves.SetMarked(new[] { CellB, CellC }, true);
+
+            // Act
+            bool isRecorded = _moves.EndMoveGroup();
+
+            // Assert
+            Assert.IsTrue(isRecorded);
+            Assert.IsFalse(_moves.IsInMoveGroup);
+
+            _moves.Undo();
+            Assert.AreEqual(0, _moves.Marks.Count);
+            Assert.IsFalse(_moves.CanUndo, "The group made more than one step.");
+        }
+
+        // A drag outside the house only: not a move.
+        [Test]
+        public void EndMoveGroup_NothingChanged_ReturnsFalseAndNoHistory()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { OutsideCell }, true);
+
+            // Act
+            bool isRecorded = _moves.EndMoveGroup();
+
+            // Assert
+            Assert.IsFalse(isRecorded);
+            Assert.IsFalse(_moves.CanUndo);
+        }
+
+        // The finger put a mark and went back over it: the board is the same as before.
+        [Test]
+        public void EndMoveGroup_MarkedAndRemovedSameCell_ReturnsFalse()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, true);
+            _moves.SetMarked(new[] { CellA }, false);
+
+            // Act & Assert
+            Assert.IsFalse(_moves.EndMoveGroup());
+            Assert.IsFalse(_moves.CanUndo);
+        }
+
+        // The move before the group stays its own step.
+        [Test]
+        public void EndMoveGroup_MoveBeforeGroup_UndoTakesBackGroupFirst()
+        {
+            // Arrange
+            _moves.Place(1, CellD);
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA, CellB }, true);
+            _moves.EndMoveGroup();
+
+            // Act
+            _moves.Undo();
+
+            // Assert
+            Assert.AreEqual(0, _moves.Marks.Count);
+            AssertCharacterAt(1, CellD);
+            Assert.IsTrue(_moves.CanUndo, "The move before the group was taken back too.");
+        }
+
+        [Test]
+        public void EndMoveGroup_EraseMarks_UndoBringsThemBack()
+        {
+            // Arrange
+            _moves.SetMarked(new[] { CellA, CellB }, true);
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, false);
+            _moves.SetMarked(new[] { CellB }, false);
+            _moves.EndMoveGroup();
+
+            // Act
+            _moves.Undo();
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(CellA));
+            Assert.IsTrue(_moves.Marks.IsMarked(CellB));
+        }
+
+        // The group does not change the rules: a mark is still not put on a character.
+        [Test]
+        public void MoveGroup_CellWithCharacter_SkippedLikeWithoutGroup()
+        {
+            // Arrange
+            _moves.Place(1, CellB);
+            _moves.BeginMoveGroup();
+
+            // Act
+            IReadOnlyList<GridPosition> changed = _moves.SetMarked(new[] { CellA, CellB }, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { CellA }, changed);
+            Assert.IsFalse(_moves.Marks.IsMarked(CellB));
+        }
+
+        // After the end the moves go into the history one by one again.
+        [Test]
+        public void EndMoveGroup_ThenMove_MoveIsItsOwnStep()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, true);
+            _moves.EndMoveGroup();
+            _moves.ToggleMark(CellB);
+
+            // Act
+            _moves.Undo();
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(CellA));
+            Assert.IsFalse(_moves.Marks.IsMarked(CellB));
+        }
+
+        [Test]
+        public void BeginMoveGroup_AlreadyOpen_Throws()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => _moves.BeginMoveGroup());
+        }
+
+        [Test]
+        public void EndMoveGroup_NotOpen_Throws()
+        {
+            Assert.Throws<InvalidOperationException>(() => _moves.EndMoveGroup());
+        }
+
+        // The board must not go back under the finger.
+        [Test]
+        public void Undo_GroupIsOpen_ThrowsAndBoardStays()
+        {
+            // Arrange
+            _moves.ToggleMark(CellD);
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, true);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => _moves.Undo());
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(CellA));
+            Assert.IsTrue(_moves.Marks.IsMarked(CellD));
+            Assert.IsTrue(_moves.IsInMoveGroup);
+        }
+
+        [Test]
+        public void Restart_GroupIsOpen_ThrowsAndBoardStays()
+        {
+            // Arrange
+            _moves.BeginMoveGroup();
+            _moves.SetMarked(new[] { CellA }, true);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => _moves.Restart());
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(CellA));
         }
 
         // ---------- Restart ----------

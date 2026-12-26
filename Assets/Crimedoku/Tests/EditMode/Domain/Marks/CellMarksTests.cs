@@ -69,7 +69,7 @@ namespace Crimedoku.Tests.Domain.Marks
         }
 
         // This test keeps the design: CellMarks only stores marks.
-        // The grid border, tables and characters are checked by MarkService.
+        // The grid border and characters are checked by MarkService.
         [Test]
         public void Mark_AnyPosition_DoesNotCheckGrid()
         {

@@ -16,10 +16,6 @@ namespace Crimedoku.Domain.Marks
         // The cell is outside the grid. Nothing changes.
         OutsideGrid,
 
-        // The cell has furniture where nobody can stand, so a mark there means nothing.
-        // Nothing changes.
-        BlockedCell,
-
         // A character stands on the cell. Nothing changes.
         OccupiedCell
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Grid;
 using Crimedoku.Domain.Level;
@@ -186,10 +187,10 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.AreEqual(0, _boardChangedCount);
         }
 
-        // A free cell is not here: a tap on it puts a mark (see "Marks" below).
-        [TestCase(2, 2)] // The table.
+        // A free cell and the table are not here: a tap on them puts a mark (see "Marks" below).
         [TestCase(-1, 0)]
         [TestCase(0, 3)]
+        [TestCase(3, 2)]
         public void OnCellTapped_NobodySelectedAndWrongCell_NothingChanges(int x, int y)
         {
             // Act
@@ -215,6 +216,18 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
             Assert.AreEqual(1, _moves.Marks.Count);
             Assert.IsNull(_hand.SelectedCharacterId);
+            Assert.AreEqual(1, _boardChangedCount);
+        }
+
+        // Nobody can stand on the table, but the player can note it.
+        [Test]
+        public void OnCellTapped_NobodySelectedAndTable_MarksIt()
+        {
+            // Act
+            _controller.OnCellTapped(new GridPosition(2, 2));
+
+            // Assert
+            Assert.IsTrue(_moves.Marks.IsMarked(new GridPosition(2, 2)));
             Assert.AreEqual(1, _boardChangedCount);
         }
 
@@ -326,13 +339,13 @@ namespace Crimedoku.Tests.Presentation.Placement
             Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
         }
 
-        // A tap on the table is not a move, so the undo goes past it to the mark.
+        // A tap outside the house is not a move, so the undo goes past it to the mark.
         [Test]
         public void Undo_AfterMarkAndWrongTap_TakesBackMark()
         {
             // Arrange
             _controller.OnCellTapped(FreeCell);
-            _controller.OnCellTapped(new GridPosition(2, 2)); // The table.
+            _controller.OnCellTapped(new GridPosition(-1, 0));
 
             // Act
             _controller.Undo();
@@ -340,6 +353,88 @@ namespace Crimedoku.Tests.Presentation.Placement
             // Assert
             Assert.AreEqual(0, _moves.Marks.Count);
             Assert.IsFalse(_moves.CanUndo);
+        }
+
+        // ---------- A drag of marks ----------
+
+        // The marks are seen at once, but the board is not drawn again at every finger move.
+        [Test]
+        public void MarkAlongDrag_FreeCells_MarksAtOnceWithoutEvent()
+        {
+            // Arrange
+            _controller.BeginMarkDrag();
+
+            // Act
+            IReadOnlyList<GridPosition> changed = _controller.MarkAlongDrag(new[] { FreeCell, OtherFreeCell }, true);
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { FreeCell, OtherFreeCell }, changed);
+            Assert.IsTrue(_moves.Marks.IsMarked(FreeCell));
+            Assert.IsTrue(_moves.Marks.IsMarked(OtherFreeCell));
+            Assert.AreEqual(0, _boardChangedCount);
+        }
+
+        [Test]
+        public void EndMarkDrag_AfterMarks_OneEventAndOneUndoTakesBackAll()
+        {
+            // Arrange
+            _controller.BeginMarkDrag();
+            _controller.MarkAlongDrag(new[] { FreeCell }, true);
+            _controller.MarkAlongDrag(new[] { OtherFreeCell }, true);
+
+            // Act
+            _controller.EndMarkDrag();
+
+            // Assert
+            Assert.AreEqual(1, _boardChangedCount);
+
+            _controller.Undo();
+            Assert.AreEqual(0, _moves.Marks.Count);
+            Assert.IsFalse(_moves.CanUndo);
+        }
+
+        // Only outside the house: nothing has changed, so it is not a move.
+        [Test]
+        public void EndMarkDrag_NothingChanged_NoEvent()
+        {
+            // Arrange
+            _controller.BeginMarkDrag();
+            _controller.MarkAlongDrag(new[] { new GridPosition(-1, 0) }, true);
+
+            // Act
+            _controller.EndMarkDrag();
+
+            // Assert
+            Assert.AreEqual(0, _boardChangedCount);
+            Assert.IsFalse(_moves.CanUndo);
+            Assert.IsFalse(_moves.IsInMoveGroup);
+        }
+
+        // Like after any move: a selected character would be moved by the next tap.
+        [Test]
+        public void EndMarkDrag_SomebodySelected_ClearsSelection()
+        {
+            // Arrange
+            _hand.Select(2);
+            _controller.BeginMarkDrag();
+            _controller.MarkAlongDrag(new[] { FreeCell }, true);
+
+            // Act
+            _controller.EndMarkDrag();
+
+            // Assert
+            Assert.IsNull(_hand.SelectedCharacterId);
+        }
+
+        [Test]
+        public void MarkAlongDrag_NullCells_ThrowsArgumentNullException()
+        {
+            // Arrange
+            _controller.BeginMarkDrag();
+
+            // Act & Assert
+            var exception = Assert.Throws<ArgumentNullException>(() => _controller.MarkAlongDrag(null, true));
+            Assert.AreEqual("positions", exception.ParamName);
         }
 
         // ---------- Several taps ----------

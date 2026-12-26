@@ -39,6 +39,7 @@ namespace Crimedoku.Presentation
     /// HandView shows the cards of all characters under the map, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
+    /// MarkDrag remembers a drag of crosses over the map,
     /// UndoButtonView is the "Undo" button in the bar under the hand,
     /// AccuseButtonView is the "Accuse" button next to it,
     /// HintButtonView is the "Hint" button on the right.
@@ -181,6 +182,14 @@ namespace Crimedoku.Presentation
         {
             PlacementController placementController = new PlacementController(moves, _handView);
             DragController dragController = new DragController(moves, placementController);
+            MarkDrag markDrag = new MarkDrag(level, moves, placementController);
+
+            // One finger does one thing: it carries a character or draws crosses.
+            // While it is busy, the buttons and a second finger must not change the board under it.
+            bool IsFingerBusy()
+            {
+                return dragController.IsDragging || markDrag.IsDragging;
+            }
 
             // After every move the tokens are drawn again. The controller does not know
             // about the tokens, so its tests do not need them.
@@ -203,21 +212,22 @@ namespace Crimedoku.Presentation
             _accuseButtonView.Init();
             _hintButtonView.Init();
 
-            // Not while a character is under the finger: the drop would then make
-            // its move on a board that has changed under it.
+            // Not while the finger is busy: the drop of a character would then make
+            // its move on a board that has changed under it, and a drag of crosses
+            // is one move that is not finished yet (PlayerMoves.Undo would throw).
             _undoButtonView.Clicked += () =>
             {
-                if (dragController.IsDragging)
+                if (IsFingerBusy())
                     return;
 
                 placementController.Undo();
             };
 
-            // Not while dragging, like Undo: the character under the finger is not on the map.
+            // Not while the finger is busy, like Undo: the character under the finger is not on the map.
             // For now only a message: the answer, the stars and the win screen come later.
             _accuseButtonView.Clicked += () =>
             {
-                if (dragController.IsDragging)
+                if (IsFingerBusy())
                     return;
 
                 SolutionCheckResult result = SolutionChecker.Check(level, moves.Placement);
@@ -228,7 +238,7 @@ namespace Crimedoku.Presentation
                     Debug.Log("Accusation: wrong.");
             };
 
-            // Not while dragging, like Undo and Accuse. The button is never grey, so it is not
+            // Not while the finger is busy, like Undo and Accuse. The button is never grey, so it is not
             // updated after a move: grey would tell that everybody stands right.
             // The hint is found at the press, so it is about the board as it is now.
             // Its character is selected in the hand, so one tap on the gold cell makes the move,
@@ -236,7 +246,7 @@ namespace Crimedoku.Presentation
             // The text is only in the Console for now: the panel for it comes later.
             _hintButtonView.Clicked += () =>
             {
-                if (dragController.IsDragging)
+                if (IsFingerBusy())
                     return;
 
                 Hint hint = HintFinder.Find(level, moves.Placement);
@@ -259,18 +269,31 @@ namespace Crimedoku.Presentation
 
             // A drag can start from a token on the map or from a card of the hand.
             // Only the start is different, then both go the same way.
+            // A drag from a token takes the character, a drag from any other cell of the house
+            // draws crosses. The busy check is needed: MapTapArea stops only a second finger
+            // on the map, not a finger on the map while another one carries a card of the hand.
             _mapTapArea.DragStarted += cell =>
             {
+                if (IsFingerBusy())
+                    return;
+
                 if (dragController.TryStartFromCell(cell, out int characterId))
                 {
                     // The character is under the finger now, not on its old cell.
                     _characterTokensView.HideToken(characterId);
                     _dragTokenView.Show(FindPortrait(level, characterId), GetCellPixels());
+                    return;
                 }
+
+                markDrag.TryStart(cell);
             };
 
+            // The same the other way: no card from the hand while crosses are drawn.
             _handView.CardDragStarted += characterId =>
             {
+                if (IsFingerBusy())
+                    return;
+
                 if (dragController.TryStartFromHand(characterId))
                 {
                     // A dark card: the character also stands on the map, and its token must hide too.
@@ -309,6 +332,24 @@ namespace Crimedoku.Presentation
 
             _mapTapArea.DragEnded += screenPoint => drop(DragSource.Map, screenPoint);
             _handView.CardDragEnded += screenPoint => drop(DragSource.Hand, screenPoint);
+
+            // The crosses are drawn at once, under the finger. The changed cells are not used yet:
+            // later they will appear one by one with an animation, in the order of the finger.
+            markDrag.MarksChanged += _ => _cellMarksView.Show(VisibleMarks.Find(moves.Marks, moves.Placement));
+
+            // Not over the hand: under it there are "cells" of the map that the player does not see.
+            _mapTapArea.DragMoved += screenPoint =>
+            {
+                if (!markDrag.IsDragging || _handView.ContainsScreenPoint(screenPoint))
+                    return;
+
+                markDrag.MoveTo(_mapTapArea.ToCell(screenPoint));
+            };
+
+            // The point of the end is not marked: the last DragMoved has already given its cell,
+            // and over the hand it is not a real cell. BoardChanged then draws the board.
+            // Finish does nothing when no crosses are drawn.
+            _mapTapArea.DragEnded += _ => markDrag.Finish();
         }
 
         // Asked at every drag and not once: the camera is fitted later than the input is connected.

@@ -2881,12 +2881,12 @@ MonoBehaviour:
   _roomLightsView: {fileID: 1599346157}
   _characterTokensView: {fileID: 1605882763}
   _cellHighlightsView: {fileID: 1209290653}
+  _cellMarksView: {fileID: 597949645}
   _mapTapArea: {fileID: 1283071839}
   _dragTokenView: {fileID: 521245866}
   _undoButtonView: {fileID: 645534228}
   _accuseButtonView: {fileID: 964385251}
   _hintButtonView: {fileID: 2071346506}
-  _cellMarksView: {fileID: 597949645}
   _handView: {fileID: 1515237878}
   _gameCamera: {fileID: 519420031}
   _horizontalMargin: 0.25

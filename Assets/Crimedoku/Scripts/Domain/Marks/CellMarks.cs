@@ -7,7 +7,7 @@ namespace Crimedoku.Domain.Marks
     /// <summary>
     /// The player's marks (crosses) on cells: notes like "nobody can stand here".
     /// Marks forbid nothing: PlacementService and SolutionChecker do not read them.
-    /// This class only stores the marks. The rules (grid border, a table,
+    /// This class only stores the marks. The rules (grid border,
     /// a character on the cell) are in MarkService, like PlacementState stores
     /// the characters and PlacementService checks the moves.
     /// </summary>

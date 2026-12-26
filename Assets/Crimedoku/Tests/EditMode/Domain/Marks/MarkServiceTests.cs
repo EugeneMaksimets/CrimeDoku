@@ -93,8 +93,7 @@ namespace Crimedoku.Tests.Domain.Marks
         public void Toggle_SofaCell_ReturnsMarked()
         {
             // Arrange
-            // A sofa is an object, but a character can stand on it, so it is not Blocked.
-            // Checks that the service uses IsBlocked, not "is there any object".
+            // An object where a character can stand.
             MarkService service = CreateService(out _, out CellMarks marks);
 
             // Act
@@ -103,6 +102,22 @@ namespace Crimedoku.Tests.Domain.Marks
             // Assert
             Assert.AreEqual(MarkResult.Marked, result);
             Assert.IsTrue(marks.IsMarked(SofaCell));
+        }
+
+        // Nobody can stand on a table, but the player can still note it:
+        // a row of marks stays whole.
+        [Test]
+        public void Toggle_TableCell_ReturnsMarked()
+        {
+            // Arrange
+            MarkService service = CreateService(out _, out CellMarks marks);
+
+            // Act
+            MarkResult result = service.Toggle(TableCell);
+
+            // Assert
+            Assert.AreEqual(MarkResult.Marked, result);
+            Assert.IsTrue(marks.IsMarked(TableCell));
         }
 
         // ---------- Toggle: wrong taps change nothing ----------
@@ -117,20 +132,6 @@ namespace Crimedoku.Tests.Domain.Marks
 
             // Assert
             Assert.AreEqual(MarkResult.OutsideGrid, result);
-            Assert.AreEqual(0, marks.Count);
-        }
-
-        [Test]
-        public void Toggle_TableCell_ReturnsBlockedCellAndChangesNothing()
-        {
-            // Arrange
-            MarkService service = CreateService(out _, out CellMarks marks);
-
-            // Act
-            MarkResult result = service.Toggle(TableCell);
-
-            // Assert
-            Assert.AreEqual(MarkResult.BlockedCell, result);
             Assert.AreEqual(0, marks.Count);
         }
 
@@ -157,7 +158,7 @@ namespace Crimedoku.Tests.Domain.Marks
             service.Toggle(FreeCell);
 
             // Act
-            service.Toggle(TableCell);
+            service.Toggle(new GridPosition(5, 0));
 
             // Assert
             Assert.IsTrue(marks.IsMarked(FreeCell));
@@ -243,7 +244,7 @@ namespace Crimedoku.Tests.Domain.Marks
         }
 
         [Test]
-        public void SetMarked_PathOverTable_SkipsTable()
+        public void SetMarked_PathOverTable_MarksTable()
         {
             // Arrange
             MarkService service = CreateService(out _, out CellMarks marks);
@@ -253,8 +254,8 @@ namespace Crimedoku.Tests.Domain.Marks
             IReadOnlyList<GridPosition> changed = service.SetMarked(path, true);
 
             // Assert
-            CollectionAssert.AreEqual(new[] { Cell(1, 0), Cell(1, 2) }, changed);
-            Assert.IsFalse(marks.IsMarked(TableCell));
+            CollectionAssert.AreEqual(path, changed);
+            Assert.IsTrue(marks.IsMarked(TableCell));
         }
 
         [Test]
@@ -277,7 +278,7 @@ namespace Crimedoku.Tests.Domain.Marks
         public void SetMarked_PathOverSofa_MarksSofa()
         {
             // Arrange
-            // A character can stand on a sofa, so it is not Blocked.
+            // An object where a character can stand.
             MarkService service = CreateService(out _, out CellMarks marks);
             GridPosition[] path = { Cell(1, 2), SofaCell };
 
