@@ -19,6 +19,7 @@ using Crimedoku.Presentation.Lighting;
 using Crimedoku.Presentation.MapObjects;
 using Crimedoku.Presentation.Placement;
 using Crimedoku.Presentation.Seasons;
+using Crimedoku.Presentation.Testimony;
 using UnityEngine;
 
 namespace Crimedoku.Presentation
@@ -36,7 +37,8 @@ namespace Crimedoku.Presentation
     /// CharacterTokensView puts the round portraits of the characters on the map,
     /// CellHighlightsView makes the cells of a hint glow under them,
     /// CellMarksView draws the player's crosses, VisibleMarks says which of them are seen,
-    /// HandView shows the cards of all characters under the map, above the bottom buttons,
+    /// TestimonyCardView shows the testimony of the chosen character between the map and the hand,
+    /// HandView shows the cards of all characters under it, above the bottom buttons,
     /// MapTapArea catches the taps and drags on the map, PlacementController turns them into moves,
     /// DragController remembers who is dragged, DragTokenView shows the portrait under the finger,
     /// MarkDrag remembers a drag of crosses over the map,
@@ -47,8 +49,9 @@ namespace Crimedoku.Presentation
     /// </summary>
     public sealed class LevelSceneBootstrapper : MonoBehaviour
     {
-        // The hand may take at most this part of the screen height, the rest is for the map.
-        private const float MaxHandPart = 0.6f;
+        // The UI at the bottom (the testimony card, the hand and the buttons) may take
+        // at most this part of the screen height, the rest is for the map.
+        private const float MaxBottomUiPart = 0.6f;
 
         [Header("Game data")]
         [SerializeField]
@@ -109,6 +112,9 @@ namespace Crimedoku.Presentation
         private HintButtonView _hintButtonView;
 
         [SerializeField]
+        private TestimonyCardView _testimonyCardView;
+
+        [SerializeField]
         private HandView _handView;
 
         [SerializeField]
@@ -165,6 +171,19 @@ namespace Crimedoku.Presentation
             // The tokens and the hand read the same positions, so they always agree.
             _characterTokensView.Show(level, moves.Placement, _season.PortraitCatalog);
             _handView.Show(level, moves.Placement, _season.PortraitCatalog);
+
+            _testimonyCardView.Init();
+            _testimonyCardView.Show(level, _season.PortraitCatalog);
+
+            // Every choice of a character comes here: a tap on a card or on a token,
+            // a drag and the hint all select through the hand.
+            // After a move nobody is selected (null), but the card keeps the last character:
+            // otherwise it would blink after every move.
+            _handView.SelectionChanged += characterId =>
+            {
+                if (characterId.HasValue)
+                    _testimonyCardView.ShowCharacter(characterId.Value);
+            };
 
             // BoardChanged comes only after the first move. Now there are no marks at the start,
             // but a saved level will have them.
@@ -266,6 +285,19 @@ namespace Crimedoku.Presentation
             // and the killer is already alone with the victim.
             _undoButtonView.SetAvailable(moves.CanUndo);
             RefreshAccuseButton(level, moves.Placement);
+
+            // Not while the finger is busy, like the other buttons: a list over the map
+            // would hide the board under a character that is still being carried.
+            // For now only a message: the list itself comes in the next step.
+            _testimonyCardView.ListRequested += characterId =>
+            {
+                if (IsFingerBusy())
+                    return;
+
+                Debug.Log(characterId.HasValue
+                    ? $"Open the testimonies at character {characterId.Value}."
+                    : "Open the testimonies from the top.");
+            };
 
             // A drag can start from a token on the map or from a card of the hand.
             // Only the start is different, then both go the same way.
@@ -444,6 +476,9 @@ namespace Crimedoku.Presentation
 
             if (_cellMarksView == null)
                 throw new InvalidOperationException("CellMarksView is not assigned.");
+
+            if (_testimonyCardView == null)
+                throw new InvalidOperationException("TestimonyCardView is not assigned.");
         }
 
         private LevelData LoadLevel()
@@ -470,17 +505,18 @@ namespace Crimedoku.Presentation
 
         private GridCameraLayout FitCamera(GridData grid)
         {
-            // The hand and the bar of buttons under it cover the bottom of the screen,
-            // so the map goes above the top of the hand.
+            // The testimony card is the highest part of the UI at the bottom: the hand
+            // and the bar of buttons are under it. So the map goes above the top of the card.
             // Clamp: a broken layout of the UI must not make the map disappear.
-            float handPart = Mathf.Clamp(_handView.GetTopOnScreen() / _gameCamera.pixelHeight, 0f, MaxHandPart);
+            float cardTop = ScreenRects.GetTop((RectTransform)_testimonyCardView.transform);
+            float bottomUiPart = Mathf.Clamp(cardTop / _gameCamera.pixelHeight, 0f, MaxBottomUiPart);
 
             GridCameraLayout layout = GridCameraFitter.Calculate(
                 grid.Width,
                 grid.Height,
                 _gameCamera.aspect,
                 _horizontalMargin,
-                handPart);
+                bottomUiPart);
 
             // Keep the old z: the camera must stay in front of the map (z = -10),
             // at z = 0 it does not see the sprites.

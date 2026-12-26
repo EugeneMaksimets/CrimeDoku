@@ -29,7 +29,7 @@
     },
     {
       "id": 4,
-      "nameKey": "room.bathrom2",
+      "nameKey": "room.bathroom_2",
       "floor": "pink_marble"
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "id": 3,
-      "type": "streetLamp",
+      "type": "street_lamp",
       "cells": [
         [5, 2]
       ]
@@ -72,7 +72,7 @@
     },
     {
       "id": 5,
-      "type": "officeChair",
+      "type": "office_chair",
       "cells": [
         [5, 4]
       ],
@@ -146,7 +146,7 @@
     },
     {
       "id": 15,
-      "type": "officeTable",
+      "type": "office_table",
       "cells": [
         [7, 4],
         [6, 4]
@@ -174,14 +174,14 @@
     },
     {
       "id": 20,
-      "type": "coffeeTable",
+      "type": "coffee_table",
       "cells": [
         [0, 2]
       ]
     },
     {
       "id": 21,
-      "type": "coffeeTable",
+      "type": "coffee_table",
       "cells": [
         [3, 4]
       ],
@@ -213,36 +213,36 @@
     {
       "id": 4,
       "role": "Suspect",
-      "nameKey": "name.person4",
-      "biographyKey": "bio.person4",
+      "nameKey": "name.person_4",
+      "biographyKey": "bio.person_4",
       "portrait": "butler"
     },
     {
       "id": 5,
       "role": "Suspect",
-      "nameKey": "name.person5",
-      "biographyKey": "bio.person5",
+      "nameKey": "name.person_5",
+      "biographyKey": "bio.person_5",
       "portrait": "cook"
     },
     {
       "id": 6,
       "role": "Suspect",
-      "nameKey": "name.person6",
-      "biographyKey": "bio.person6",
+      "nameKey": "name.person_6",
+      "biographyKey": "bio.person_6",
       "portrait": "doctor"
     },
     {
       "id": 7,
       "role": "Suspect",
-      "nameKey": "name.person7",
-      "biographyKey": "bio.person7",
+      "nameKey": "name.person_7",
+      "biographyKey": "bio.person_7",
       "portrait": "heiress"
     },
     {
       "id": 8,
       "role": "Suspect",
-      "nameKey": "name.person8",
-      "biographyKey": "bio.person8",
+      "nameKey": "name.person_8",
+      "biographyKey": "bio.person_8",
       "portrait": "colonel"
     }
   ],
@@ -316,12 +316,12 @@
     {
       "type": "nextToObject",
       "characterId": 7,
-      "objectType": "coffeeTable"
+      "objectType": "coffee_table"
     },
     {
       "type": "nextToObject",
       "characterId": 5,
-      "objectType": "streetLamp"
+      "objectType": "street_lamp"
     }
   ],
   "solution": [

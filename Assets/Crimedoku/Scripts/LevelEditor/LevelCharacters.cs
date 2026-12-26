@@ -35,8 +35,8 @@ namespace Crimedoku.LevelEditor
             {
                 Id = id,
                 Role = role,
-                NameKey = $"name.person{id}",
-                BiographyKey = $"bio.person{id}",
+                NameKey = $"name.person_{id}",
+                BiographyKey = $"bio.person_{id}",
                 Portrait = portrait
             };
         }

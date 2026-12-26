@@ -22,7 +22,7 @@ namespace Crimedoku.LevelEditor
                 .Append(0)
                 .Max() + 1;
 
-            level.Rooms.Add(new RoomDto { Id = id, NameKey = $"room.room{id}" });
+            level.Rooms.Add(new RoomDto { Id = id, NameKey = $"room.room_{id}" });
 
             return id;
         }

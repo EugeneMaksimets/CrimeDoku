@@ -7,6 +7,7 @@ using Crimedoku.Domain.Placement;
 using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Hand;
 using Crimedoku.Tests.Domain.TestUtils;
+using Crimedoku.Tests.Presentation.TestUtils;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -49,10 +50,10 @@ namespace Crimedoku.Tests.Presentation.Hand
             Assert.IsTrue(_prefab != null, $"There is no prefab with a HandCardView at {PrefabPath}.");
 
             _view = CreateView(_prefab);
-            _catalog = CreateCatalog("lady", "butler", "maid");
+            _catalog = TestPortraits.CreateCatalog(_created, "lady", "butler", "maid");
 
             // 1 is the victim in (0, 0), 2 is in (1, 2), 3 in (2, 1).
-            _level = CreateLevel(("lady", "name.lady", 0, 0), ("butler", "name.person2", 1, 2), ("maid", "name.maid", 2, 1));
+            _level = CreateLevel(("lady", "name.lady", 0, 0), ("butler", "name.person_2", 1, 2), ("maid", "name.maid", 2, 1));
         }
 
         [TearDown]
@@ -760,37 +761,6 @@ namespace Crimedoku.Tests.Presentation.Hand
             serializedView.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
-        }
-
-        private PortraitCatalog CreateCatalog(params string[] ids)
-        {
-            PortraitCatalog catalog = ScriptableObject.CreateInstance<PortraitCatalog>();
-            catalog.name = "TestPortraits";
-            _created.Add(catalog);
-
-            SerializedObject serializedCatalog = new SerializedObject(catalog);
-            SerializedProperty list = serializedCatalog.FindProperty("_entries");
-            list.arraySize = ids.Length;
-
-            for (int i = 0; i < ids.Length; i++)
-            {
-                SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("_id").stringValue = ids[i];
-                entry.FindPropertyRelative("_sprite").objectReferenceValue = CreateSprite();
-            }
-
-            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
-            return catalog;
-        }
-
-        private Sprite CreateSprite()
-        {
-            Texture2D texture = new Texture2D(4, 4);
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-
-            _created.Add(sprite);
-            _created.Add(texture);
-            return sprite;
         }
     }
 }

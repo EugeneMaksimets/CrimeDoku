@@ -63,7 +63,7 @@ namespace Crimedoku.LevelEditor
                 throw new ArgumentNullException(nameof(level));
 
             if (portraitIds == null || portraitIds.Count == 0)
-                return $"person{characterId}";
+                return $"person_{characterId}";
 
             HashSet<string> used = new HashSet<string>(
                 level.Characters.Where(item => item != null && item.Portrait != null).Select(item => item.Portrait));

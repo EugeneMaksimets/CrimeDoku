@@ -86,7 +86,7 @@ namespace Crimedoku.Tests.Presentation.BottomBar
             Assert.AreEqual("Place Victim on the highlighted cell.", text);
         }
 
-        // The same name as on the hand card: "name.person4" -> "Person 4", not the key.
+        // The same name as on the hand card: "name.person_4" -> "Person 4", not the key.
         [Test]
         public void ToTemporaryText_NameWithNumber_UsesNameOfHandCard()
         {
@@ -193,7 +193,7 @@ namespace Crimedoku.Tests.Presentation.BottomBar
                 .WithCharacters(
                     TestCharacters.CreateVictim(VictimId, "name.victim"),
                     TestCharacters.Create(BorisId, "name.boris"),
-                    TestCharacters.Create(PersonId, "name.person4"))
+                    TestCharacters.Create(PersonId, "name.person_4"))
                 .WithSolution((VictimId, 0, 0), (BorisId, 1, 1), (PersonId, 2, 2))
                 .Build();
         }

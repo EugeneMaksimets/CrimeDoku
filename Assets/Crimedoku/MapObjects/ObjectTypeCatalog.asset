@@ -19,7 +19,7 @@ MonoBehaviour:
     _canStandOn: 1
   - _id: armchair
     _canStandOn: 1
-  - _id: officeChair
+  - _id: office_chair
     _canStandOn: 1
   - _id: sofa
     _canStandOn: 1
@@ -47,7 +47,7 @@ MonoBehaviour:
     _canStandOn: 0
   - _id: sink
     _canStandOn: 0
-  - _id: coatRack
+  - _id: coat_rack
     _canStandOn: 0
   - _id: statue
     _canStandOn: 0
@@ -59,13 +59,13 @@ MonoBehaviour:
     _canStandOn: 0
   - _id: tree
     _canStandOn: 0
-  - _id: streetLamp
+  - _id: street_lamp
     _canStandOn: 0
   - _id: fireplace
     _canStandOn: 0
   - _id: billiards
     _canStandOn: 0
-  - _id: coffeeTable
+  - _id: coffee_table
     _canStandOn: 0
-  - _id: officeTable
+  - _id: office_table
     _canStandOn: 0

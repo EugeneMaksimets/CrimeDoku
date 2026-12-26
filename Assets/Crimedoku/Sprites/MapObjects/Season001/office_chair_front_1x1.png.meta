@@ -4,40 +4,40 @@ TextureImporter:
   internalIDToNameTable:
   - first:
       213: -960178315408917903
-    second: officeChair_front_1x1_0
+    second: office_chair_front_1x1_0
   - first:
       213: 3988069282505836667
-    second: officeChair_front_1x1_1
+    second: office_chair_front_1x1_1
   - first:
       213: 1618430952911039041
-    second: officeChair_front_1x1_2
+    second: office_chair_front_1x1_2
   - first:
       213: 5484676842132207786
-    second: officeChair_front_1x1_3
+    second: office_chair_front_1x1_3
   - first:
       213: 6999201057481181202
-    second: officeChair_front_1x1_4
+    second: office_chair_front_1x1_4
   - first:
       213: -9079458187803767786
-    second: officeChair_front_1x1_5
+    second: office_chair_front_1x1_5
   - first:
       213: 669591295640675467
-    second: officeChair_front_1x1_6
+    second: office_chair_front_1x1_6
   - first:
       213: 6468876018530138637
-    second: officeChair_front_1x1_7
+    second: office_chair_front_1x1_7
   - first:
       213: -7503713744357313644
-    second: officeChair_front_1x1_8
+    second: office_chair_front_1x1_8
   - first:
       213: -6182300226430201471
-    second: officeChair_front_1x1_9
+    second: office_chair_front_1x1_9
   - first:
       213: -1953260665690663936
-    second: officeChair_front_1x1_10
+    second: office_chair_front_1x1_10
   - first:
       213: 7833590437676243083
-    second: officeChair_front_1x1_11
+    second: office_chair_front_1x1_11
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -174,7 +174,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: officeChair_front_1x1_0
+      name: office_chair_front_1x1_0
       rect:
         serializedVersion: 2
         x: 0
@@ -196,7 +196,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_1
+      name: office_chair_front_1x1_1
       rect:
         serializedVersion: 2
         x: 886
@@ -218,7 +218,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_2
+      name: office_chair_front_1x1_2
       rect:
         serializedVersion: 2
         x: 1055
@@ -240,7 +240,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_3
+      name: office_chair_front_1x1_3
       rect:
         serializedVersion: 2
         x: 1005
@@ -262,7 +262,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_4
+      name: office_chair_front_1x1_4
       rect:
         serializedVersion: 2
         x: 96
@@ -284,7 +284,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_5
+      name: office_chair_front_1x1_5
       rect:
         serializedVersion: 2
         x: 112
@@ -306,7 +306,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_6
+      name: office_chair_front_1x1_6
       rect:
         serializedVersion: 2
         x: 112
@@ -328,7 +328,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_7
+      name: office_chair_front_1x1_7
       rect:
         serializedVersion: 2
         x: 995
@@ -350,7 +350,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_8
+      name: office_chair_front_1x1_8
       rect:
         serializedVersion: 2
         x: 1155
@@ -372,7 +372,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_9
+      name: office_chair_front_1x1_9
       rect:
         serializedVersion: 2
         x: 1161
@@ -394,7 +394,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_10
+      name: office_chair_front_1x1_10
       rect:
         serializedVersion: 2
         x: 1141
@@ -416,7 +416,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: officeChair_front_1x1_11
+      name: office_chair_front_1x1_11
       rect:
         serializedVersion: 2
         x: 788
@@ -451,18 +451,18 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      officeChair_front_1x1_0: -960178315408917903
-      officeChair_front_1x1_1: 3988069282505836667
-      officeChair_front_1x1_10: -1953260665690663936
-      officeChair_front_1x1_11: 7833590437676243083
-      officeChair_front_1x1_2: 1618430952911039041
-      officeChair_front_1x1_3: 5484676842132207786
-      officeChair_front_1x1_4: 6999201057481181202
-      officeChair_front_1x1_5: -9079458187803767786
-      officeChair_front_1x1_6: 669591295640675467
-      officeChair_front_1x1_7: 6468876018530138637
-      officeChair_front_1x1_8: -7503713744357313644
-      officeChair_front_1x1_9: -6182300226430201471
+      office_chair_front_1x1_0: -960178315408917903
+      office_chair_front_1x1_1: 3988069282505836667
+      office_chair_front_1x1_10: -1953260665690663936
+      office_chair_front_1x1_11: 7833590437676243083
+      office_chair_front_1x1_2: 1618430952911039041
+      office_chair_front_1x1_3: 5484676842132207786
+      office_chair_front_1x1_4: 6999201057481181202
+      office_chair_front_1x1_5: -9079458187803767786
+      office_chair_front_1x1_6: 669591295640675467
+      office_chair_front_1x1_7: 6468876018530138637
+      office_chair_front_1x1_8: -7503713744357313644
+      office_chair_front_1x1_9: -6182300226430201471
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

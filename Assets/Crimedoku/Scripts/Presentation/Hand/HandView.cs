@@ -151,20 +151,6 @@ namespace Crimedoku.Presentation.Hand
             _scrollAnimation = StartCoroutine(AnimateScroll(_scrollRect.horizontalNormalizedPosition, target));
         }
 
-        // The top edge of the hand in screen pixels from the bottom of the screen.
-        // The camera keeps the map above it, so the hand and the buttons under it are both free. Works for a Screen Space - Overlay canvas,
-        // where the world corners of a UI element are its screen points.
-        public float GetTopOnScreen()
-        {
-            Canvas.ForceUpdateCanvases();
-
-            Vector3[] corners = new Vector3[4];
-            ((RectTransform)transform).GetWorldCorners(corners);
-
-            // 0 bottom left, 1 top left, 2 top right, 3 bottom right.
-            return corners[1].y;
-        }
-
         // To know that the player has dropped a character on the hand.
         // The camera is null, because a Screen Space - Overlay canvas has no camera.
         public bool ContainsScreenPoint(Vector2 screenPoint)

@@ -43,7 +43,7 @@ namespace Crimedoku.LevelEditor
             };
 
             for (int id = 1; id <= LevelValidator.MinRoomCount; id++)
-                level.Rooms.Add(new RoomDto { Id = id, NameKey = $"room.room{id}" });
+                level.Rooms.Add(new RoomDto { Id = id, NameKey = $"room.room_{id}" });
 
             // N characters for an N x N map: one victim, the others are suspects.
             for (int id = 1; id <= size; id++)

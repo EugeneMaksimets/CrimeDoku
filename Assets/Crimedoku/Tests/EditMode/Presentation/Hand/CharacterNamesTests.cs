@@ -8,8 +8,9 @@ namespace Crimedoku.Tests.Presentation.Hand
     public class CharacterNamesTests
     {
         [TestCase("name.anna", "Anna")]
-        [TestCase("name.person4", "Person 4")]
-        [TestCase("name.person12", "Person 12")] // One space before the whole number, not before every digit.
+        [TestCase("name.person_4", "Person 4")]
+        [TestCase("name.person_12", "Person 12")]
+        [TestCase("name.anna_maria", "Anna Maria")] // A name starts every word with a big letter.
         [TestCase("anna", "Anna")] // A key without a dot is a name too.
         [TestCase("season.one.boris", "Boris")] // Only the part after the last dot.
         [TestCase("name.Anna", "Anna")]

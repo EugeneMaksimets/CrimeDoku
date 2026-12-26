@@ -33,7 +33,7 @@ namespace Crimedoku.Tests.LevelEditor
             Assert.AreEqual(4, id);
             Assert.AreEqual(4, character.Id);
             Assert.AreEqual(CharacterRole.Suspect, character.Role);
-            Assert.AreEqual("name.person4", character.NameKey);
+            Assert.AreEqual("name.person_4", character.NameKey);
         }
 
         // The test level has master, maid and gardener: the new one gets the first free portrait.
@@ -56,7 +56,7 @@ namespace Crimedoku.Tests.LevelEditor
             LevelCharacters.Add(_level);
 
             // Assert
-            Assert.AreEqual("person4", _level.Characters.Last().Portrait);
+            Assert.AreEqual("person_4", _level.Characters.Last().Portrait);
         }
 
         // Character 3 has three clues, and one clue of character 2 names it ("south of 3").

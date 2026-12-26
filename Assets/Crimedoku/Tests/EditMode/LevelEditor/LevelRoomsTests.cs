@@ -29,7 +29,7 @@ namespace Crimedoku.Tests.LevelEditor
             // Assert
             Assert.AreEqual(3, id);
             Assert.AreEqual(3, _level.Rooms.Last().Id);
-            Assert.AreEqual("room.room3", _level.Rooms.Last().NameKey);
+            Assert.AreEqual("room.room_3", _level.Rooms.Last().NameKey);
         }
 
         // Room 7 has cells but no name. The new room must not become its name.

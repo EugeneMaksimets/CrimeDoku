@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Crimedoku.Domain.Character;
 using Crimedoku.Domain.Level;
-using Crimedoku.Presentation.Characters;
 using Crimedoku.Presentation.Hand;
 using NUnit.Framework;
 using UnityEditor;
@@ -28,7 +28,7 @@ namespace Crimedoku.Tests.Presentation.TestUtils
         public TestHand(LevelData level, ICharacterPositions positions)
         {
             View = CreateView();
-            View.Show(level, positions, CreateCatalog(level.Characters));
+            View.Show(level, positions, TestPortraits.CreateCatalog(_created, level.Characters.Select(character => character.PortraitId)));
         }
 
         public void Dispose()
@@ -64,36 +64,6 @@ namespace Crimedoku.Tests.Presentation.TestUtils
             serializedView.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
-        }
-
-        private PortraitCatalog CreateCatalog(IReadOnlyList<CharacterData> characters)
-        {
-            PortraitCatalog catalog = ScriptableObject.CreateInstance<PortraitCatalog>();
-            _created.Add(catalog);
-
-            SerializedObject serializedCatalog = new SerializedObject(catalog);
-            SerializedProperty list = serializedCatalog.FindProperty("_entries");
-            list.arraySize = characters.Count;
-
-            for (int i = 0; i < characters.Count; i++)
-            {
-                SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("_id").stringValue = characters[i].PortraitId;
-                entry.FindPropertyRelative("_sprite").objectReferenceValue = CreateSprite();
-            }
-
-            serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
-            return catalog;
-        }
-
-        private Sprite CreateSprite()
-        {
-            Texture2D texture = new Texture2D(4, 4);
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-
-            _created.Add(sprite);
-            _created.Add(texture);
-            return sprite;
         }
     }
 }

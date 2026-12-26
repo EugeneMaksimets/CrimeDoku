@@ -97,15 +97,15 @@ MonoBehaviour:
     _sprites:
     - {fileID: 21300000, guid: 6170fa60233d64bedb58835708f6e81c, type: 3}
   - _id: coat_rack
-    _objectType: coatRack
+    _objectType: coat_rack
     _sprites:
     - {fileID: 21300000, guid: a02376ca0054f41a48202dcb6d87d0bd, type: 3}
   - _id: coat_rack_v2
-    _objectType: coatRack
+    _objectType: coat_rack
     _sprites:
     - {fileID: 21300000, guid: 7b183292bd1941738eaf9f6ec8d7d9fe, type: 3}
   - _id: coffee_table
-    _objectType: coffeeTable
+    _objectType: coffee_table
     _sprites:
     - {fileID: 21300000, guid: c7647af68d4a44c76889485d47a1b7b5, type: 3}
   - _id: fireplace
@@ -129,19 +129,19 @@ MonoBehaviour:
     _sprites:
     - {fileID: 21300000, guid: eae3757012974777a293ff95f736f7a3, type: 3}
   - _id: office_chair_front
-    _objectType: officeChair
+    _objectType: office_chair
     _sprites:
     - {fileID: 21300000, guid: f161757b29f6d48368c5a4ecc84e2595, type: 3}
   - _id: office_chair_side_v1
-    _objectType: officeChair
+    _objectType: office_chair
     _sprites:
     - {fileID: 21300000, guid: 093cab6a1c35c47a386fb14c9ea6f13f, type: 3}
   - _id: office_chair_side_v2
-    _objectType: officeChair
+    _objectType: office_chair
     _sprites:
     - {fileID: 21300000, guid: ed9ffc7b62b614a56913a29cf4ae80da, type: 3}
   - _id: office_table
-    _objectType: officeTable
+    _objectType: office_table
     _sprites:
     - {fileID: 21300000, guid: c4813d6db0fc6450d875521d82360e22, type: 3}
     - {fileID: 21300000, guid: 770548dbd96504cd48e7ab72d5cc186a, type: 3}
@@ -201,7 +201,7 @@ MonoBehaviour:
     _sprites:
     - {fileID: 21300000, guid: 1be9cf3dd03ac473a974755b12974c3a, type: 3}
   - _id: street_lamp
-    _objectType: streetLamp
+    _objectType: street_lamp
     _sprites:
     - {fileID: 21300000, guid: 89e60342f136d4463a51c626572075ac, type: 3}
   - _id: table
