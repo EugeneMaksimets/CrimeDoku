@@ -113,6 +113,8 @@ namespace Crimedoku.Presentation
 
         [SerializeField]
         private TestimonyCardView _testimonyCardView;
+        [SerializeField]
+        private TestimonyListView _testimonyListView;
 
         [SerializeField]
         private HandView _handView;
@@ -174,6 +176,11 @@ namespace Crimedoku.Presentation
 
             _testimonyCardView.Init();
             _testimonyCardView.Show(level, _season.PortraitCatalog);
+
+            // The rows of the list are made once, at the start: a level does not change
+            // the testimonies. The list stays closed until the scroll button of the card.
+            _testimonyListView.Init();
+            _testimonyListView.Show(level, _season.PortraitCatalog);
 
             // Every choice of a character comes here: a tap on a card or on a token,
             // a drag and the hint all select through the hand.
@@ -288,15 +295,12 @@ namespace Crimedoku.Presentation
 
             // Not while the finger is busy, like the other buttons: a list over the map
             // would hide the board under a character that is still being carried.
-            // For now only a message: the list itself comes in the next step.
             _testimonyCardView.ListRequested += characterId =>
             {
                 if (IsFingerBusy())
                     return;
 
-                Debug.Log(characterId.HasValue
-                    ? $"Open the testimonies at character {characterId.Value}."
-                    : "Open the testimonies from the top.");
+                _testimonyListView.Open(characterId);
             };
 
             // A drag can start from a token on the map or from a card of the hand.
@@ -479,6 +483,9 @@ namespace Crimedoku.Presentation
 
             if (_testimonyCardView == null)
                 throw new InvalidOperationException("TestimonyCardView is not assigned.");
+
+            if (_testimonyListView == null)
+                throw new InvalidOperationException("TestimonyListView is not assigned.");
         }
 
         private LevelData LoadLevel()

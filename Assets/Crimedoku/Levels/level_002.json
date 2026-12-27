@@ -213,35 +213,35 @@
     {
       "id": 4,
       "role": "Suspect",
-      "nameKey": "name.person_4",
+      "nameKey": "name.artur",
       "biographyKey": "bio.person_4",
       "portrait": "butler"
     },
     {
       "id": 5,
       "role": "Suspect",
-      "nameKey": "name.person_5",
+      "nameKey": "name.maria",
       "biographyKey": "bio.person_5",
       "portrait": "cook"
     },
     {
       "id": 6,
       "role": "Suspect",
-      "nameKey": "name.person_6",
+      "nameKey": "name.oliver",
       "biographyKey": "bio.person_6",
       "portrait": "doctor"
     },
     {
       "id": 7,
       "role": "Suspect",
-      "nameKey": "name.person_7",
+      "nameKey": "name.jane",
       "biographyKey": "bio.person_7",
       "portrait": "heiress"
     },
     {
       "id": 8,
       "role": "Suspect",
-      "nameKey": "name.person_8",
+      "nameKey": "name.ignat",
       "biographyKey": "bio.person_8",
       "portrait": "colonel"
     }

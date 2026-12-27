@@ -23,7 +23,8 @@ namespace Crimedoku.Tests.Presentation.Testimony
     /// <summary>
     /// Tests for TestimonyCardView. The card is made in the test like in the scene:
     /// a canvas (TMP draws a text only under a canvas), the sentence 600 x 120
-    /// with word wrap and "...", so 3 lines of size 32 fit in it.
+    /// with word wrap and "...", so 3 lines of size 32 fit in it. "..." only hides
+    /// the end on the screen: the text of the card must still be the whole sentence.
     /// A press is made with OnPointerClick, like a real tap: a hidden button gets no press.
     /// The level is 3x3 with two rooms (where the characters stand does not matter here):
     ///     y=2   K K L
@@ -49,13 +50,12 @@ namespace Crimedoku.Tests.Presentation.Testimony
 
         private static readonly string[] FieldNames =
         {
-            "_portrait", "_victimMark", "_name", "_testimony", "_moreButton", "_listButton"
+            "_portrait", "_victimMark", "_name", "_testimony", "_listButton"
         };
 
         private readonly List<Object> _created = new List<Object>();
 
         private TestimonyCardView _view;
-        private Button _moreButton;
         private Button _listButton;
         private LevelData _level;
         private PortraitCatalog _catalog;
@@ -65,7 +65,7 @@ namespace Crimedoku.Tests.Presentation.Testimony
         {
             _level = CreateLevel();
             _catalog = TestPortraits.CreateCatalog(_created, _level.Characters.Select(character => character.PortraitId));
-            _view = CreateView(out _moreButton, out _listButton);
+            _view = CreateView(out _listButton);
             _view.Init();
         }
 
@@ -161,23 +161,9 @@ namespace Crimedoku.Tests.Presentation.Testimony
             Assert.AreSame(_catalog.GetPortrait(person), _view.Portrait);
         }
 
-        // ---------- The "more" button ----------
-
+        // The card cuts a long sentence only on the screen: the list shows the same text whole.
         [Test]
-        public void ShowCharacter_ShortSentence_HidesMore()
-        {
-            // Arrange
-            _view.Show(_level, _catalog);
-
-            // Act
-            _view.ShowCharacter(AnnaId);
-
-            // Assert
-            Assert.IsFalse(_view.IsMoreShown);
-        }
-
-        [Test]
-        public void ShowCharacter_LongSentence_ShowsMore()
+        public void ShowCharacter_LongSentence_KeepsWholeSentence()
         {
             // Arrange
             _view.Show(_level, _catalog);
@@ -186,67 +172,35 @@ namespace Crimedoku.Tests.Presentation.Testimony
             _view.ShowCharacter(PersonId);
 
             // Assert
-            Assert.IsTrue(_view.IsMoreShown, $"The sentence must not fit: \"{_view.BodyText}\".");
-        }
-
-        // The button must not stay from the long sentence of the last character.
-        [Test]
-        public void ShowCharacter_ShortAfterLong_HidesMore()
-        {
-            // Arrange
-            _view.Show(_level, _catalog);
-            _view.ShowCharacter(PersonId);
-            Assert.IsTrue(_view.IsMoreShown, "The test needs a long sentence first.");
-
-            // Act
-            _view.ShowCharacter(AnnaId);
-
-            // Assert
-            Assert.IsFalse(_view.IsMoreShown);
+            Assert.AreEqual(TestimonyText.ToTemporaryText(_level, PersonId), _view.BodyText);
         }
 
         // ---------- The buttons ----------
 
         [Test]
-        public void MoreButton_Pressed_AsksListAtCharacter()
+        public void ListButton_Pressed_AsksListAtCardCharacter()
         {
             // Arrange
             _view.Show(_level, _catalog);
             _view.ShowCharacter(PersonId);
-            List<int?> requests = ListenToRequests();
-
-            // Act
-            Press(_moreButton);
-
-            // Assert
-            CollectionAssert.AreEqual(new int?[] { PersonId }, requests);
-        }
-
-        [Test]
-        public void ListButton_Pressed_AsksListFromTop()
-        {
-            // Arrange
-            _view.Show(_level, _catalog);
-            _view.ShowCharacter(PersonId);
-            List<int?> requests = ListenToRequests();
+            List<int> requests = ListenToRequests();
 
             // Act
             Press(_listButton);
 
             // Assert
-            CollectionAssert.AreEqual(new int?[] { null }, requests);
+            CollectionAssert.AreEqual(new[] { PersonId }, requests);
         }
 
-        // Before Show the card has no character, so "more" has nobody to open the list on.
+        // Before Show the card has no character, so there is nobody to open the list on.
         [Test]
-        public void MoreButton_PressedBeforeShow_AsksNothing()
+        public void ListButton_PressedBeforeShow_AsksNothing()
         {
             // Arrange
-            _moreButton.gameObject.SetActive(true);
-            List<int?> requests = ListenToRequests();
+            List<int> requests = ListenToRequests();
 
             // Act
-            Press(_moreButton);
+            Press(_listButton);
 
             // Assert
             CollectionAssert.IsEmpty(requests);
@@ -258,7 +212,7 @@ namespace Crimedoku.Tests.Presentation.Testimony
             // Arrange
             _view.Init();
             _view.Show(_level, _catalog);
-            List<int?> requests = ListenToRequests();
+            List<int> requests = ListenToRequests();
 
             // Act
             Press(_listButton);
@@ -324,7 +278,7 @@ namespace Crimedoku.Tests.Presentation.Testimony
         public void Init_FieldNotAssigned_Throws(string fieldName)
         {
             // Arrange
-            TestimonyCardView view = CreateView(out _, out _);
+            TestimonyCardView view = CreateView(out _);
             SerializedObject serializedView = new SerializedObject(view);
             serializedView.FindProperty(fieldName).objectReferenceValue = null;
             serializedView.ApplyModifiedPropertiesWithoutUndo();
@@ -335,9 +289,9 @@ namespace Crimedoku.Tests.Presentation.Testimony
 
         // ---------- Helpers ----------
 
-        private List<int?> ListenToRequests()
+        private List<int> ListenToRequests()
         {
-            List<int?> requests = new List<int?>();
+            List<int> requests = new List<int>();
             _view.ListRequested += characterId => requests.Add(characterId);
             return requests;
         }
@@ -372,7 +326,7 @@ namespace Crimedoku.Tests.Presentation.Testimony
         }
 
         // The fields are private, so we fill them like the Inspector does.
-        private TestimonyCardView CreateView(out Button moreButton, out Button listButton)
+        private TestimonyCardView CreateView(out Button listButton)
         {
             GameObject canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
             _created.Add(canvasObject);
@@ -391,7 +345,6 @@ namespace Crimedoku.Tests.Presentation.Testimony
             testimony.textWrappingMode = TextWrappingModes.Normal;
             testimony.overflowMode = TextOverflowModes.Ellipsis;
 
-            moreButton = CreateButton("MoreButton", card.transform);
             listButton = CreateButton("ListButton", card.transform);
 
             TestimonyCardView view = card.AddComponent<TestimonyCardView>();
@@ -401,7 +354,6 @@ namespace Crimedoku.Tests.Presentation.Testimony
             serializedView.FindProperty("_victimMark").objectReferenceValue = victimMark;
             serializedView.FindProperty("_name").objectReferenceValue = characterName;
             serializedView.FindProperty("_testimony").objectReferenceValue = testimony;
-            serializedView.FindProperty("_moreButton").objectReferenceValue = moreButton;
             serializedView.FindProperty("_listButton").objectReferenceValue = listButton;
             serializedView.ApplyModifiedPropertiesWithoutUndo();
 
